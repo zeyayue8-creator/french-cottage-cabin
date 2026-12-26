@@ -15,13 +15,13 @@ function progress(value,label){
 }
 progress(12,'点亮壁炉')
 
-import {winter} from './winter.js?v=56'
+import {winter} from './winter.js?v=58'
 import {surprises} from './surprises.js?v=9';
 import {dress} from './dress.js?v=46';
 import {treats} from './treats.js?v=43';
 import {stationery} from './craft.js?v=27';
 import {RoundedBoxGeometry} from './vendor/round.js';import {makeOliveTree} from './fir/olive.js?v=2';
-import {makeRosePillowTex,buildFrenchCountryDecor,styleFrenchSofa,styleFrenchBookshelf,styleFrenchCoffeeTable} from './french.js?v=10';
+import {makeRosePillowTex,buildFrenchCountryDecor,styleFrenchSofa,styleFrenchBookshelf,styleFrenchCoffeeTable} from './french.js?v=12';
 import {GLTFLoader} from './vendor/GLTFLoader.js?v=12';
 const models={},reader=new GLTFLoader(),tasks=[];
 // Project French rose embroidery across the pillow face, independent of atlas seams.
@@ -592,7 +592,7 @@ const opening=kindle({player,startCarol,binary,room,camera,tree,reader,tasks,lat
   src.buffer=scratches[i];gain.gain.value=.37;src.connect(gain).connect(master);src.start()
  },
  preview:new URLSearchParams(location.search).has('view')||location.hash==='#pause'})
-const targets={phono:[[-2.34,1.13,1.92],[-2.92,.68,.19]],vista:[[3.33,2.85,-2.23],[3.33,2.63,-4.73]],layout:[[-.28,3.3,3.85],[-.28,.17,.43]],cookies:[[1.932,1.605,.975],[1.93,.787,.583]],stockings:[[0,2.34,-1.02],[0,2.24,-3.55]],wreath:[[-2.62,2.56,-.26],[-5.30,2.54,-.30]],home:[[.12,1.93,4.15],[-.29,1.48,-3.55]],fire:[[.48,1.48,-.25],[0,1.24,-3.78]],tree:[[-2.97,1.96,3.08],[-3.16,1.47,-2.66]],cat:[[-.58,1.01,.23],[-1.04,.635,-1.41]],sofa:[[1.69,1.82,-.068],[2.94,1.44,-1.65]],table:[[1.31,2.8,1.15],[1.31,.78,.32]]};
+const targets={phono:[[-2.34,1.13,1.92],[-2.92,.68,.19]],vista:[[3.33,2.85,-2.23],[3.33,2.63,-4.73]],layout:[[-.28,3.3,3.85],[-.28,.17,.43]],cookies:[[1.932,1.605,.975],[1.93,.787,.583]],stockings:[[0,2.34,-1.02],[0,2.24,-3.55]],wreath:[[-2.62,2.56,-.26],[-5.30,2.54,-.30]],plushies:[[1.92,1.96,-.32],[2.62,1.56,-2.22]],home:[[.12,1.93,4.15],[-.29,1.48,-3.55]],fire:[[.48,1.48,-.25],[0,1.24,-3.78]],tree:[[-2.97,1.96,3.08],[-3.16,1.47,-2.66]],cat:[[-.58,1.01,.23],[-1.04,.635,-1.41]],sofa:[[1.69,1.82,-.068],[2.94,1.44,-1.65]],table:[[1.31,2.8,1.15],[1.31,.78,.32]]};
 let goal=V(0,0,0),yaw=0,pitch=0,visit=0;
 camera.rotation.order='YXZ';
 let overhead=false,panoramic=false,following=null

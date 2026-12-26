@@ -1800,6 +1800,366 @@ function buildPineBellWreath(room, { group, mesh, box, round, ball, tube, pick, 
   return { wreath, bellPivot };
 }
 
+function makePlushFurTex(baseHex, lightHex, darkHex, seed = 501) {
+  const rand = makeRand(seed);
+  return makeCanvasTex(512, 512, (g, w, h) => {
+    g.fillStyle = baseHex;
+    g.fillRect(0, 0, w, h);
+    // Layered soft curly plush fur fibers (undercoat shadow -> main strands -> sunlit highlights)
+    const palette = [darkHex, baseHex, lightHex];
+    g.lineCap = 'round';
+    for (let i = 0; i < 9500; i++) {
+      const x = rand() * w;
+      const y = rand() * h;
+      const len = 5 + rand() * 11;
+      const ang = (rand() - 0.5) * 1.4 + PI * 0.5;
+      const cx = x + cos(ang + 0.5) * len * 0.6;
+      const cy = y + sin(ang + 0.5) * len * 0.6;
+      const ex = x + cos(ang) * len;
+      const ey = y + sin(ang) * len;
+      g.strokeStyle = palette[i % 3];
+      g.globalAlpha = i % 3 === 2 ? 0.52 : 0.44;
+      g.lineWidth = 1.1 + rand() * 1.4;
+      g.beginPath();
+      g.moveTo(x, y);
+      g.quadraticCurveTo(cx, cy, ex, ey);
+      g.stroke();
+    }
+    g.globalAlpha = 1;
+  }, 2, 2);
+}
+
+function makePlaidBowTex() {
+  return makeCanvasTex(256, 256, (g, w, h) => {
+    g.fillStyle = '#e8e2d8';
+    g.fillRect(0, 0, w, h);
+    // Classic British charcoal-black, slate-grey, cream-white & warm tan woven plaid
+    const step = 64;
+    for (let x = 0; x < w; x += step) {
+      g.fillStyle = 'rgba(30,32,36,0.82)';
+      g.fillRect(x, 0, 14, h);
+      g.fillStyle = 'rgba(110,114,120,0.45)';
+      g.fillRect(x + 20, 0, 8, h);
+      g.fillStyle = 'rgba(176,126,96,0.42)';
+      g.fillRect(x + 42, 0, 4, h);
+    }
+    for (let y = 0; y < h; y += step) {
+      g.fillStyle = 'rgba(30,32,36,0.72)';
+      g.fillRect(0, y, w, 14);
+      g.fillStyle = 'rgba(110,114,120,0.40)';
+      g.fillRect(0, y + 20, w, 8);
+      g.fillStyle = 'rgba(176,126,96,0.38)';
+      g.fillRect(0, y + 42, w, 4);
+    }
+    // Fine woven diagonal twill sheen
+    g.fillStyle = 'rgba(255,255,255,0.12)';
+    for (let i = 0; i < w; i += 4) g.fillRect(i, 0, 1, h);
+  }, 2, 2);
+}
+
+function makeBridalVeilTex() {
+  return makeCanvasTex(512, 512, (g, w, h) => {
+    g.clearRect(0, 0, w, h);
+    // Translucent sheer bridal tulle veil
+    const grad = g.createLinearGradient(0, 0, 0, h);
+    grad.addColorStop(0, 'rgba(255,254,252,0.62)');
+    grad.addColorStop(0.7, 'rgba(255,253,250,0.48)');
+    grad.addColorStop(1, 'rgba(255,253,250,0.72)');
+    g.fillStyle = grad;
+    g.fillRect(0, 0, w, h);
+
+    // Ultra-fine tulle mesh crosshatch
+    g.fillStyle = 'rgba(255,255,255,0.22)';
+    for (let y = 0; y < h; y += 6) g.fillRect(0, y, w, 1);
+    for (let x = 0; x < w; x += 6) g.fillRect(x, 0, 1, h);
+
+    // Embroidered white floral lace scalloped border along bottom & outer veil edges
+    g.strokeStyle = 'rgba(255,255,255,0.92)';
+    g.fillStyle = 'rgba(255,255,255,0.75)';
+    g.lineWidth = 2.4;
+    for (let x = 16; x < w; x += 32) {
+      g.beginPath();
+      g.arc(x, h - 22, 16, 0, PI);
+      g.stroke();
+      for (let k = 0; k < 5; k++) {
+        const a = (k / 5) * PI * 2;
+        g.beginPath();
+        g.arc(x + cos(a) * 6, h - 38 + sin(a) * 6, 3.2, 0, PI * 2);
+        g.fill();
+      }
+    }
+    for (let y = 24; y < h - 36; y += 36) {
+      for (const ex of [18, w - 18]) {
+        g.beginPath();
+        g.arc(ex, y, 10, 0, PI * 2);
+        g.stroke();
+        g.beginPath();
+        g.arc(ex, y, 4, 0, PI * 2);
+        g.fill();
+      }
+    }
+  }, 1, 1);
+}
+
+function buildPlaidTeddyBear(parent, { group, ball, oval }) {
+  const bear = group(parent, 0, 0, 0);
+  const furTex = makePlushFurTex('#c89c5e', '#ebd09a', '#946834', 501);
+  const furMat = new T.MeshStandardMaterial({
+    color: '#ffffff',
+    map: furTex,
+    bumpMap: furTex,
+    bumpScale: 0.024,
+    roughness: 0.96,
+    metalness: 0,
+  });
+  const suedeMat = new T.MeshStandardMaterial({
+    color: '#dfc092',
+    bumpMap: furTex,
+    bumpScale: 0.008,
+    roughness: 0.92,
+    metalness: 0,
+  });
+  const earInnerMat = new T.MeshStandardMaterial({ color: '#a87d48', roughness: 0.94 });
+  const noseMat = new T.MeshStandardMaterial({ color: '#3b2115', roughness: 0.65 });
+  const eyeMat = new T.MeshStandardMaterial({ color: '#0d0d10', roughness: 0.08, metalness: 0.15 });
+  const glintMat = new T.MeshBasicMaterial({ color: '#ffffff' });
+  const plaidTex = makePlaidBowTex();
+  const plaidMat = new T.MeshStandardMaterial({
+    color: '#ffffff',
+    map: plaidTex,
+    bumpMap: plaidTex,
+    bumpScale: 0.006,
+    roughness: 0.72,
+    side: T.DoubleSide,
+  });
+
+  // Plump seated fuzzy torso
+  oval(bear, furMat, 0, 0.075, 0, 0.115, 0.132, 0.105);
+  oval(bear, furMat, 0, 0.055, 0.032, 0.092, 0.098, 0.085);
+
+  // Fluffy head with adorable slight tilt + furry cheek puffs + round ears
+  const headGrp = group(bear, 0, 0.252, 0.015);
+  headGrp.rotation.z = 0.04;
+  oval(headGrp, furMat, 0, 0, 0, 0.108, 0.098, 0.102);
+  for (const s of [-1, 1]) {
+    // Soft cheek & brow fur puffs so silhouette reads unmistakably fluffy teddy bear
+    oval(headGrp, furMat, s * 0.068, -0.022, 0.042, 0.056, 0.052, 0.052);
+    oval(headGrp, furMat, s * 0.045, 0.048, 0.048, 0.044, 0.038, 0.042);
+    // Round teddy ears with recessed warm inner dimple
+    oval(headGrp, furMat, s * 0.088, 0.078, -0.006, 0.044, 0.042, 0.028);
+    oval(headGrp, earInnerMat, s * 0.088, 0.076, 0.012, 0.024, 0.024, 0.012);
+    // Glossy jet-black button eyes + tiny specular catchlight dot
+    ball(headGrp, eyeMat, s * 0.038, 0.016, 0.088, 0.0135);
+    ball(headGrp, glintMat, s * 0.038 + 0.004, 0.021, 0.099, 0.0036);
+  }
+  // Velvety pale-tan protruding teddy snout + dark espresso triangular nose + stitched mouth
+  oval(headGrp, suedeMat, 0, -0.022, 0.084, 0.048, 0.038, 0.038);
+  oval(headGrp, noseMat, 0, -0.008, 0.118, 0.022, 0.013, 0.013);
+  oval(headGrp, noseMat, 0, -0.030, 0.117, 0.0035, 0.014, 0.004);
+
+  // Classic British black-white-grey plaid ribbon bow tied around the neck
+  const neckBow = group(bear, 0, 0.156, 0.078);
+  ball(neckBow, plaidMat, 0, 0, 0.008, 0.018);
+  const bowLoopGeo = buildSatinBowLoopGeo(0.036, 0.068, 0.024);
+  for (const s of [-1, 1]) {
+    const lp = new T.Mesh(bowLoopGeo, plaidMat);
+    lp.scale.x = s;
+    lp.rotation.z = s * -0.14;
+    lp.rotation.y = s * -0.22;
+    neckBow.add(lp);
+    const tl = new T.Mesh(buildSwallowtailRibbonGeo(0.032, 0.092, 0.012, s * 0.012), plaidMat);
+    tl.position.set(s * 0.01, -0.006, 0.008);
+    tl.rotation.z = s * 0.36;
+    neckBow.add(tl);
+  }
+
+  // Outstretched fuzzy plush arms & seated plump legs with pale velvety suede paw pads
+  for (const s of [-1, 1]) {
+    const arm = oval(bear, furMat, s * 0.118, 0.082, 0.048, 0.048, 0.088, 0.048);
+    arm.rotation.z = s * 0.42;
+    arm.rotation.x = -0.35;
+    const leg = oval(bear, furMat, s * 0.086, -0.018, 0.092, 0.064, 0.068, 0.095);
+    leg.rotation.y = s * -0.22;
+    // Pale tan suede paw pad facing forward
+    const pad = oval(bear, suedeMat, s * 0.096, -0.022, 0.172, 0.044, 0.052, 0.018);
+    pad.rotation.y = s * -0.22;
+  }
+  return bear;
+}
+
+function buildWeddingPenguins(parent, { group, mesh, ball, oval, cylinder }) {
+  const pair = group(parent, 0, 0, 0);
+  const greyFurTex = makePlushFurTex('#4c4f56', '#727680', '#32343a', 602);
+  const whiteFurTex = makePlushFurTex('#f4efe5', '#fffdf8', '#d8cfc0', 603);
+  const orangeTex = makePlushFurTex('#ea7a45', '#f79c68', '#c85a2a', 604);
+
+  const greyFurMat = new T.MeshStandardMaterial({
+    color: '#ffffff',
+    map: greyFurTex,
+    bumpMap: greyFurTex,
+    bumpScale: 0.022,
+    roughness: 0.95,
+  });
+  const whiteFurMat = new T.MeshStandardMaterial({
+    color: '#ffffff',
+    map: whiteFurTex,
+    bumpMap: whiteFurTex,
+    bumpScale: 0.022,
+    roughness: 0.95,
+  });
+  const orangeMat = new T.MeshStandardMaterial({
+    color: '#ffffff',
+    map: orangeTex,
+    bumpMap: orangeTex,
+    bumpScale: 0.014,
+    roughness: 0.88,
+  });
+  const eyeMat = new T.MeshStandardMaterial({ color: '#0d0d10', roughness: 0.08, metalness: 0.15 });
+  const glintMat = new T.MeshBasicMaterial({ color: '#ffffff' });
+
+  const makeBasePenguin = (xPos, rotY, reachDir) => {
+    const pg = group(pair, xPos, 0, 0);
+    pg.rotation.y = rotY;
+    // Plump fuzzy penguin body (charcoal grey back + big super-fluffy cream-white belly)
+    oval(pg, greyFurMat, 0, 0.092, -0.008, 0.108, 0.128, 0.098);
+    oval(pg, whiteFurMat, 0, 0.086, 0.032, 0.094, 0.114, 0.078);
+    // Fuzzy charcoal head + twin puffy white cheek patches creating the classic penguin widow's-peak V!
+    const head = group(pg, 0, 0.242, 0.006);
+    oval(head, greyFurMat, 0, 0.006, -0.006, 0.094, 0.086, 0.088);
+    for (const s of [-1, 1]) {
+      oval(head, whiteFurMat, s * 0.036, -0.012, 0.044, 0.052, 0.056, 0.050);
+      ball(head, eyeMat, s * 0.034, 0.004, 0.084, 0.012);
+      ball(head, glintMat, s * 0.034 + 0.0035, 0.0085, 0.094, 0.0032);
+    }
+    // Cute soft orange plush penguin beak
+    const beak = oval(head, orangeMat, 0, -0.020, 0.092, 0.026, 0.019, 0.026);
+    beak.rotation.x = 0.18;
+
+    // Fuzzy charcoal flippers (reaching warmly inward to hold flippers with partner!)
+    for (const s of [-1, 1]) {
+      const fl = oval(pg, greyFurMat, s * 0.112, 0.118, 0.018, 0.052, 0.028, 0.026);
+      fl.rotation.z = s === reachDir ? s * 0.22 : s * -0.45;
+      fl.rotation.y = s * -0.25;
+    }
+    // Chubby orange plush webbed feet sticking forward at base
+    for (const s of [-1, 1]) {
+      const ft = oval(pg, orangeMat, s * 0.052, -0.024, 0.072, 0.040, 0.024, 0.052);
+      ft.rotation.y = s * -0.28;
+    }
+    return { pg, head };
+  };
+
+  // ── Left: Penguin Groom (企鹅新郎 — Black Top Hat & Black Satin Bow Tie) ──
+  const { pg: groom, head: gHead } = makeBasePenguin(-0.155, 0.12, 1);
+  const feltBlack = new T.MeshStandardMaterial({ color: '#1b1c20', roughness: 0.88, metalness: 0.04 });
+  const satinBlack = new T.MeshStandardMaterial({ color: '#141519', roughness: 0.34, metalness: 0.12, side: T.DoubleSide });
+
+  // Dapper black felt miniature top hat tilted slightly on his head
+  const hat = group(groom, 0.006, 0.312, 0.006);
+  hat.rotation.z = 0.06;
+  hat.rotation.x = -0.05;
+  cylinder(hat, feltBlack, 0, 0.005, 0, 0.118, 0.011);
+  cylinder(hat, feltBlack, 0, 0.048, 0, 0.070, 0.082);
+  cylinder(hat, satinBlack, 0, 0.016, 0, 0.072, 0.016);
+
+  // Crisp black satin bow tie right beneath his orange beak
+  const tie = group(groom, 0, 0.172, 0.094);
+  ball(tie, satinBlack, 0, 0, 0.005, 0.012);
+  const tieLoopGeo = buildSatinBowLoopGeo(0.032, 0.048, 0.016);
+  for (const s of [-1, 1]) {
+    const tl = new T.Mesh(tieLoopGeo, satinBlack);
+    tl.scale.x = s;
+    tl.rotation.y = s * -0.18;
+    tie.add(tl);
+  }
+
+  // ── Right: Penguin Bride (企鹅新娘 — Silver Tiara, White Lace Veil, Pearl Necklace & Layered Bridal Dress) ──
+  const { pg: bride, head: bHead } = makeBasePenguin(0.155, -0.08, -1);
+  const silverTiara = new T.MeshStandardMaterial({ color: '#f0f4f8', roughness: 0.14, metalness: 0.90 });
+  const pearlMat = new T.MeshStandardMaterial({ color: '#fffcf6', roughness: 0.15, metalness: 0.12 });
+  const satinWhite = new T.MeshStandardMaterial({ color: '#fbf8f2', roughness: 0.28, metalness: 0.06, side: T.DoubleSide });
+  const veilTex = makeBridalVeilTex();
+  const veilMat = new T.MeshStandardMaterial({
+    color: '#ffffff',
+    map: veilTex,
+    transparent: true,
+    alphaTest: 0.04,
+    roughness: 0.72,
+    side: T.DoubleSide,
+    depthWrite: false,
+  });
+
+  // Sparkling silver princess tiara / crown on top of bride's head
+  const tiara = group(bHead, 0, 0.078, 0.022);
+  const band = new T.Mesh(new T.TorusGeometry(0.046, 0.0038, 8, 24, PI * 1.15), silverTiara);
+  band.rotation.x = PI / 2;
+  band.rotation.z = -PI * 0.075;
+  tiara.add(band);
+  // 3 graceful arched tiara filigree peaks + tiny sparkling crystal tips
+  for (const [ax, ah, ar] of [[0, 0.048, 0.022], [-0.030, 0.030, 0.015], [0.030, 0.030, 0.015]]) {
+    const arch = new T.Mesh(new T.TorusGeometry(ar, 0.0035, 8, 16, PI), silverTiara);
+    arch.position.set(ax, ah * 0.45, 0.032 - Math.abs(ax) * 0.35);
+    tiara.add(arch);
+    ball(tiara, pearlMat, ax, ah * 0.45 + ar + 0.004, 0.032 - Math.abs(ax) * 0.35, 0.006);
+  }
+
+  // Flowing sheer white embroidered lace bridal veil draping from behind tiara down past her shoulders
+  const veilGeo = new T.CylinderGeometry(0.088, 0.185, 0.34, 24, 10, true, -PI * 0.72, PI * 1.44);
+  const vPos = veilGeo.attributes.position;
+  for (let i = 0; i < vPos.count; i++) {
+    const x = vPos.getX(i);
+    const y = vPos.getY(i); // +0.17 .. -0.17
+    const z = vPos.getZ(i);
+    const v = (0.17 - y) / 0.34;
+    const ripple = sin(Math.atan2(z, x) * 9) * 0.014 * v;
+    vPos.setXYZ(i, x * (1 + ripple), y, z * (1 + ripple) - 0.018 * v);
+  }
+  veilGeo.computeVertexNormals();
+  const veilMesh = mesh(bride, veilGeo, veilMat, 0, 0.195, -0.012, 1, 1, 1, false);
+  veilMesh.rotation.y = PI;
+
+  // Delicate white pearl necklace encircling her neck right under her beak
+  for (let i = 0; i < 12; i++) {
+    const a = -PI * 0.42 + (i / 11) * PI * 0.84;
+    ball(bride, pearlMat, sin(a) * 0.082, 0.168 - cos(a) * 0.014, cos(a) * 0.086 + 0.004, 0.010);
+  }
+
+  // Layered white bridal dress skirt (upper ruffled satin + lower sheer organza tulle + pearl waist trim!)
+  const makeRuffledSkirtGeo = (rTop, rBot, h, pleats) => {
+    const g = new T.CylinderGeometry(rTop, rBot, h, 36, 5, true);
+    const p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i);
+      const y = p.getY(i);
+      const z = p.getZ(i);
+      const v = (h * 0.5 - y) / h;
+      const a = Math.atan2(z, x);
+      const r = Math.hypot(x, z) + 0.015 * sin(a * pleats) * v;
+      p.setXYZ(i, cos(a) * r, y, sin(a) * r);
+    }
+    g.computeVertexNormals();
+    return g;
+  };
+  mesh(bride, makeRuffledSkirtGeo(0.095, 0.148, 0.092, 14), satinWhite, 0, 0.056, 0.004);
+  const tulleMat = new T.MeshStandardMaterial({
+    color: '#ffffff',
+    map: veilTex,
+    transparent: true,
+    opacity: 0.82,
+    roughness: 0.45,
+    side: T.DoubleSide,
+  });
+  mesh(bride, makeRuffledSkirtGeo(0.102, 0.168, 0.116, 18), tulleMat, 0, 0.036, 0.004, 1, 1, 1, false);
+
+  // Row of glossy white pearls accenting the bridal skirt waistline
+  for (let i = 0; i < 15; i++) {
+    const a = (i / 15) * PI * 2;
+    ball(bride, pearlMat, sin(a) * 0.102, 0.102, cos(a) * 0.096 + 0.004, 0.0105);
+  }
+
+  return pair;
+}
+
 function buildPleatedCurtain(parent, material, sideSign, rodY) {
   // Continuous sculpted linen drapery cloth with realistic soft gathers & natural tie-back sweep
   const segX = 36;
@@ -2102,36 +2462,16 @@ export function buildFrenchCountryDecor({ room, hearth, art, table, sofa, group,
   const bagCloth = round(chair, floralMat, 0.02, 0.88, -0.02, 0.42, 0.18, 0.14, 0.02);
   bagCloth.rotation.x = 0.08;
 
-  // ── 7. Vintage Teddy Bear & Antique Cloth Dolls on Sofa Backrest ──
-  const bearMat = new T.MeshStandardMaterial({ color: '#b4875a', roughness: 0.96 });
-  const dollDress1 = mat('#8798a4', 0.9, 0);
-  const dollDress2 = mat('#d69c9e', 0.9, 0);
-  const skinMat = mat('#f3dfd0', 0.82, 0);
-  const hairMat = mat('#6a4a35', 0.88, 0);
-  const toySpecs = [
-    { x: -1.32, y: 1.46, z: -0.34, type: 'bear' },
-    { x: -0.92, y: 1.52, z: -0.38, type: 'doll', dress: dollDress1 },
-    { x: -0.58, y: 1.50, z: -0.40, type: 'doll', dress: dollDress2 },
-  ];
-  for (const ts of toySpecs) {
-    const toy = group(sofa, ts.x, ts.y, ts.z);
-    toy.rotation.y = 0.15;
-    if (ts.type === 'bear') {
-      oval(toy, bearMat, 0, 0.04, 0, 0.11, 0.13, 0.1);
-      ball(toy, bearMat, 0, 0.21, 0.02, 0.095);
-      for (const s of [-1, 1]) {
-        ball(toy, bearMat, s * 0.075, 0.29, 0.01, 0.036);
-        oval(toy, bearMat, s * 0.1, 0.08, 0.05, 0.045, 0.07, 0.045);
-        oval(toy, bearMat, s * 0.065, -0.06, 0.09, 0.048, 0.048, 0.085);
-      }
-      ball(toy, mat('#4a301e', 0.6), 0, 0.2, 0.11, 0.022);
-    } else {
-      mesh(toy, new T.ConeGeometry(0.12, 0.24, 18), ts.dress, 0, 0.05, 0);
-      ball(toy, skinMat, 0, 0.22, 0.01, 0.072);
-      ball(toy, hairMat, 0, 0.245, -0.015, 0.075);
-      for (const s of [-1, 1]) oval(toy, ts.dress, s * 0.09, 0.09, 0.03, 0.035, 0.075, 0.035);
-    }
-  }
+  // ── 7. Curly Plaid-Bow Teddy Bear & Wedding Penguin Groom/Bride Plushies on Sofa Backrest ──
+  const bearGrp = buildPlaidTeddyBear(sofa, { group, ball, oval });
+  bearGrp.position.set(-1.28, 1.50, -0.32);
+  bearGrp.rotation.y = 0.22;
+  bearGrp.scale.setScalar(1.06);
+
+  const penguinsGrp = buildWeddingPenguins(sofa, { group, mesh, ball, oval, cylinder });
+  penguinsGrp.position.set(-0.74, 1.51, -0.36);
+  penguinsGrp.rotation.y = 0.14;
+  penguinsGrp.scale.setScalar(1.04);
 
   // ── 8. Coffee Table French Country Styling (Crisp Lace Runner, Metallic Silver Candelabra, Books, Glazed Jar, Wicker Lamp) ──
   const laceTex = makeLaceRunnerTex();
