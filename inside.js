@@ -15,7 +15,7 @@ function progress(value,label){
 }
 progress(12,'点亮壁炉')
 
-import {winter} from './winter.js?v=55'
+import {winter} from './winter.js?v=56'
 import {surprises} from './surprises.js?v=9';
 import {dress} from './dress.js?v=46';
 import {treats} from './treats.js?v=43';
@@ -214,8 +214,8 @@ box(win,trim,0,-1.42,.09,2.63,.13,.46);
 for(let s of [-1,1])for(let i=0;i<6;i++)oval(win,curtain,s*(1.05+i*.061),0,.19+.05*sin(i*2),.079,1.66,.083);
 // Maintain scene seeds for existing furnishings.
 for(let i=0;i<1200+19*3;i++)rand()
-const flakes=new Float32Array(1500);for(let i=0;i<flakes.length;i+=3)flakes.set([range(0,8),range(0,6),range(-10,-5)],i);const fg=new T.BufferGeometry();fg.setAttribute('position',new T.BufferAttribute(flakes,3));const weather=new T.Points(fg,new T.PointsMaterial({color:0xf6faff,size:.033}));weather.visible=false;room.add(weather);
-let snowSpeed=0;pick(weather,'调整雪量',()=>{snowSpeed=(snowSpeed+1)%3;weather.visible=!!snowSpeed});
+const flakes=new Float32Array(1500);for(let i=0;i<flakes.length;i+=3)flakes.set([range(0,8),range(0,6),range(-10,-5)],i);const fg=new T.BufferGeometry();fg.setAttribute('position',new T.BufferAttribute(flakes,3));const weather=new T.Points(fg,new T.PointsMaterial({color:0xf6faff,size:.033}));room.add(weather);
+let snowSpeed=1;pick(weather,'调整雪量',()=>{snowSpeed=(snowSpeed+1)%3;weather.visible=!!snowSpeed});
 const bells=group(win,0,1.24,.32);prop(bells,'18.glb',0,-.51,0,.619,.52,.285);
 let ring=-10;pick(bells,'黄铜铃',()=>{ring=performance.now()/1000;chime()});
 for(let j=0;j<5;j++){

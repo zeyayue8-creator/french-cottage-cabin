@@ -232,45 +232,31 @@ const village=group(room)
 const exterior=alpine({village,room,light,point,glow,tasks,receivers})
 const sky=new T.MeshBasicMaterial({toneMapped:false}),backdrop=mesh(room,new T.PlaneGeometry(174,98),sky,3,3,-55)
 let seed=414;function random(){seed=seed*16807%2147483647;return seed/2147483647}
-const palette=[['#c8e0ee','#edf3e2','#d8e5ba','#fff8e4'],['#dba996','#f2c394','#ffe5ba','#ffdc9f'],['#2a3b54','#566d7e','#a6b5ba','#b2d8e8'],['#14233e','#36587e','#d8b5aa','#b8d4ff']]
+const palette=[['#06132d','#315983','#e6b5aa','#a3caff'],['#342a54','#e88069','#ffd691','#ffca90'],['#061229','#08465b','#8292c5','#85ede9'],['#5a97cb','#a2ceef','#fff2ce','#ffffda']]
 const skies=palette.map(([a,b,c],i)=>tex((ctx,w,h)=>{
- const grad=ctx.createLinearGradient(0,0,0,h);grad.addColorStop(0,a);grad.addColorStop(.26,a);grad.addColorStop(.44,b);grad.addColorStop(.60,c);grad.addColorStop(1,c)
+ const grad=ctx.createLinearGradient(0,0,0,h);grad.addColorStop(0,a);grad.addColorStop(.21,a);grad.addColorStop(.37,b);grad.addColorStop(.491,c);grad.addColorStop(1,b)
  ctx.fillStyle=grad;ctx.fillRect(0,0,w,h)
- if(i===0||i===1){
-  // Atmospheric backlit French garden vista: distant soft sunlit canopy, mid-ground trees & dappled golden bokeh
-  const sunG=ctx.createRadialGradient(w*.56,h*.36,20,w*.56,h*.36,w*.32)
-  sunG.addColorStop(0,i===0?'rgba(255,253,238,0.85)':'rgba(255,224,168,0.82)')
-  sunG.addColorStop(1,'rgba(255,248,225,0)')
-  ctx.fillStyle=sunG;ctx.fillRect(0,0,w,h)
-  const layers=i===0
-   ? [['#c9dbb0',.38,95],['#9fbd73',.46,72],['#769c4c',.54,52],['#527834',.58,36]]
-   : [['#d8c88e',.38,95],['#b5aa6a',.46,72],['#8e894c',.54,52],['#666939',.58,36]]
-  for(const [col,baseY,maxR] of layers){
-   for(let k=0;k<110;k++){
-    const x=random()*w,y=h*(baseY-0.14+random()*0.34),r=maxR*(0.45+random()*0.75)
-    const rg=ctx.createRadialGradient(x,y,r*.1,x,y,r)
-    rg.addColorStop(0,col);rg.addColorStop(1,col+'00')
-    ctx.fillStyle=rg;ctx.globalAlpha=.42+random()*.35
-    ctx.beginPath();ctx.arc(x,y,r,0,PI*2);ctx.fill()
-   }
-  }
-  // Golden sunlight bokeh filtering through leaves
-  for(let k=0;k<95;k++){
-   const x=random()*w,y=h*(.26+random()*.36),r=6+random()*24
-   ctx.fillStyle=i===0?'#fffce2':'#ffe4a8';ctx.globalAlpha=.16+random()*.28
-   ctx.beginPath();ctx.arc(x,y,r,0,PI*2);ctx.fill()
-  }
-  ctx.globalAlpha=1
+ if(i===2)for(let x=0;x<w;x++){
+  let base=h*(.365+.038*sin(x*.018)+.012*cos(x*.035))
+  const band=ctx.createLinearGradient(x,base,x,base-h*(.13+.06*random()))
+  band.addColorStop(0,'#9bffe000');band.addColorStop(.08,'#62ffccff');band.addColorStop(.36,'#32deb590');band.addColorStop(1,'#b980ff00')
+  ctx.fillStyle=band;ctx.fillRect(x,0,1,base)
  }
- if(i===2||i===3)for(let j=0;j<1800;j++){ctx.fillStyle=i===2?'#fff7de55':'#fff8debb';ctx.fillRect(random()*w,random()*h*.48,random()*2,1.4)}
+ if(i!==3)for(let j=0;j<2500;j++){ctx.fillStyle=i===1?'#fff7de66':'#fff8decc';ctx.fillRect(random()*w,random()*h*.49,random()*2,1.4)}
 },2048,1280))
-const moon=ball(room,new T.MeshBasicMaterial({color:'#fff8e0',toneMapped:false}),6.96,6.13,-13,.82)
+const moon=ball(room,new T.MeshBasicMaterial({color:'#fff2ca',toneMapped:false}),6.96,6.13,-13,.82)
 const halo=glow(room,6.36,5.2,-12.9,6.2)
-// Subtle morning dew on window glass so the sunlit garden shines through clearly.
+// Wiping changes only the glass opacity.
 const mist=tex((g,w,h)=>{
  const wash=g.createLinearGradient(0,0,0,h)
- wash.addColorStop(0,'#fffdf510');wash.addColorStop(.5,'#f6f2e418');wash.addColorStop(1,'#eee7d52a')
+ wash.addColorStop(0,'#b1c9e152');wash.addColorStop(.48,'#ccdfeb70');wash.addColorStop(1,'#dae8f5aa')
  g.fillStyle=wash;g.fillRect(0,0,w,h)
+ for(let j=0;j<4200;j++){
+  const x=Math.random()*w,y=Math.random()*h
+  const edge=Math.min(x,w-x,y,h-y)/w
+  g.fillStyle=edge<.06?'#f2fbff38':'#f2fbff13'
+  g.beginPath();g.arc(x,y,Math.random()*(edge<.06?4:2),0,7);g.fill()
+ }
 },448,544)
 const glass=mesh(win,new T.PlaneGeometry(2.22,2.72),new T.MeshBasicMaterial({transparent:true,map:mist,depthWrite:false,toneMapped:false}),0,0,-.053,1,1,1,false)
 glass.renderOrder=5
@@ -311,16 +297,15 @@ function wipeGlass(e,start,move){
  e.stopImmediatePropagation();return true
 }
 let view=0,white=false
-const names=['午后花园','南法落日','微雨薄暮','月夜初雪']
+const names=['月夜雪村','黄昏初雪','极光松林','冬日暖阳']
 function update(){
  sky.map=skies[view];sky.needsUpdate=true
- village.visible=view>=2
- exterior.step(view===0?3:view===1?1:view===2?2:0,white,performance.now()*.001)
- moon.position.set(...[[11.9,10.8,-26],[-4.1,9.8,-26],[11.15,11.34,-26],[10.7,11.2,-26]][view]);halo.position.copy(moon.position);halo.position.z+=.2
- moon.material.color.set(view===0?'#fffbe4':view===1?'#ffde93':'#ffefca');moon.visible=halo.visible=!white&&view!==0
- sky.map=white?null:skies[view];sky.color.set(white?'#d8d5cc':'#ffffff')
+ exterior.step(view,white,performance.now()*.001)
+ moon.position.set(...[[10.7,11.2,-26],[-4.1,9.8,-26],[11.15,11.34,-26],[11.9,10.8,-26]][view]);halo.position.copy(moon.position);halo.position.z+=.2
+ moon.material.color.set(view===3?'#fff9dc':view===1?'#ffde93':'#ffefca');moon.visible=halo.visible=!white
+ sky.map=white?null:skies[view];sky.color.set(white?'#b9bec4':view===0?'#b3bee0':'#ffffff')
  if(mode==='view'){
-  tools(names.map((n,i)=>action('sky'+i,n)).join('')+action('snow','飘雪')+action('back','返回全景'))
+  tools(names.map((n,i)=>action('sky'+i,n)).join('')+action('snow','雪量')+action('back','返回全景'))
   names.forEach((_,i)=>{$('sky'+i).onclick=()=>{view=i;white=false;update()};$('sky'+i).setAttribute('aria-pressed',i===view)})
   $('snow').onclick=snowfall;$('back').onclick=leave
  }
@@ -498,5 +483,5 @@ function capture(e){
 }
 for(const type of ['pointerdown','pointermove','pointerup','pointercancel'])canvas.addEventListener(type,capture,true)
 window.addEventListener('keydown',e=>{if(e.key==='Escape'&&mode)leave()})
-return {cupLight(v){roomBounce.value=v},leave,props:items,project:exterior.project,get busy(){return !!mode},step(dt,t){exterior.step(view===0?3:view===1?1:view===2?2:0,white,t);cupStep(dt,t);aura.material.opacity=.79+.14*sin(t*3);if(view===2&&!white)sky.map.offset.x=.026*sin(t*.18)},meow:voice,stopMeow:calls.stop}
+return {cupLight(v){roomBounce.value=v},leave,props:items,project:exterior.project,get busy(){return !!mode},step(dt,t){exterior.step(view,white,t);cupStep(dt,t);aura.material.opacity=.79+.14*sin(t*3);if(view===2&&!white)sky.map.offset.x=.026*sin(t*.18)},meow:voice,stopMeow:calls.stop}
 }
