@@ -1393,6 +1393,413 @@ function buildTulipPitcherAndTeacup(hearth, { group, mesh, ball, tube }) {
   return { pitcherGrp, cupGrp };
 }
 
+function makePineSprigTex() {
+  const rand = makeRand(642);
+  return makeCanvasTex(512, 512, (g, w, h) => {
+    g.clearRect(0, 0, w, h);
+    const drawBranch = (x0, y0, x1, y1, spread, count, widthScale = 1) => {
+      const dx = x1 - x0;
+      const dy = y1 - y0;
+      const len = Math.hypot(dx, dy);
+      const ang = Math.atan2(dy, dx);
+
+      // Subtle woody dark brown-green central twig
+      g.strokeStyle = '#1b2819';
+      g.lineWidth = 5 * widthScale;
+      g.lineCap = 'round';
+      g.beginPath();
+      g.moveTo(x0, y0);
+      g.lineTo(x1, y1);
+      g.stroke();
+
+      // Hundreds of crisp individual Nordmann fir / spruce pine needles
+      const shades = ['#0a2113', '#102e1b', '#163b23', '#1f4b2e', '#2a5a39', '#0e2817'];
+      for (let i = 0; i < count; i++) {
+        const t = i / count;
+        const bx = x0 + dx * t;
+        const by = y0 + dy * t;
+        const tipTaper = 1 - 0.58 * Math.pow(t, 1.7);
+        for (const s of [-1, 1]) {
+          const nAng = ang + s * (0.42 + rand() * 0.62) + (rand() - 0.5) * 0.14;
+          const nLen = spread * tipTaper * (0.68 + rand() * 0.45);
+          const nx = bx + cos(nAng) * nLen;
+          const ny = by + sin(nAng) * nLen;
+          g.strokeStyle = shades[Math.floor(rand() * shades.length)];
+          g.lineWidth = (2.1 + rand() * 1.5) * widthScale;
+          g.beginPath();
+          g.moveTo(bx, by);
+          g.quadraticCurveTo(
+            (bx + nx) * 0.5 + s * 4,
+            (by + ny) * 0.5 - 3,
+            nx,
+            ny,
+          );
+          g.stroke();
+
+          // Tiny light-catching needle tip highlight on 35% of needles
+          if (rand() < 0.35) {
+            g.strokeStyle = 'rgba(84,136,92,0.42)';
+            g.lineWidth = 1.2 * widthScale;
+            g.beginPath();
+            g.moveTo(bx + cos(nAng) * nLen * 0.65, by + sin(nAng) * nLen * 0.65);
+            g.lineTo(nx, ny);
+            g.stroke();
+          }
+        }
+      }
+      // Dense forward pine needles fanning around the twig tip
+      for (let k = 0; k < 14; k++) {
+        const a = ang + ((k / 13) - 0.5) * 1.35;
+        const nLen = spread * (0.36 + rand() * 0.24);
+        g.strokeStyle = shades[k % shades.length];
+        g.lineWidth = 2.2 * widthScale;
+        g.beginPath();
+        g.moveTo(x1, y1);
+        g.lineTo(x1 + cos(a) * nLen, y1 + sin(a) * nLen);
+        g.stroke();
+      }
+    };
+
+    // Main central fir shoot + two natural forked side shoots for lush fluffy wreath texture
+    drawBranch(w * 0.5, h * 0.94, w * 0.5, h * 0.12, 118, 92, 1.0);
+    drawBranch(w * 0.5, h * 0.72, w * 0.21, h * 0.30, 82, 54, 0.85);
+    drawBranch(w * 0.5, h * 0.66, w * 0.79, h * 0.26, 82, 54, 0.85);
+  }, 1, 1);
+}
+
+function makeChampagneSatinTex() {
+  const rand = makeRand(812);
+  return makeCanvasTex(512, 512, (g, w, h) => {
+    const bg = g.createLinearGradient(0, 0, w, 0);
+    bg.addColorStop(0, '#c69991');
+    bg.addColorStop(0.18, '#e3bfb7');
+    bg.addColorStop(0.48, '#f0d3cb');
+    bg.addColorStop(0.76, '#d8b0a7');
+    bg.addColorStop(1, '#bd8e86');
+    g.fillStyle = bg;
+    g.fillRect(0, 0, w, h);
+
+    // Fine woven silk satin horizontal shimmer & cross-grain
+    for (let y = 0; y < h; y += 2) {
+      g.fillStyle = y % 4 === 0 ? 'rgba(255,244,240,0.14)' : 'rgba(138,88,82,0.06)';
+      g.fillRect(0, y, w, 1);
+    }
+    for (let i = 0; i < 6500; i++) {
+      g.fillStyle = i % 2 ? 'rgba(255,248,244,0.10)' : 'rgba(128,80,74,0.06)';
+      g.fillRect(rand() * w, rand() * h, 1, 5);
+    }
+    // Delicate stitched selvedge edges along left & right ribbon borders
+    g.fillStyle = 'rgba(255,240,236,0.34)';
+    g.fillRect(8, 0, 5, h);
+    g.fillRect(w - 13, 0, 5, h);
+    g.fillStyle = 'rgba(148,96,90,0.28)';
+    g.fillRect(0, 0, 7, h);
+    g.fillRect(w - 7, 0, 7, h);
+  }, 1, 1);
+}
+
+function buildSwallowtailRibbonGeo(width, length, bowOut = 0.035, swayX = 0.025) {
+  // Continuous draped ribbon strip ending in a crisp V-notched swallowtail cut
+  const geo = new T.PlaneGeometry(1, 1, 6, 16);
+  const pos = geo.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const u = pos.getX(i) * 2; // -1..+1 across width
+    const v = 0.5 - pos.getY(i); // 0 = top knot, 1 = swallowtail bottom
+    const pinch = 0.42 + 0.58 * Math.min(1, v * 4.5);
+    const x = u * (width * 0.5) * pinch + sin(v * PI * 1.15) * swayX;
+    // Crisp V-notch cut into the bottom 12% of the ribbon
+    const vNotch = v > 0.86 ? ((v - 0.86) / 0.14) * (1 - Math.abs(u)) * (width * 0.62) : 0;
+    const y = -v * length + vNotch;
+    const z = sin(v * PI) * bowOut + (1 - u * u) * 0.008 * sin(v * PI);
+    pos.setXYZ(i, x, y, z);
+  }
+  geo.computeVertexNormals();
+  return geo;
+}
+
+function buildSatinBowLoopGeo(width, loopLen, puffZ = 0.055) {
+  // Real 3D folded silk bow loop pinching tight at origin (x=0) and puffing outward along +X
+  const geo = new T.PlaneGeometry(1, 1, 18, 6);
+  const pos = geo.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const t = pos.getX(i) + 0.5; // 0..1 around the folded loop perimeter
+    const w = pos.getY(i) * 2; // -1..+1 across ribbon width
+    const a = t * PI; // 0 (front knot) -> PI/2 (outer fold tip) -> PI (back knot)
+    const x = sin(a) * loopLen;
+    const z = sin(t * PI * 2) * puffZ * 0.5 + sin(a) * puffZ * 0.55;
+    const pinch = 0.34 + 0.66 * Math.pow(sin(a), 0.65);
+    const y = w * (width * 0.5) * pinch + cos(a) * 0.006;
+    pos.setXYZ(i, x, y, z);
+  }
+  geo.computeVertexNormals();
+  return geo;
+}
+
+function buildChampagneBow(parent, satinMat, scale = 1, doubleLayer = false, tails = []) {
+  const bow = new T.Group();
+  parent.add(bow);
+  const loopGeo = buildSatinBowLoopGeo(0.115 * scale, 0.21 * scale, 0.068 * scale);
+
+  // Main left & right satin bow loops
+  for (const s of [-1, 1]) {
+    const lp = new T.Mesh(loopGeo, satinMat);
+    lp.scale.x = s;
+    lp.rotation.z = s * -0.08;
+    lp.rotation.y = s * -0.14;
+    bow.add(lp);
+  }
+  // Optional upper/outer double-bow loops (for the lush large right-side bow!)
+  if (doubleLayer) {
+    const loopGeo2 = buildSatinBowLoopGeo(0.098 * scale, 0.175 * scale, 0.058 * scale);
+    for (const s of [-1, 1]) {
+      const lp2 = new T.Mesh(loopGeo2, satinMat);
+      lp2.scale.x = s;
+      lp2.position.set(0, 0.025 * scale, 0.018 * scale);
+      lp2.rotation.z = s * 0.24;
+      lp2.rotation.y = s * -0.18;
+      bow.add(lp2);
+    }
+  }
+  // Pinched silk center knot wrapping the loops
+  const knot = new T.Mesh(new T.SphereGeometry(0.036 * scale, 14, 12), satinMat);
+  knot.scale.set(0.85, 1.15, 0.92);
+  knot.position.set(0, 0, 0.028 * scale);
+  bow.add(knot);
+
+  // Flowing swallowtail ribbon tails
+  for (const [tw, tl, rotZ, sway, zOff] of tails) {
+    const tMesh = new T.Mesh(buildSwallowtailRibbonGeo(tw * scale, tl * scale, 0.028 * scale, sway * scale), satinMat);
+    tMesh.position.set(0, -0.01 * scale, (zOff ?? 0.015) * scale);
+    tMesh.rotation.z = rotZ;
+    bow.add(tMesh);
+  }
+  return bow;
+}
+
+function buildPineBellWreath(room, { group, mesh, box, round, ball, tube, pick, chime }) {
+  // Position centered prominently on the left cream wall above the sage cabinet
+  const wreath = group(room, -5.31, 2.50, -0.30);
+  wreath.rotation.y = PI / 2;
+
+  // ── 1. Classic Cream-White French Raised Wall Molding Frame (matching paneled door/wall aesthetic) ──
+  const panelBackMat = new T.MeshStandardMaterial({ color: '#f3ebdd', roughness: 0.72, metalness: 0 });
+  const moldMat = new T.MeshStandardMaterial({ color: '#f8f2e6', roughness: 0.52, metalness: 0 });
+  const moldShadowMat = new T.MeshStandardMaterial({ color: '#dfd3be', roughness: 0.78, metalness: 0 });
+
+  // Recessed cream wall panel plane flush against the left wall
+  box(wreath, panelBackMat, 0, 0.12, -0.048, 1.82, 2.74, 0.02);
+  // Outer stepped French molding frame rails (top, bottom, left, right)
+  for (const [x, y, w, h, z, d, mRef] of [
+    [0, 1.46, 1.80, 0.072, -0.024, 0.04, moldMat],
+    [0, -1.22, 1.80, 0.072, -0.024, 0.04, moldMat],
+    [-0.88, 0.12, 0.072, 2.74, -0.024, 0.04, moldMat],
+    [0.88, 0.12, 0.072, 2.74, -0.024, 0.04, moldMat],
+    [0, 1.38, 1.64, 0.022, -0.033, 0.018, moldShadowMat],
+    [0, -1.14, 1.64, 0.022, -0.033, 0.018, moldShadowMat],
+    [-0.80, 0.12, 0.022, 2.54, -0.033, 0.018, moldShadowMat],
+    [0.80, 0.12, 0.022, 2.54, -0.033, 0.018, moldShadowMat],
+    [0, 1.34, 1.58, 0.038, -0.028, 0.028, moldMat],
+    [0, -1.10, 1.58, 0.038, -0.028, 0.028, moldMat],
+    [-0.77, 0.12, 0.038, 2.46, -0.028, 0.028, moldMat],
+    [0.77, 0.12, 0.038, 2.46, -0.028, 0.028, moldMat],
+  ]) {
+    round(wreath, mRef, x, y, z, w, h, d, 0.008);
+  }
+
+  // Soft natural drop shadow cast by the lush wreath onto the cream molding wall
+  const wallShadowTex = makeCanvasTex(256, 256, (g, w, h) => {
+    g.clearRect(0, 0, w, h);
+    const rg = g.createRadialGradient(w / 2, h / 2, 42, w / 2, h / 2, 126);
+    rg.addColorStop(0, 'rgba(65,48,34,0)');
+    rg.addColorStop(0.30, 'rgba(65,48,34,0.20)');
+    rg.addColorStop(0.60, 'rgba(65,48,34,0.34)');
+    rg.addColorStop(0.84, 'rgba(65,48,34,0.14)');
+    rg.addColorStop(1, 'rgba(65,48,34,0)');
+    g.fillStyle = rg;
+    g.fillRect(0, 0, w, h);
+  }, 1, 1, false);
+  const wShadow = new T.Mesh(
+    new T.PlaneGeometry(1.50, 1.50),
+    new T.MeshBasicMaterial({ map: wallShadowTex, transparent: true, depthWrite: false }),
+  );
+  wShadow.position.set(0.03, -0.04, -0.032);
+  wreath.add(wShadow);
+
+  // ── 2. Lush Deep-Green Nordmann Fir / Pine-Needle Wreath (184 Layered Curved 3D Sprigs, Zero Exposed Core) ──
+  const pineCoreMat = new T.MeshStandardMaterial({ color: '#0e2817', roughness: 0.94, metalness: 0 });
+  mesh(wreath, new T.TorusGeometry(0.50, 0.024, 8, 28), pineCoreMat, 0, 0, 0.022);
+
+  // Curved 3D pine frond geometry so each sprig arches naturally with real botanical volume
+  const sprigGeo = new T.PlaneGeometry(0.31, 0.37, 4, 6);
+  const sPos = sprigGeo.attributes.position;
+  for (let i = 0; i < sPos.count; i++) {
+    const u = sPos.getX(i) / 0.155; // -1..+1
+    const v = (sPos.getY(i) + 0.185) / 0.37; // 0 (base) .. 1 (tip)
+    const archZ = sin(v * PI) * 0.038 + (1 - u * u) * 0.016;
+    sPos.setXYZ(i, sPos.getX(i), v * 0.37, archZ);
+  }
+  sprigGeo.computeVertexNormals();
+
+  const pineTex = makePineSprigTex();
+  const pineMat = new T.MeshStandardMaterial({
+    color: '#ffffff',
+    map: pineTex,
+    alphaTest: 0.25,
+    roughness: 0.78,
+    metalness: 0.02,
+    side: T.DoubleSide,
+  });
+
+  const rand = makeRand(3141);
+  const totalSprigs = 184;
+  const pineInst = new T.InstancedMesh(sprigGeo, pineMat, totalSprigs);
+  const dummy = new T.Object3D();
+  const tint = new T.Color();
+  const greens = ['#7ea087', '#96b49c', '#b6ceb7', '#dce8db', '#ffffff', '#8aab92'];
+  for (let i = 0; i < totalSprigs; i++) {
+    const layer = i % 4; // 0 = outer fluffy flare, 1 = front crown, 2 = inner lush cover, 3 = inward feathery trim
+    const a = (i / totalSprigs) * PI * 2 + (rand() - 0.5) * 0.08;
+    const baseR =
+      layer === 0 ? 0.50 + rand() * 0.05 :
+      layer === 1 ? 0.47 + (rand() - 0.5) * 0.05 :
+      layer === 2 ? 0.41 + rand() * 0.04 :
+      0.38 + rand() * 0.03;
+    dummy.position.set(
+      cos(a) * baseR,
+      sin(a) * baseR,
+      (layer === 0 ? 0.018 : layer === 1 ? 0.072 : layer === 2 ? 0.056 : 0.042) + (rand() - 0.5) * 0.02,
+    );
+    const tangent = a - PI / 2;
+    const splay =
+      layer === 0 ? (0.48 + rand() * 0.44) :
+      layer === 1 ? (0.08 + (rand() - 0.5) * 0.38) :
+      layer === 2 ? (-0.28 - rand() * 0.24) :
+      (-0.62 - rand() * 0.34);
+    dummy.rotation.set(
+      (layer === 1 ? -0.26 : -0.12) + (rand() - 0.5) * 0.28,
+      (rand() - 0.5) * 0.34,
+      tangent + splay,
+    );
+    const sc = (layer === 0 ? 0.96 : layer === 1 ? 0.90 : layer === 2 ? 0.84 : 0.72) + rand() * 0.26;
+    dummy.scale.set(sc * (0.9 + rand() * 0.2), sc, sc);
+    dummy.updateMatrix();
+    pineInst.setMatrixAt(i, dummy.matrix);
+    tint.set(greens[Math.floor(rand() * greens.length)]);
+    pineInst.setColorAt(i, tint);
+  }
+  pineInst.instanceMatrix.needsUpdate = true;
+  if (pineInst.instanceColor) pineInst.instanceColor.needsUpdate = true;
+  wreath.add(pineInst);
+
+  // ── 3. Scattered Petite Pastel Blush-Pink & Pearl-White Round Berries ──
+  const pinkBerryMat = new T.MeshStandardMaterial({ color: '#eab0ba', roughness: 0.36, metalness: 0.04 });
+  const whiteBerryMat = new T.MeshStandardMaterial({ color: '#f6f1e8', roughness: 0.30, metalness: 0.05 });
+  const berrySpecs = [
+    [0.44, 0.34, true], [0.54, 0.14, false], [0.46, 0.04, false], [0.22, 0.50, true],
+    [0.34, 0.42, false], [-0.24, 0.44, false], [-0.46, 0.30, false], [-0.54, 0.08, true],
+    [-0.50, -0.14, true], [-0.42, -0.28, false], [-0.12, -0.44, false], [0.10, -0.48, true],
+    [0.26, -0.42, false], [0.34, -0.34, true], [-0.36, 0.40, true], [-0.56, 0.22, false],
+  ];
+  for (let i = 0; i < berrySpecs.length; i++) {
+    const [bx, by, isPink] = berrySpecs[i];
+    ball(wreath, isPink ? pinkBerryMat : whiteBerryMat, bx, by, 0.112 + (i % 3) * 0.012, isPink ? 0.024 : 0.021);
+  }
+
+  // ── 4. Lustrous Champagne-Pink Silk Satin Hanging Ribbon, Top Knot & Sculpted Bows ──
+  const satinTex = makeChampagneSatinTex();
+  const satinMat = new T.MeshStandardMaterial({
+    color: '#ffffff',
+    map: satinTex,
+    bumpMap: satinTex,
+    bumpScale: 0.004,
+    roughness: 0.34,
+    metalness: 0.16,
+    side: T.DoubleSide,
+  });
+
+  // Silver-pearl wall hook pin at top + knotted champagne ribbon ears (higher & cleaner like reference photo!)
+  const hookMat = new T.MeshStandardMaterial({ color: '#d8d4ce', roughness: 0.28, metalness: 0.72 });
+  ball(wreath, hookMat, 0, 1.21, -0.004, 0.022);
+  const topKnot = group(wreath, 0, 1.17, 0.024);
+  ball(topKnot, satinMat, 0, 0, 0.014, 0.026);
+  for (const s of [-1, 1]) {
+    const ear = new T.Mesh(buildSwallowtailRibbonGeo(0.082, 0.22, 0.012, s * 0.01), satinMat);
+    ear.position.set(0, 0.008, 0.008);
+    ear.rotation.z = s * (1.36 + (s < 0 ? 0.12 : -0.06));
+    topKnot.add(ear);
+  }
+
+  // Smooth vertical champagne-pink hanging satin strap curving gracefully over the top of the wreath (zero normal kink!)
+  const strapGeo = new T.PlaneGeometry(0.104, 0.78, 4, 20);
+  const stPos = strapGeo.attributes.position;
+  for (let i = 0; i < stPos.count; i++) {
+    const rawX = stPos.getX(i);
+    const rawY = stPos.getY(i); // +0.39 (top) .. -0.39 (bottom)
+    const v = (0.39 - rawY) / 0.78; // 0 = top knot .. 1 = bottom tucked cleanly around inner top arch
+    const pinchTop = 0.56 + 0.44 * sin(Math.min(1, v * 2.2) * PI * 0.5);
+    // Smooth outward arch over the front of the top pine twigs, then curving neatly back inward at the bottom
+    const zCurve = v < 0.78
+      ? 0.022 + 0.116 * Math.pow(v / 0.78, 1.35)
+      : 0.138 - 0.072 * Math.pow((v - 0.78) / 0.22, 1.4);
+    const yPos = 1.16 - v * 0.78;
+    stPos.setXYZ(i, rawX * pinchTop, yPos, zCurve);
+  }
+  strapGeo.computeVertexNormals();
+  mesh(wreath, strapGeo, satinMat, 0, 0, 0);
+
+  // Right-side large double-layered champagne-pink satin bow (~3:30 o'clock, cleanly in front of pine sprigs)
+  const rightBow = buildChampagneBow(wreath, satinMat, 1.14, true, [
+    [0.106, 0.36, -0.30, -0.02, 0.024],
+    [0.098, 0.32, 0.62, 0.02, 0.018],
+    [0.092, 0.28, 1.12, 0.015, 0.012],
+  ]);
+  rightBow.position.set(0.45, -0.09, 0.148);
+  rightBow.rotation.z = -0.08;
+
+  // Lower-left smaller champagne-pink satin bow with two long graceful swallowtail tails cascading IN FRONT of pine sprigs
+  const leftBow = buildChampagneBow(wreath, satinMat, 0.90, false, [
+    [0.102, 0.70, -0.10, -0.024, 0.028],
+    [0.096, 0.64, 0.07, 0.022, 0.022],
+  ]);
+  leftBow.position.set(-0.34, -0.38, 0.152);
+  leftBow.rotation.z = 0.22;
+
+  // ── 5. Center Hanging Vintage Matte-Brass Bell on Fine String ──
+  const bellPivot = group(wreath, 0, 0.41, 0.076);
+  const cordMat = new T.MeshStandardMaterial({ color: '#e6dcc8', roughness: 0.85 });
+  tube(bellPivot, cordMat, [[-0.044, 0.02, 0], [-0.020, -0.13, 0.004], [0, -0.25, 0.006]], 0.0035);
+  tube(bellPivot, cordMat, [[0.044, 0.02, 0], [0.020, -0.13, 0.004], [0, -0.25, 0.006]], 0.0035);
+
+  const matteBrass = new T.MeshStandardMaterial({
+    color: '#cdb064',
+    roughness: 0.34,
+    metalness: 0.80,
+  });
+  const bellPts = [
+    [0.001, 0.135], [0.016, 0.125], [0.024, 0.105], [0.034, 0.072],
+    [0.048, 0.036], [0.068, 0.008], [0.074, 0], [0.065, -0.002], [0.056, 0.012],
+  ].map(([x, y]) => new T.Vector2(x, y));
+  const bellMesh = mesh(bellPivot, new T.LatheGeometry(bellPts, 28), matteBrass, 0, -0.375, 0.006);
+  bellMesh.castShadow = true;
+  const eyelet = new T.Mesh(new T.TorusGeometry(0.012, 0.0032, 8, 16), matteBrass);
+  eyelet.position.set(0, -0.242, 0.006);
+  bellPivot.add(eyelet);
+  ball(bellPivot, matteBrass, 0, -0.382, 0.006, 0.013);
+
+  // Clicking the wreath rings the vintage brass bell softly!
+  if (pick && chime) {
+    pick(wreath, '松针花环铃铛', () => {
+      chime();
+      bellPivot.rotation.z = 0.24;
+      setTimeout(() => { bellPivot.rotation.z = -0.16; }, 160);
+      setTimeout(() => { bellPivot.rotation.z = 0.08; }, 320);
+      setTimeout(() => { bellPivot.rotation.z = 0; }, 480);
+    });
+  }
+
+  return { wreath, bellPivot };
+}
+
 function buildPleatedCurtain(parent, material, sideSign, rodY) {
   // Continuous sculpted linen drapery cloth with realistic soft gathers & natural tie-back sweep
   const segX = 36;
@@ -1498,7 +1905,7 @@ function buildWickerBasket(parent, wickerMat, darkInnerMat, r, h, hasHandle = tr
   return b;
 }
 
-export function buildFrenchCountryDecor({ room, hearth, art, table, sofa, group, mat, mesh, box, round, ball, oval, cylinder, tube, glow, point, shadow, pick, travel }) {
+export function buildFrenchCountryDecor({ room, hearth, art, table, sofa, group, mat, mesh, box, round, ball, oval, cylinder, tube, glow, point, shadow, pick, travel, chime }) {
   const wickerTexA = makeWickerTex(4, 3, 0.0);
   const wickerTexB = makeWickerTex(4, 3, -0.35);
   const wickerTexC = makeWickerTex(4, 3, 0.32);
@@ -1651,27 +2058,8 @@ export function buildFrenchCountryDecor({ room, hearth, art, table, sofa, group,
     group, mesh, ball, oval, cylinder, glow, point,
   });
 
-  // ── 4. French Dried Lavender & Rose Wall Wreath ──
-  const wreath = group(room, -5.16, 2.18, -0.3);
-  wreath.rotation.y = PI / 2;
-  mesh(wreath, new T.TorusGeometry(0.54, 0.072, 12, 36), wickerMat, 0, 0, 0);
-  const lavMat = mat('#9880a8', 0.88, 0);
-  const sageLeafMat = mat('#7c916e', 0.86, 0);
-  for (let i = 0; i < 42; i++) {
-    const a = (i / 42) * PI * 2;
-    const rx = cos(a) * 0.54;
-    const ry = sin(a) * 0.54;
-    const lf = oval(wreath, sageLeafMat, rx, ry, 0.06, 0.105, 0.048, 0.04);
-    lf.rotation.z = a + 0.5;
-    if (i % 2 === 0) ball(wreath, i % 4 === 0 ? dryRoseMat : lavMat, rx * 1.03, ry * 1.03, 0.095, 0.048);
-  }
-  const ribbonMat = new T.MeshStandardMaterial({ color: '#f3ead8', roughness: 0.88 });
-  for (const s of [-1, 1]) {
-    const loop = oval(wreath, ribbonMat, s * 0.12, -0.56, 0.1, 0.13, 0.058, 0.028);
-    loop.rotation.z = s * 0.25;
-    const tail = box(wreath, ribbonMat, s * 0.08, -0.78, 0.08, 0.065, 0.36, 0.014);
-    tail.rotation.z = s * 0.18;
-  }
+  // ── 4. Realistic Deep-Green Pine-Needle Wreath with Champagne-Pink Satin Bows & Vintage Brass Bell ──
+  buildPineBellWreath(room, { group, mesh, box, round, ball, tube, pick, chime });
 
   // ── 5. Pastel Sage Hand-Painted Side Cabinet (satin chalk-paint finish!) ──
   const sageTex = makeSageCabinetTex();

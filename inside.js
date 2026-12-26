@@ -15,13 +15,13 @@ function progress(value,label){
 }
 progress(12,'点亮壁炉')
 
-import {winter} from './winter.js?v=53'
+import {winter} from './winter.js?v=55'
 import {surprises} from './surprises.js?v=9';
 import {dress} from './dress.js?v=46';
 import {treats} from './treats.js?v=43';
 import {stationery} from './craft.js?v=27';
 import {RoundedBoxGeometry} from './vendor/round.js';import {makeOliveTree} from './fir/olive.js?v=2';
-import {makeRosePillowTex,buildFrenchCountryDecor,styleFrenchSofa,styleFrenchBookshelf,styleFrenchCoffeeTable} from './french.js?v=8';
+import {makeRosePillowTex,buildFrenchCountryDecor,styleFrenchSofa,styleFrenchBookshelf,styleFrenchCoffeeTable} from './french.js?v=10';
 import {GLTFLoader} from './vendor/GLTFLoader.js?v=12';
 const models={},reader=new GLTFLoader(),tasks=[];
 // Project French rose embroidery across the pillow face, independent of atlas seams.
@@ -494,7 +494,7 @@ for(let i=0;i<5;i++){let h=group(carousel,.199*cos(i*1.257),.35,.199*sin(i*1.257
 for(let i=0;i<24;i++){let a=i*PI/12;ball(carousel,glasswarm,.33*cos(a),.565,.33*sin(a),.013);if(i%3===0)tube(carousel,gold,[[0,.8,0],[.16*cos(a),.698,.16*sin(a)],[.333*cos(a),.58,.333*sin(a)]],.009)}
 
 carousel.scale.setScalar(.76);pick(carousel,'八音盒',musicBox);
-const frenchDecor=buildFrenchCountryDecor({room,hearth,art,table,sofa,group,mat,mesh,box,round,ball,oval,cylinder,tube,glow,point,shadow,pick,travel});
+const frenchDecor=buildFrenchCountryDecor({room,hearth,art,table,sofa,group,mat,mesh,box,round,ball,oval,cylinder,tube,glow,point,shadow,pick,travel,chime});
 chest({reader,table,tasks,pick,shadow,chime,openMail})
 const player=installPlayer({T,reader,tasks,room,mat,timber,group,pick,shadow,travel,wakeScene,stereo,later,binary})
 const ornaments=dress({T,room,canvas,camera,group,mesh,mat,box,ball,cylinder,shadow,chime,travel,wakeScene,games,dlg,pic,words,buttons,letters,original,parts});
@@ -592,7 +592,7 @@ const opening=kindle({player,startCarol,binary,room,camera,tree,reader,tasks,lat
   src.buffer=scratches[i];gain.gain.value=.37;src.connect(gain).connect(master);src.start()
  },
  preview:new URLSearchParams(location.search).has('view')||location.hash==='#pause'})
-const targets={phono:[[-2.34,1.13,1.92],[-2.92,.68,.19]],vista:[[3.33,2.85,-2.23],[3.33,2.63,-4.73]],layout:[[-.28,3.3,3.85],[-.28,.17,.43]],cookies:[[1.932,1.605,.975],[1.93,.787,.583]],stockings:[[0,2.34,-1.02],[0,2.24,-3.55]],wreath:[[-2.91,2.17,-.14],[-5.05,2.77,-.30]],home:[[.12,1.93,4.15],[-.29,1.48,-3.55]],fire:[[.48,1.48,-.25],[0,1.24,-3.78]],tree:[[-2.97,1.96,3.08],[-3.16,1.47,-2.66]],cat:[[-.58,1.01,.23],[-1.04,.635,-1.41]],sofa:[[1.69,1.82,-.068],[2.94,1.44,-1.65]],table:[[1.31,2.8,1.15],[1.31,.78,.32]]};
+const targets={phono:[[-2.34,1.13,1.92],[-2.92,.68,.19]],vista:[[3.33,2.85,-2.23],[3.33,2.63,-4.73]],layout:[[-.28,3.3,3.85],[-.28,.17,.43]],cookies:[[1.932,1.605,.975],[1.93,.787,.583]],stockings:[[0,2.34,-1.02],[0,2.24,-3.55]],wreath:[[-2.62,2.56,-.26],[-5.30,2.54,-.30]],home:[[.12,1.93,4.15],[-.29,1.48,-3.55]],fire:[[.48,1.48,-.25],[0,1.24,-3.78]],tree:[[-2.97,1.96,3.08],[-3.16,1.47,-2.66]],cat:[[-.58,1.01,.23],[-1.04,.635,-1.41]],sofa:[[1.69,1.82,-.068],[2.94,1.44,-1.65]],table:[[1.31,2.8,1.15],[1.31,.78,.32]]};
 let goal=V(0,0,0),yaw=0,pitch=0,visit=0;
 camera.rotation.order='YXZ';
 let overhead=false,panoramic=false,following=null

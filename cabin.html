@@ -70,7 +70,7 @@ body:not(.ready) #musicDock,.threshold #musicDock{visibility:hidden}
 #phonobar [data-toggle]{background:var(--pill-active-bg);color:var(--pill-active-text)}
 </style>
 <nav id="phonobar" hidden aria-label="留声机"><output aria-live="polite"></output><button data-prev>上一首</button><button data-toggle>播放</button><button data-next>下一首</button><input type="range" min="0" max="100" value="22" aria-label="音乐音量"><span class="percent"></span><button data-panorama>返回全景</button></nav>
-<footer><button id="vaultBtn" disabled>密码箱</button><button id="layout">布置</button><button id="vista">窗景</button><button id="cocoa">热饮</button><button data-x="wreath">干花环</button><button id="decorate">装饰橄榄树</button><button data-x="fire">壁炉</button><button data-x="cat">浅色猫</button><button data-x="sofa">金色猫</button><button data-x="phono">留声机</button><button data-x="table">俯瞰茶几</button><button data-x="cookies">点心</button><button data-x="stockings">壁炉台</button><label>炉火<input id="heat" type="range" min="0" max="100" value="42"></label></footer>
+<footer><button id="vaultBtn" disabled>密码箱</button><button id="layout">布置</button><button id="vista">窗景</button><button id="cocoa">热饮</button><button data-x="wreath">松针花环</button><button id="decorate">装饰橄榄树</button><button data-x="fire">壁炉</button><button data-x="cat">浅色猫</button><button data-x="sofa">金色猫</button><button data-x="phono">留声机</button><button data-x="table">俯瞰茶几</button><button data-x="cookies">点心</button><button data-x="stockings">壁炉台</button><label>炉火<input id="heat" type="range" min="0" max="100" value="42"></label></footer>
 <nav hidden id="garland"><div id="thumbnails"></div><button id="morePhoto">＋ 添加照片</button><button id="putDown">取下挂饰</button><button id="dressDone">返回全景</button><small hidden id="storage">当前浏览器无法保存</small></nav><nav hidden id="winterbar"></nav><div id="msg" hidden role="status"></div>
 <dialog><button id="close" aria-label="关闭">×</button><button class="photoHome" data-panorama>返回全景</button><div id="pic"></div><h2></h2><p id="words"></p><div id="actions"></div></dialog>
 <link rel="stylesheet" href="mail.css?v=fir5">
@@ -86,7 +86,7 @@ window.cabinFailure=()=>{
  if(parent!==window)parent.postMessage('cabin-error',location.origin)
 }
 </script>
-<script onerror="cabinFailure()" type=module src="inside.js?v=advent71"></script>
+<script onerror="cabinFailure()" type=module src="inside.js?v=advent73"></script>
 <style>
 footer{flex-wrap:wrap;gap:6px;padding:12px 14px}
 footer button,footer label{white-space:nowrap;padding:7px 12px;font-size:13px}
