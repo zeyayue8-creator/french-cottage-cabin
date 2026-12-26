@@ -585,7 +585,813 @@ export function makeMagazineCoverTex() {
   }, 1, 1);
 }
 
+function makeJacquardShadeTex() {
+  return makeCanvasTex(512, 512, (g, w, h) => {
+    const bg = g.createLinearGradient(0, 0, 0, h);
+    bg.addColorStop(0, '#f3dfa8');
+    bg.addColorStop(0.35, '#fff4cf');
+    bg.addColorStop(0.75, '#fae7b6');
+    bg.addColorStop(1, '#e8cf99');
+    g.fillStyle = bg;
+    g.fillRect(0, 0, w, h);
+
+    // Subtle silk weave texture
+    g.fillStyle = 'rgba(182,146,104,0.06)';
+    for (let y = 0; y < h; y += 3) g.fillRect(0, y, w, 1);
+    for (let x = 0; x < w; x += 4) g.fillRect(x, 0, 1, h);
+
+    // 6 arched jacquard tapestry panels with baroque scrollwork & tiny floral embroidery
+    const panels = 6;
+    const pw = w / panels;
+    for (let p = 0; p < panels; p++) {
+      const cx = (p + 0.5) * pw;
+      const x0 = p * pw;
+
+      // Vertical embroidered panel rib seam
+      g.fillStyle = 'rgba(122,82,72,0.62)';
+      g.fillRect(x0 - 2.5, 0, 5, h);
+      g.fillStyle = 'rgba(255,244,218,0.52)';
+      g.fillRect(x0 + 2.5, 0, 1.5, h);
+
+      // Symmetrical baroque damask scrollwork inside each panel
+      g.save();
+      g.translate(cx, h * 0.52);
+      g.strokeStyle = 'rgba(128,86,62,0.64)';
+      g.lineWidth = 2.6;
+      for (const s of [-1, 1]) {
+        g.beginPath();
+        g.moveTo(0, -175);
+        g.bezierCurveTo(s * 30, -135, s * 36, -65, s * 10, -25);
+        g.bezierCurveTo(s * 42, 15, s * 38, 105, s * 14, 155);
+        g.bezierCurveTo(s * 28, 182, s * 18, 205, 0, 212);
+        g.stroke();
+
+        // Inner curling acanthus scrolls
+        g.lineWidth = 1.9;
+        g.beginPath();
+        g.moveTo(s * 12, -92);
+        g.bezierCurveTo(s * 32, -108, s * 36, -72, s * 20, -64);
+        g.stroke();
+        g.beginPath();
+        g.moveTo(s * 14, 34);
+        g.bezierCurveTo(s * 36, 12, s * 38, 66, s * 18, 78);
+        g.stroke();
+      }
+
+      // Delicate embroidered floral rosettes & leaves
+      const motifs = [
+        [0, -138, 10], [0, -45, 14], [0, 56, 15], [0, 148, 12],
+        [-22, -88, 8], [22, -88, 8], [-26, 6, 9], [26, 6, 9], [-22, 105, 9], [22, 105, 9],
+      ];
+      for (const [mx, my, mr] of motifs) {
+        g.fillStyle = 'rgba(154,102,74,0.48)';
+        for (let k = 0; k < 5; k++) {
+          const a = (k / 5) * PI * 2;
+          g.beginPath();
+          g.ellipse(mx + cos(a) * mr * 0.55, my + sin(a) * mr * 0.55, mr * 0.48, mr * 0.32, a, 0, PI * 2);
+          g.fill();
+        }
+        g.fillStyle = 'rgba(112,72,56,0.58)';
+        g.beginPath();
+        g.arc(mx, my, mr * 0.24, 0, PI * 2);
+        g.fill();
+      }
+      g.restore();
+    }
+
+    // Top & bottom embroidered scalloped lace border bands
+    g.strokeStyle = 'rgba(156,112,92,0.46)';
+    g.lineWidth = 2;
+    g.beginPath();
+    for (let x = 0; x <= w; x += 4) {
+      const y = h - 24 + sin((x / w) * panels * PI * 2) * 8;
+      if (x === 0) g.moveTo(x, y);
+      else g.lineTo(x, y);
+    }
+    g.stroke();
+  }, 1, 1);
+}
+
+function makeLaceTrimTex() {
+  return makeCanvasTex(512, 128, (g, w, h) => {
+    g.clearRect(0, 0, w, h);
+    const scallops = 18;
+    const sw = w / scallops;
+    // Translucent blush-pink embroidered tulle ruffle
+    g.fillStyle = 'rgba(232,190,192,0.62)';
+    g.beginPath();
+    g.moveTo(0, 0);
+    g.lineTo(w, 0);
+    g.lineTo(w, h * 0.62);
+    for (let i = scallops - 1; i >= 0; i--) {
+      const cx = (i + 0.5) * sw;
+      g.quadraticCurveTo(cx, h * 0.98, i * sw, h * 0.62);
+    }
+    g.closePath();
+    g.fill();
+
+    // Fine cream-blush embroidered lace netting & scalloped floral border
+    g.strokeStyle = 'rgba(255,238,236,0.82)';
+    g.lineWidth = 1.8;
+    for (let i = 0; i < scallops; i++) {
+      const cx = (i + 0.5) * sw;
+      g.beginPath();
+      g.arc(cx, h * 0.62, sw * 0.44, 0, PI);
+      g.stroke();
+      g.fillStyle = 'rgba(255,244,242,0.75)';
+      g.beginPath();
+      g.arc(cx, h * 0.52, 4.5, 0, PI * 2);
+      g.fill();
+      g.fillStyle = 'rgba(198,144,148,0.45)';
+      g.beginPath();
+      g.arc(cx, h * 0.3, 3.2, 0, PI * 2);
+      g.fill();
+    }
+    // Delicate upper ruched gathering band
+    g.fillStyle = 'rgba(222,174,178,0.78)';
+    g.fillRect(0, 0, w, 16);
+  }, 1, 1);
+}
+
+function makeLaceDoilyTex() {
+  return makeCanvasTex(512, 512, (g, w, h) => {
+    g.clearRect(0, 0, w, h);
+    const cx = w / 2;
+    const cy = h / 2;
+
+    // Sheer outer organza ruffled skirt
+    const rad = g.createRadialGradient(cx, cy, 40, cx, cy, 246);
+    rad.addColorStop(0, 'rgba(255,250,246,0.85)');
+    rad.addColorStop(0.62, 'rgba(252,244,240,0.68)');
+    rad.addColorStop(0.88, 'rgba(248,236,234,0.46)');
+    rad.addColorStop(1, 'rgba(248,236,234,0)');
+    g.fillStyle = rad;
+    g.beginPath();
+    for (let i = 0; i <= 180; i++) {
+      const a = (i / 180) * PI * 2;
+      const r = 228 + sin(a * 24) * 16 + cos(a * 12) * 5;
+      const x = cx + cos(a) * r;
+      const y = cy + sin(a) * r;
+      if (i === 0) g.moveTo(x, y);
+      else g.lineTo(x, y);
+    }
+    g.closePath();
+    g.fill();
+
+    // Embroidered white lace petal rings & scalloped edge
+    g.strokeStyle = 'rgba(255,253,250,0.86)';
+    g.lineWidth = 2.2;
+    for (let i = 0; i < 24; i++) {
+      const a = (i / 24) * PI * 2;
+      const px = cx + cos(a) * 195;
+      const py = cy + sin(a) * 195;
+      g.beginPath();
+      g.arc(px, py, 20, a - 1.1, a + 1.1);
+      g.stroke();
+      g.fillStyle = 'rgba(255,252,250,0.75)';
+      g.beginPath();
+      g.arc(cx + cos(a) * 162, cy + sin(a) * 162, 5, 0, PI * 2);
+      g.fill();
+    }
+  }, 1, 1);
+}
+
+function makePearlCeramicTex() {
+  const rand = makeRand(911);
+  return makeCanvasTex(512, 512, (g, w, h) => {
+    const bg = g.createLinearGradient(0, 0, w, h);
+    bg.addColorStop(0, '#f7f1e7');
+    bg.addColorStop(0.35, '#ece2d5');
+    bg.addColorStop(0.68, '#f6efe4');
+    bg.addColorStop(1, '#e5d8c8');
+    g.fillStyle = bg;
+    g.fillRect(0, 0, w, h);
+    // Subtle pearlescent hand-thrown glaze vertical luster bands
+    for (let i = 0; i < 180; i++) {
+      g.fillStyle = i % 2 ? 'rgba(255,253,248,0.14)' : 'rgba(188,170,152,0.08)';
+      g.fillRect(rand() * w, 0, 3 + rand() * 15, h);
+    }
+    for (let y = 0; y < h; y += 6) {
+      g.fillStyle = y % 12 === 0 ? 'rgba(255,255,255,0.08)' : 'rgba(164,146,128,0.05)';
+      g.fillRect(0, y, w, 2);
+    }
+  }, 1, 1);
+}
+
+function makeTulipPetalTex() {
+  return makeCanvasTex(256, 256, (g, w, h) => {
+    // Authentic pink-to-ivory gradient double tulip petal (creamy base -> blush rose -> pale frosted rim)
+    const bg = g.createLinearGradient(0, h, 0, 0);
+    bg.addColorStop(0, '#fff7e8');
+    bg.addColorStop(0.22, '#fce1e8');
+    bg.addColorStop(0.55, '#f295b1');
+    bg.addColorStop(0.84, '#e56f94');
+    bg.addColorStop(0.95, '#f9c8d8');
+    bg.addColorStop(1, '#fff2f6');
+    g.fillStyle = bg;
+    g.fillRect(0, 0, w, h);
+
+    // Subtle botanical veins radiating from petal base to tip
+    for (let i = -8; i <= 8; i++) {
+      const xBase = w * 0.5 + i * 7;
+      const xTip = w * 0.5 + i * 14.5;
+      g.strokeStyle = i % 2 === 0 ? 'rgba(202,68,112,0.16)' : 'rgba(255,244,248,0.28)';
+      g.lineWidth = i % 3 === 0 ? 1.8 : 1.1;
+      g.beginPath();
+      g.moveTo(xBase, h);
+      g.quadraticCurveTo((xBase + xTip) * 0.5 + i * 2.5, h * 0.5, xTip, 4);
+      g.stroke();
+    }
+    // Soft translucent highlight along outer edges
+    const edgeL = g.createLinearGradient(0, 0, 36, 0);
+    edgeL.addColorStop(0, 'rgba(255,246,250,0.65)');
+    edgeL.addColorStop(1, 'rgba(255,246,250,0)');
+    g.fillStyle = edgeL;
+    g.fillRect(0, 0, 36, h);
+    const edgeR = g.createLinearGradient(w, 0, w - 36, 0);
+    edgeR.addColorStop(0, 'rgba(255,246,250,0.65)');
+    edgeR.addColorStop(1, 'rgba(255,246,250,0)');
+    g.fillStyle = edgeR;
+    g.fillRect(w - 36, 0, 36, h);
+  }, 1, 1);
+}
+
+function makeBoneChinaTex() {
+  return makeCanvasTex(512, 256, (g, w, h) => {
+    const bg = g.createLinearGradient(0, 0, 0, h);
+    bg.addColorStop(0, '#c4325e');
+    bg.addColorStop(0.48, '#ae204a');
+    bg.addColorStop(1, '#8c1539');
+    g.fillStyle = bg;
+    g.fillRect(0, 0, w, h);
+
+    // Delicate white botanical toile / floral etching (vintage English/French bone china)
+    g.strokeStyle = 'rgba(255,232,240,0.46)';
+    g.fillStyle = 'rgba(255,236,242,0.28)';
+    g.lineWidth = 1.6;
+    for (let x = 28; x < w; x += 64) {
+      g.beginPath();
+      g.moveTo(x, h - 22);
+      g.bezierCurveTo(x - 16, h * 0.68, x + 18, h * 0.36, x - 4, 28);
+      g.stroke();
+      for (const [dx, dy, r] of [[-12, -32, 11], [14, -12, 12], [-10, 18, 10], [12, 42, 9]]) {
+        g.beginPath();
+        g.ellipse(x + dx, h * 0.5 + dy, r, r * 0.55, dx > 0 ? -0.45 : 0.45, 0, PI * 2);
+        g.fill();
+        g.stroke();
+      }
+      // Tiny white floral rosette
+      for (let k = 0; k < 5; k++) {
+        const a = (k / 5) * PI * 2;
+        g.beginPath();
+        g.arc(x + cos(a) * 7, h * 0.42 + sin(a) * 7, 3.8, 0, PI * 2);
+        g.fill();
+      }
+    }
+    // Fine 24K gold rim filigree band at top & foot
+    g.fillStyle = '#e8c474';
+    g.fillRect(0, 0, w, 10);
+    g.fillRect(0, h - 8, w, 8);
+  }, 1, 1);
+}
+
 // ── 3D High-Detail French Country Builders ──
+
+function buildCherubFigure(parent, porcelainMat, blushMat, wingMat, pose = 'climb') {
+  const ch = new T.Group();
+  parent.add(ch);
+  // Sculpted ivory porcelain cherub body
+  const torso = new T.Mesh(new T.SphereGeometry(0.032, 14, 12), porcelainMat);
+  torso.scale.set(0.85, 1.28, 0.78);
+  torso.position.set(0, 0.085, 0);
+  ch.add(torso);
+  // Draped blush-ivory cherub waist cloth
+  const sash = new T.Mesh(new T.TorusGeometry(0.026, 0.011, 8, 16), blushMat);
+  sash.rotation.x = PI / 2 + 0.25;
+  sash.position.set(0, 0.062, 0.004);
+  ch.add(sash);
+  // Cherub head with rosy cheeks & curled ringlets
+  const head = new T.Mesh(new T.SphereGeometry(0.028, 14, 12), porcelainMat);
+  head.position.set(0, 0.145, 0.006);
+  ch.add(head);
+  for (let i = 0; i < 7; i++) {
+    const a = -0.9 + (i / 6) * 1.8;
+    const curl = new T.Mesh(new T.SphereGeometry(0.011, 8, 8), blushMat);
+    curl.position.set(sin(a) * 0.023, 0.162 + cos(a) * 0.008, -0.006 + cos(a) * 0.008);
+    ch.add(curl);
+  }
+  // Sculpted feathered angel wings (curved tapered blades)
+  const wingShape = new T.Shape();
+  wingShape.moveTo(0, 0);
+  wingShape.bezierCurveTo(0.025, 0.035, 0.068, 0.042, 0.088, 0.012);
+  wingShape.bezierCurveTo(0.072, -0.014, 0.048, -0.028, 0.012, -0.022);
+  wingShape.closePath();
+  const wingGeo = new T.ExtrudeGeometry(wingShape, { depth: 0.006, bevelEnabled: true, bevelThickness: 0.002, bevelSize: 0.002, bevelSegments: 2 });
+  for (const s of [-1, 1]) {
+    const wMesh = new T.Mesh(wingGeo, wingMat);
+    wMesh.position.set(s * 0.014, 0.112, -0.016);
+    wMesh.scale.x = s;
+    wMesh.rotation.y = s * -0.52;
+    wMesh.rotation.z = s * 0.18;
+    ch.add(wMesh);
+  }
+  // Posed arms & legs
+  const limb = (pts, r = 0.01) => {
+    const m = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts.map((p) => new T.Vector3(...p))), 10, r, 8), porcelainMat);
+    ch.add(m);
+  };
+  if (pose === 'climb') {
+    limb([[-0.02, 0.112, 0], [-0.042, 0.128, 0.025], [-0.018, 0.155, 0.042]], 0.009);
+    limb([[0.02, 0.112, 0], [0.042, 0.122, 0.028], [0.02, 0.145, 0.046]], 0.009);
+    limb([[-0.016, 0.055, 0], [-0.028, 0.024, 0.018], [-0.018, -0.004, 0.01]], 0.011);
+    limb([[0.016, 0.055, 0], [0.028, 0.032, 0.026], [0.022, 0.005, 0.032]], 0.011);
+  } else {
+    limb([[-0.022, 0.11, 0], [-0.042, 0.095, 0.024], [-0.028, 0.075, 0.038]], 0.009);
+    limb([[0.022, 0.11, 0], [0.044, 0.104, 0.02], [0.032, 0.088, 0.036]], 0.009);
+    limb([[-0.016, 0.055, 0], [-0.024, 0.044, 0.036], [-0.018, 0.01, 0.048]], 0.011);
+    limb([[0.016, 0.055, 0], [0.026, 0.048, 0.038], [0.02, 0.012, 0.05]], 0.011);
+  }
+  return ch;
+}
+
+function buildPrincessCherubLamp(hearth, { group, mesh, ball, oval, cylinder, glow, point }) {
+  const lamp = group(hearth, -1.20, 2.42, 0.50);
+
+  // 1. Sheer ruffled white lace doily mat underneath the base
+  const doilyTex = makeLaceDoilyTex();
+  const doilyGeo = new T.CircleGeometry(0.24, 48);
+  doilyGeo.rotateX(-PI / 2);
+  const dPos = doilyGeo.attributes.position;
+  for (let i = 0; i < dPos.count; i++) {
+    const x = dPos.getX(i);
+    const z = dPos.getZ(i);
+    const r = Math.hypot(x, z);
+    const a = Math.atan2(z, x);
+    if (r > 0.11) {
+      const k = (r - 0.11) / 0.13;
+      dPos.setY(i, 0.004 + (0.011 * k) * (0.5 + 0.5 * sin(a * 22)));
+    } else {
+      dPos.setY(i, 0.004);
+    }
+  }
+  doilyGeo.computeVertexNormals();
+  const doilyMat = new T.MeshStandardMaterial({
+    map: doilyTex,
+    transparent: true,
+    alphaTest: 0.05,
+    roughness: 0.92,
+    side: T.DoubleSide,
+    depthWrite: false,
+  });
+  mesh(lamp, doilyGeo, doilyMat, 0, 0, 0, 1, 1, 1, false);
+
+  // 2. Sculpted cream-blush Rococo ceramic base & column + 2 angel cherubs
+  const pearlTex = makePearlCeramicTex();
+  const porcelainMat = new T.MeshStandardMaterial({
+    color: '#f8efe6',
+    map: pearlTex,
+    bumpMap: pearlTex,
+    bumpScale: 0.007,
+    roughness: 0.28,
+    metalness: 0.03,
+  });
+  const blushPorcelainMat = new T.MeshStandardMaterial({
+    color: '#ecd4d2',
+    map: pearlTex,
+    roughness: 0.34,
+    metalness: 0.03,
+  });
+  const wingMat = new T.MeshStandardMaterial({
+    color: '#e6d8d4',
+    roughness: 0.42,
+    metalness: 0.04,
+  });
+  const antiqueGold = new T.MeshStandardMaterial({
+    color: '#c9a66b',
+    roughness: 0.3,
+    metalness: 0.72,
+  });
+
+  const basePts = [
+    [0.01, 0], [0.142, 0.002], [0.148, 0.022], [0.128, 0.046],
+    [0.105, 0.072], [0.095, 0.095], [0.068, 0.118], [0.046, 0.145],
+    [0.034, 0.215], [0.044, 0.285], [0.056, 0.335], [0.042, 0.375],
+    [0.034, 0.425], [0.022, 0.465],
+  ].map(([x, y]) => new T.Vector2(x, y));
+  const pedMesh = mesh(lamp, new T.LatheGeometry(basePts, 32), porcelainMat, 0, 0.005, 0);
+  pedMesh.castShadow = pedMesh.receiveShadow = true;
+
+  // Delicate rococo blush scroll collar rings & gold accents on base
+  for (const [ry, rr, matRef] of [[0.034, 0.138, blushPorcelainMat], [0.092, 0.098, antiqueGold], [0.335, 0.055, antiqueGold]]) {
+    const ring = new T.Mesh(new T.TorusGeometry(rr, 0.008, 10, 28), matRef);
+    ring.rotation.x = PI / 2;
+    ring.position.y = ry;
+    lamp.add(ring);
+  }
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * PI * 2;
+    oval(lamp, blushPorcelainMat, cos(a) * 0.125, 0.044, sin(a) * 0.125, 0.032, 0.024, 0.026);
+  }
+
+  // Two carved ceramic cherubs: left cherub embracing column, right cherub seated on scroll
+  const leftCherub = buildCherubFigure(lamp, porcelainMat, blushPorcelainMat, wingMat, 'climb');
+  leftCherub.position.set(-0.055, 0.135, 0.032);
+  leftCherub.rotation.y = 0.72;
+  leftCherub.rotation.z = -0.14;
+  leftCherub.scale.setScalar(1.02);
+
+  const rightCherub = buildCherubFigure(lamp, porcelainMat, blushPorcelainMat, wingMat, 'sit');
+  rightCherub.position.set(0.068, 0.065, 0.055);
+  rightCherub.rotation.y = -0.35;
+  rightCherub.scale.setScalar(0.96);
+
+  // 3. Domed 6-lobed scalloped Victorian jacquard embroidered lampshade
+  const jacquardTex = makeJacquardShadeTex();
+  const shadeMat = new T.MeshStandardMaterial({
+    map: jacquardTex,
+    bumpMap: jacquardTex,
+    bumpScale: 0.011,
+    emissiveMap: jacquardTex,
+    emissive: new T.Color('#ffd48c'),
+    emissiveIntensity: 0.42,
+    roughness: 0.84,
+    metalness: 0,
+    side: T.DoubleSide,
+  });
+
+  const segU = 48;
+  const segV = 18;
+  const domeGeo = new T.CylinderGeometry(1, 1, 1, segU, segV, true);
+  const pos = domeGeo.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const x0 = pos.getX(i);
+    const z0 = pos.getZ(i);
+    const y0 = pos.getY(i); // +0.5 (top) to -0.5 (bottom)
+    const v = 0.5 - y0; // 0 = top neck, 1 = bottom scalloped hem
+    const a = Math.atan2(z0, x0);
+    // Curved Victorian bell dome profile with 6 subtle vertical ribs & scalloped hem
+    const bellR = 0.072 + 0.168 * Math.pow(sin(v * PI * 0.64), 0.72);
+    const rib = 1 + 0.028 * cos(a * 6) * sin(v * PI * 0.85);
+    const r = bellR * rib;
+    const scallopDrop = v > 0.72 ? ((v - 0.72) / 0.28) * 0.022 * (0.5 - 0.5 * cos(a * 6)) : 0;
+    const y = 0.715 - v * 0.265 - scallopDrop;
+    pos.setXYZ(i, cos(a) * r, y, sin(a) * r);
+  }
+  domeGeo.computeVertexNormals();
+  mesh(lamp, domeGeo, shadeMat, 0, 0, 0);
+
+  // Flared finely-pleated silk crown collar above the neck
+  const crownGeo = new T.CylinderGeometry(0.105, 0.072, 0.068, 36, 4, true);
+  const cPos = crownGeo.attributes.position;
+  for (let i = 0; i < cPos.count; i++) {
+    const x = cPos.getX(i);
+    const z = cPos.getZ(i);
+    const y = cPos.getY(i);
+    const a = Math.atan2(z, x);
+    const r = Math.hypot(x, z) * (1 + 0.045 * sin(a * 24));
+    cPos.setXYZ(i, cos(a) * r, y, sin(a) * r);
+  }
+  crownGeo.computeVertexNormals();
+  mesh(lamp, crownGeo, shadeMat, 0, 0.746, 0);
+
+  // Dark plum-brown satin ribbon band & sculpted bow at the cinched crown neck
+  const bowMat = new T.MeshStandardMaterial({ color: '#452a38', roughness: 0.38, metalness: 0.08 });
+  const neckBand = new T.Mesh(new T.TorusGeometry(0.075, 0.0095, 8, 28), bowMat);
+  neckBand.rotation.x = PI / 2;
+  neckBand.position.y = 0.713;
+  lamp.add(neckBand);
+  const bowGrp = group(lamp, 0, 0.706, 0.088);
+  ball(bowGrp, bowMat, 0, 0, 0.008, 0.015);
+  for (const s of [-1, 1]) {
+    const lp = oval(bowGrp, bowMat, s * 0.044, 0.005, 0.004, 0.044, 0.022, 0.012);
+    lp.rotation.z = s * -0.20;
+    lp.rotation.y = s * -0.22;
+    const tl = oval(bowGrp, bowMat, s * 0.028, -0.042, 0.012, 0.013, 0.044, 0.005);
+    tl.rotation.z = s * 0.34;
+  }
+
+  // 4. Scalloped blush-pink lace ruffle skirt around the bottom hem
+  const laceTrimTex = makeLaceTrimTex();
+  const ruffleMat = new T.MeshStandardMaterial({
+    map: laceTrimTex,
+    transparent: true,
+    alphaTest: 0.08,
+    emissive: new T.Color('#f7c6b4'),
+    emissiveIntensity: 0.16,
+    roughness: 0.9,
+    side: T.DoubleSide,
+  });
+  const rufGeo = new T.CylinderGeometry(0.232, 0.258, 0.072, 48, 3, true);
+  const rPos = rufGeo.attributes.position;
+  for (let i = 0; i < rPos.count; i++) {
+    const x = rPos.getX(i);
+    const z = rPos.getZ(i);
+    const y = rPos.getY(i);
+    const a = Math.atan2(z, x);
+    const v = 0.5 - y / 0.072;
+    const scallopDrop = 0.022 * (0.5 - 0.5 * cos(a * 6));
+    const waveR = Math.hypot(x, z) + 0.012 * sin(a * 18) * v;
+    rPos.setXYZ(i, cos(a) * waveR, y - scallopDrop, sin(a) * waveR);
+  }
+  rufGeo.computeVertexNormals();
+  mesh(lamp, rufGeo, ruffleMat, 0, 0.432, 0, 1, 1, 1, false);
+
+  // 5. 28 dangling translucent champagne-pearl & crystal bead tassels
+  const beadMat = new T.MeshStandardMaterial({
+    color: '#fff3da',
+    emissive: '#ffcf80',
+    emissiveIntensity: 0.22,
+    roughness: 0.14,
+    metalness: 0.18,
+  });
+  const beadGeo = new T.SphereGeometry(0.0072, 8, 8);
+  const dropGeo = new T.SphereGeometry(0.0095, 8, 8);
+  dropGeo.scale(0.82, 1.38, 0.82);
+  const threadGeo = new T.CylinderGeometry(0.0014, 0.0014, 0.068, 5);
+  const tasselCount = 28;
+  for (let i = 0; i < tasselCount; i++) {
+    const a = (i / tasselCount) * PI * 2;
+    const r = 0.232 * (1 + 0.022 * cos(a * 6));
+    const scallopDrop = 0.022 * (0.5 - 0.5 * cos(a * 6));
+    const tx = cos(a) * r;
+    const tz = sin(a) * r;
+    const topY = 0.436 - scallopDrop;
+    const lenVar = 0.056 + 0.016 * (0.5 + 0.5 * sin(i * 1.7));
+    const th = new T.Mesh(threadGeo, antiqueGold);
+    th.position.set(tx, topY - lenVar * 0.5, tz);
+    th.scale.y = lenVar / 0.068;
+    lamp.add(th);
+    for (let b = 0; b < 3; b++) {
+      const bm = new T.Mesh(b === 2 ? dropGeo : beadGeo, beadMat);
+      bm.position.set(tx, topY - lenVar * (0.28 + b * 0.34), tz);
+      lamp.add(bm);
+    }
+  }
+
+  // Warm inner glowing bulb + subtle local point light & soft warm halo
+  ball(lamp, new T.MeshBasicMaterial({ color: '#fff2cc' }), 0, 0.55, 0, 0.042);
+  const mantelLampGlow = glow(lamp, 0, 0.53, 0.15, 0.72, '#ffd690');
+  const mantelLampPoint = point(hearth, '#ffce80', 2.4, -1.20, 2.94, 0.58, 2.6);
+
+  return { lamp, pleatMat: shadeMat, mantelLampGlow, mantelLampPoint };
+}
+
+function createTulipPetalGeo() {
+  // Sculpted spoon-cupped 3D tulip petal with natural upward taper & delicate curled tip
+  const geo = new T.PlaneGeometry(1, 1, 6, 8);
+  const pos = geo.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const u = pos.getX(i) * 2; // -1..+1 across width
+    const v = pos.getY(i) + 0.5; // 0 (base) .. 1 (tip)
+    const widthProfile = sin(v * PI * 0.88 + 0.12) * (1 - 0.18 * v * v);
+    const x = u * 0.028 * widthProfile;
+    const y = v * 0.072;
+    const cup = (1 - u * u) * 0.015 * sin(v * PI);
+    const curl = Math.pow(v, 2.4) * 0.012 - Math.pow(v, 4) * 0.008;
+    const ruffle = v > 0.72 ? sin(u * 4.5) * 0.0025 * ((v - 0.72) / 0.28) : 0;
+    const z = cup + curl + ruffle;
+    pos.setXYZ(i, x, y, z);
+  }
+  geo.computeVertexNormals();
+  return geo;
+}
+
+function buildDoubleTulip(parent, petalGeo, petalMat, budMat, stamenMat, openness = 0.65, scale = 1) {
+  const bloom = new T.Group();
+  parent.add(bloom);
+  // Inner cupped whorl (5 petals)
+  const innerCount = 5;
+  for (let i = 0; i < innerCount; i++) {
+    const a = (i / innerCount) * PI * 2;
+    const p = new T.Mesh(petalGeo, budMat);
+    p.rotation.order = 'YXZ';
+    p.rotation.y = a;
+    p.rotation.x = 0.16 + openness * 0.22;
+    p.position.set(sin(a) * 0.006, 0, cos(a) * 0.006);
+    p.scale.set(0.88, 0.92, 0.9);
+    bloom.add(p);
+  }
+  // Outer lush double-tulip whorl (6 staggered ruffled petals)
+  const outerCount = 6;
+  for (let i = 0; i < outerCount; i++) {
+    const a = ((i + 0.5) / outerCount) * PI * 2;
+    const p = new T.Mesh(petalGeo, petalMat);
+    p.rotation.order = 'YXZ';
+    p.rotation.y = a;
+    p.rotation.x = 0.30 + openness * 0.34;
+    p.position.set(sin(a) * 0.011, -0.003, cos(a) * 0.011);
+    p.scale.set(1.04, 1.0, 1.0);
+    bloom.add(p);
+  }
+  // Golden-amber botanical stamen cluster visible inside open blooms
+  if (openness > 0.45) {
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * PI * 2;
+      const st = new T.Mesh(new T.CylinderGeometry(0.0022, 0.0016, 0.024, 5), stamenMat);
+      st.position.set(cos(a) * 0.006, 0.024, sin(a) * 0.006);
+      st.rotation.z = cos(a) * -0.18;
+      st.rotation.x = sin(a) * 0.18;
+      bloom.add(st);
+    }
+  }
+  bloom.scale.setScalar(scale);
+  return bloom;
+}
+
+function buildTulipPitcherAndTeacup(hearth, { group, mesh, ball, tube }) {
+  const mantelRight = group(hearth, 0, 2.42, 0);
+
+  // ── A. Pearlescent Cream-White Ceramic Pitcher Vase with Beaded Handle ──
+  const pitcherGrp = group(mantelRight, 1.04, 0, 0.49);
+  const pearlTex = makePearlCeramicTex();
+  const pearlPitcherMat = new T.MeshStandardMaterial({
+    color: '#f8f2e8',
+    map: pearlTex,
+    bumpMap: pearlTex,
+    bumpScale: 0.005,
+    roughness: 0.15,
+    metalness: 0.05,
+  });
+
+  // Plump round pitcher belly + subtly collared cylindrical neck + pinched pouring spout on +X
+  const pPts = [
+    [0.01, 0], [0.088, 0.002], [0.118, 0.032], [0.136, 0.085],
+    [0.138, 0.145], [0.112, 0.205], [0.078, 0.242], [0.082, 0.254],
+    [0.080, 0.345], [0.086, 0.376], [0.074, 0.382], [0.068, 0.335],
+  ].map(([x, y]) => new T.Vector2(x, y));
+  const pitcherGeo = new T.LatheGeometry(pPts, 36);
+  const pp = pitcherGeo.attributes.position;
+  for (let i = 0; i < pp.count; i++) {
+    const x = pp.getX(i);
+    const y = pp.getY(i);
+    const z = pp.getZ(i);
+    if (y > 0.31 && x > 0.03) {
+      const lipFactor = ((y - 0.31) / 0.072) * Math.max(0, 1 - Math.abs(z) / 0.048);
+      pp.setX(i, x + 0.026 * lipFactor);
+      pp.setY(i, y + 0.008 * lipFactor);
+    }
+  }
+  pitcherGeo.computeVertexNormals();
+  mesh(pitcherGrp, pitcherGeo, pearlPitcherMat, 0, 0, 0);
+
+  // Dark shadowed interior water cavity
+  const waterDisc = new T.Mesh(new T.CircleGeometry(0.072, 20), new T.MeshBasicMaterial({ color: '#273422' }));
+  waterDisc.rotation.x = -PI / 2;
+  waterDisc.position.y = 0.32;
+  pitcherGrp.add(waterDisc);
+
+  // Signature sculpted beaded/bubbled C-handle on the left side (matching reference photo!)
+  const handleCurve = new T.CatmullRomCurve3([
+    new T.Vector3(-0.078, 0.352, 0),
+    new T.Vector3(-0.152, 0.358, 0),
+    new T.Vector3(-0.172, 0.295, 0),
+    new T.Vector3(-0.142, 0.232, 0),
+    new T.Vector3(-0.098, 0.205, 0),
+  ]);
+  mesh(pitcherGrp, new T.TubeGeometry(handleCurve, 20, 0.013, 10), pearlPitcherMat, 0, 0, 0);
+  for (let i = 1; i <= 7; i++) {
+    const pt = handleCurve.getPoint(i / 8);
+    ball(pitcherGrp, pearlPitcherMat, pt.x, pt.y, pt.z, 0.021 + (i === 3 || i === 4 ? 0.004 : 0));
+  }
+
+  // ── B. 14 Realistic Pink-to-White Gradient Double Tulips + Lush Curved Emerald Leaves ──
+  const petalTex = makeTulipPetalTex();
+  const petalGeo = createTulipPetalGeo();
+  const petalMat = new T.MeshStandardMaterial({
+    color: '#ffffff',
+    map: petalTex,
+    bumpMap: petalTex,
+    bumpScale: 0.004,
+    roughness: 0.44,
+    metalness: 0,
+    side: T.DoubleSide,
+  });
+  const paleBudMat = new T.MeshStandardMaterial({
+    color: '#fff4f5',
+    map: petalTex,
+    roughness: 0.48,
+    side: T.DoubleSide,
+  });
+  const stamenMat = new T.MeshStandardMaterial({
+    color: '#f2b838',
+    emissive: '#d67e20',
+    emissiveIntensity: 0.14,
+    roughness: 0.65,
+  });
+  const stemMat = new T.MeshStandardMaterial({ color: '#4f7a3d', roughness: 0.56 });
+  const leafMat = new T.MeshStandardMaterial({ color: '#467236', roughness: 0.52, side: T.DoubleSide });
+
+  // Staggered botanical bouquet layout inspired directly by the reference photo:
+  // [tipX, tipY, tipZ, openAmt, tiltX, tiltZ, scale, paleBud]
+  const tulipSpecs = [
+    [-0.14, 0.69, -0.02, 0.20, 0.08, 0.22, 0.88, true],   // Tall pale blush bud upper-left
+    [0.04, 0.68, -0.04, 0.26, -0.05, -0.10, 0.92, true],  // Tall creamy-pink bud upper-center
+    [-0.06, 0.63, 0.01, 0.68, 0.18, 0.12, 1.06, false],   // Full double pink mid-upper left
+    [0.12, 0.64, -0.01, 0.64, 0.12, -0.26, 1.08, false],  // Lush pink upper-right
+    [0.20, 0.59, 0.03, 0.52, 0.22, -0.45, 0.98, false],   // Soft leaning right-upper bloom
+    [-0.15, 0.55, 0.04, 0.72, 0.34, 0.42, 1.04, false],   // Cascading left-mid pink tulip
+    [-0.03, 0.57, 0.06, 0.74, 0.36, 0.05, 1.08, false],   // Prominent center-front pink tulip
+    [0.06, 0.56, 0.05, 0.70, 0.32, -0.16, 1.02, false],   // Center-right full double tulip
+    [-0.09, 0.50, 0.10, 0.84, 0.68, 0.24, 1.06, false],   // Open front-left showing golden stamen!
+    [-0.01, 0.46, 0.12, 0.88, 0.78, -0.06, 1.08, false],  // Open front-center showing golden stamen!
+    [0.07, 0.49, 0.09, 0.80, 0.62, -0.28, 0.96, false],   // Open front-right bloom
+    [-0.21, 0.45, 0.08, 0.66, 0.45, 0.96, 1.02, false],   // Gracefully drooping lower-left tulip
+    [-0.13, 0.43, 0.11, 0.72, 0.55, 0.66, 0.98, false],   // Lower-left nodding tulip
+    [0.23, 0.42, 0.07, 0.64, 0.32, -1.26, 1.04, false],   // Signature graceful nodding right tulip!
+  ];
+
+  for (let i = 0; i < tulipSpecs.length; i++) {
+    const [tx, ty, tz, openAmt, rx, rz, sc, isPale] = tulipSpecs[i];
+    const baseX = tx * 0.22;
+    const baseZ = tz * 0.22;
+    const midX = tx * 0.56;
+    const midY = 0.34 + (ty - 0.34) * 0.58 + (Math.abs(tx) > 0.16 ? 0.055 : 0.015);
+    const midZ = tz * 0.55;
+    tube(pitcherGrp, stemMat, [[baseX, 0.31, baseZ], [midX, midY, midZ], [tx, ty, tz]], 0.0052);
+    const bl = buildDoubleTulip(pitcherGrp, petalGeo, petalMat, isPale ? paleBudMat : petalMat, stamenMat, openAmt, sc);
+    bl.position.set(tx, ty, tz);
+    bl.rotation.set(rx, i * 0.7, rz);
+  }
+
+  // 7 curved sheathing emerald tulip leaves emerging from pitcher mouth
+  const leafGeo = new T.PlaneGeometry(1, 1, 3, 7);
+  const lPos = leafGeo.attributes.position;
+  for (let i = 0; i < lPos.count; i++) {
+    const u = lPos.getX(i) * 2;
+    const v = lPos.getY(i) + 0.5;
+    const wProf = sin(v * PI * 0.92 + 0.08) * (1 - 0.35 * v);
+    lPos.setXYZ(i, u * 0.022 * wProf, v * 0.23, Math.pow(v, 2) * 0.06 + (1 - u * u) * 0.008);
+  }
+  leafGeo.computeVertexNormals();
+  for (let i = 0; i < 7; i++) {
+    const a = (i / 7) * PI * 2 + 0.35;
+    const lf = new T.Mesh(leafGeo, leafMat);
+    lf.position.set(cos(a) * 0.032, 0.33, sin(a) * 0.032);
+    lf.rotation.order = 'YXZ';
+    lf.rotation.y = a;
+    lf.rotation.x = 0.22 + (i % 3) * 0.12;
+    pitcherGrp.add(lf);
+  }
+
+  // ── C. Vintage Rose-Crimson Gold-Rim Bone China Teacup & Matching Saucer ──
+  const cupGrp = group(mantelRight, 1.44, 0, 0.57);
+  const chinaTex = makeBoneChinaTex();
+  const roseChinaMat = new T.MeshStandardMaterial({
+    color: '#ffffff',
+    map: chinaTex,
+    roughness: 0.14,
+    metalness: 0.05,
+  });
+  const ivoryChinaMat = new T.MeshStandardMaterial({
+    color: '#faf4ea',
+    roughness: 0.16,
+    metalness: 0.03,
+  });
+  const goldRimMat = new T.MeshStandardMaterial({
+    color: '#e5be68',
+    roughness: 0.22,
+    metalness: 0.85,
+  });
+
+  // Saucer (curved plate with rose-crimson glaze & gold rim)
+  const saucerPts = [
+    [0.01, 0], [0.056, 0.001], [0.072, 0.007], [0.118, 0.021], [0.122, 0.025], [0.114, 0.026], [0.064, 0.011], [0.01, 0.009],
+  ].map(([x, y]) => new T.Vector2(x, y));
+  mesh(cupGrp, new T.LatheGeometry(saucerPts, 32), roseChinaMat, 0, 0, 0);
+  const saucerRim = new T.Mesh(new T.TorusGeometry(0.118, 0.0028, 8, 32), goldRimMat);
+  saucerRim.rotation.x = PI / 2;
+  saucerRim.position.y = 0.024;
+  cupGrp.add(saucerRim);
+
+  // Teacup exterior (rose-crimson floral bone china) + glossy ivory interior + gold rim + dainty handle
+  const cupOutPts = [
+    [0.01, 0.011], [0.044, 0.012], [0.054, 0.028], [0.066, 0.068], [0.071, 0.106], [0.068, 0.108],
+  ].map(([x, y]) => new T.Vector2(x, y));
+  mesh(cupGrp, new T.LatheGeometry(cupOutPts, 32), roseChinaMat, 0, 0, 0);
+  const cupInPts = [
+    [0.066, 0.106], [0.061, 0.066], [0.048, 0.028], [0.01, 0.018],
+  ].map(([x, y]) => new T.Vector2(x, y));
+  const cupInMat = ivoryChinaMat.clone();
+  cupInMat.side = T.DoubleSide;
+  mesh(cupGrp, new T.LatheGeometry(cupInPts, 28), cupInMat, 0, 0, 0);
+  const cupRim = new T.Mesh(new T.TorusGeometry(0.069, 0.0026, 8, 32), goldRimMat);
+  cupRim.rotation.x = PI / 2;
+  cupRim.position.y = 0.107;
+  cupGrp.add(cupRim);
+
+  // Graceful curved bone china teacup ear handle with gold trim
+  const earCurve = new T.CatmullRomCurve3([
+    new T.Vector3(0.066, 0.094, 0),
+    new T.Vector3(0.102, 0.094, 0),
+    new T.Vector3(0.106, 0.062, 0),
+    new T.Vector3(0.088, 0.036, 0),
+    new T.Vector3(0.055, 0.032, 0),
+  ]);
+  mesh(cupGrp, new T.TubeGeometry(earCurve, 16, 0.0058, 8), ivoryChinaMat, 0, 0, 0);
+  mesh(cupGrp, new T.TubeGeometry(earCurve, 16, 0.0032, 6), goldRimMat, 0.003, 0.002, 0);
+
+  return { pitcherGrp, cupGrp };
+}
 
 function buildPleatedCurtain(parent, material, sideSign, rodY) {
   // Continuous sculpted linen drapery cloth with realistic soft gathers & natural tie-back sweep
@@ -823,7 +1629,7 @@ export function buildFrenchCountryDecor({ room, hearth, art, table, sofa, group,
   // Glossy glazed ceramic decorative wall plates
   const plateGeo = new T.CylinderGeometry(0.27, 0.21, 0.045, 32);
   plateGeo.rotateX(PI / 2);
-  for (const [px, py, variant] of [[-1.76, 3.68, 0], [1.74, 3.74, 1]]) {
+  for (const [px, py, variant] of [[-1.78, 3.78, 0], [1.76, 3.78, 1]]) {
     const pTex = makeCeramicPlateTex(variant);
     const pMat = new T.MeshStandardMaterial({
       color: '#ffffff',
@@ -833,42 +1639,17 @@ export function buildFrenchCountryDecor({ room, hearth, art, table, sofa, group,
     mesh(room, plateGeo, pMat, px, py, -4.68);
   }
 
-  // Glossy glazed ceramic pitcher with dried dusty roses + striped pleated-shade mantel lamp
-  const pitcherPts = [
-    [0.01, 0], [0.11, 0], [0.15, 0.12], [0.14, 0.26], [0.09, 0.35], [0.11, 0.43], [0.08, 0.43],
-  ].map(([x, y]) => new T.Vector2(x, y));
+  // Bespoke vintage French princess lace cherub lamp (left) + pearlescent ceramic pitcher with pink-white double tulips & rose bone china teacup (right)
   const ceramicMat = new T.MeshStandardMaterial({
     color: '#f4ede1',
     roughness: 0.22,
     metalness: 0.02,
   });
-  mesh(hearth, new T.LatheGeometry(pitcherPts, 28), ceramicMat, 1.18, 2.41, 0.48);
-  const stemMat = mat('#667b59', 0.88, 0);
   const dryRoseMat = mat('#d18b8e', 0.86, 0);
-  const dryCreamMat = mat('#f0dfc0', 0.86, 0);
-  for (let i = 0; i < 13; i++) {
-    const dx = ((i % 5) - 2) * 0.09 + sin(i * 2.1) * 0.03;
-    const dz = (Math.floor(i / 5) - 1) * 0.055;
-    const dy = 0.22 + (i % 3) * 0.085;
-    tube(hearth, stemMat, [[1.18, 2.78, 0.48], [1.18 + dx * 0.6, 2.86 + dy * 0.6, 0.48 + dz], [1.18 + dx, 2.86 + dy, 0.48 + dz]], 0.0055);
-    ball(hearth, i % 3 === 0 ? dryCreamMat : dryRoseMat, 1.18 + dx, 2.88 + dy, 0.48 + dz, i % 2 ? 0.04 : 0.03);
-  }
-
-  const mLamp = group(hearth, -1.16, 2.41, 0.48);
-  cylinder(mLamp, ceramicMat, 0, 0.2, 0, 0.09, 0.4);
-  const pleatTex = makeStripeFabricTex('#f5eee2', '#7e92a1', 16, 36, 4, 1);
-  const pleatMat = new T.MeshStandardMaterial({
-    map: pleatTex,
-    bumpMap: pleatTex,
-    bumpScale: 0.012,
-    emissiveMap: pleatTex,
-    emissive: new T.Color('#ffd696'),
-    emissiveIntensity: 0.28,
-    roughness: 0.86,
-    side: T.DoubleSide,
+  buildTulipPitcherAndTeacup(hearth, { group, mesh, ball, tube });
+  const { pleatMat, mantelLampGlow, mantelLampPoint } = buildPrincessCherubLamp(hearth, {
+    group, mesh, ball, oval, cylinder, glow, point,
   });
-  mesh(mLamp, new T.CylinderGeometry(0.11, 0.23, 0.24, 28, 1, true), pleatMat, 0, 0.48, 0);
-  const mantelLampGlow = glow(mLamp, 0, 0.42, 0.14, 0.58, '#ffd89a');
 
   // ── 4. French Dried Lavender & Rose Wall Wreath ──
   const wreath = group(room, -5.16, 2.18, -0.3);
@@ -1027,6 +1808,7 @@ export function buildFrenchCountryDecor({ room, hearth, art, table, sofa, group,
     pendantLight,
     pendantGlow,
     mantelLampGlow,
+    mantelLampPoint,
     tableLampGlow,
     flameGlows,
     shadeMat,
@@ -1034,11 +1816,12 @@ export function buildFrenchCountryDecor({ room, hearth, art, table, sofa, group,
     setLighting(dayFactor, warmth) {
       const lampAmt = (0.24 + 0.76 * (1 - dayFactor)) * (0.3 + 0.7 * warmth);
       pendantLight.intensity = (1.8 + 5.2 * (1 - dayFactor)) * (0.25 + 0.75 * warmth);
+      mantelLampPoint.intensity = (1.2 + 2.8 * (1 - dayFactor)) * (0.35 + 0.65 * warmth);
       pendantGlow.material.opacity = 0.14 + 0.44 * lampAmt;
-      mantelLampGlow.material.opacity = 0.14 + 0.42 * lampAmt;
+      mantelLampGlow.material.opacity = 0.20 + 0.48 * lampAmt;
       tableLampGlow.material.opacity = 0.18 + 0.46 * lampAmt;
       shadeMat.emissiveIntensity = 0.18 + 0.48 * lampAmt;
-      pleatMat.emissiveIntensity = 0.18 + 0.48 * lampAmt;
+      pleatMat.emissiveIntensity = 0.28 + 0.62 * lampAmt;
       for (const fg of flameGlows) fg.material.opacity = 0.28 + 0.48 * lampAmt;
     },
   };
