@@ -1,0 +1,704 @@
+/* ==========================================================================
+   BoBo's Message Board · 温柔法式手绘信纸风互动留言册样式
+   主配色：奶油纸底 #fbf8f0 / 雾蓝丝带 #9FB8CE / 淡橄榄绿 #5F6B4A / 柔粉与柠檬黄点缀
+   ========================================================================== */
+
+#boboCardHoverTip:not([hidden]) {
+  position: fixed;
+  z-index: 27;
+  pointer-events: none;
+  background: rgba(252, 249, 242, 0.96);
+  color: #46533b;
+  border: 1px solid rgba(159, 184, 206, 0.78);
+  border-radius: 20px;
+  padding: 6px 13px;
+  font: 500 12.5px/1.3 system-ui, -apple-system, sans-serif;
+  white-space: nowrap;
+  box-shadow: 0 6px 18px rgba(42, 34, 24, 0.2);
+  backdrop-filter: blur(8px);
+}
+
+#boboBoardOverlay[hidden] {
+  display: none !important;
+}
+
+#boboBoardOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 46;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: max(14px, env(safe-area-inset-top)) 16px max(14px, env(safe-area-inset-bottom));
+  background: rgba(34, 28, 22, 0.54);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  animation: boboFadeIn 0.32s ease both;
+}
+
+@keyframes boboFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Open vintage keepsake album outer frame */
+.bobo-album {
+  position: relative;
+  width: min(94vw, 980px);
+  height: min(84dvh, 640px);
+  padding: 13px;
+  border-radius: 18px;
+  background:
+    radial-gradient(ellipse at 20% 15%, rgba(255, 252, 244, 0.16), transparent 52%),
+    linear-gradient(155deg, #b2c5d6 0%, #8faac2 52%, #7693ad 100%);
+  border: 1.5px solid rgba(251, 248, 240, 0.72);
+  box-shadow:
+    0 28px 68px rgba(18, 14, 10, 0.52),
+    0 8px 22px rgba(24, 20, 14, 0.3),
+    inset 0 0 0 3px rgba(95, 107, 74, 0.18);
+  animation: boboScaleIn 0.36s cubic-bezier(0.22, 0.86, 0.32, 1) both;
+}
+
+@keyframes boboScaleIn {
+  from { opacity: 0; transform: translateY(14px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Close button pinned neatly to top-right */
+.bobo-close {
+  position: absolute;
+  top: -12px;
+  right: -12px;
+  z-index: 12;
+  width: 38px;
+  height: 38px;
+  margin: 0;
+  padding: 0;
+  border-radius: 50%;
+  border: 1.5px solid rgba(159, 184, 206, 0.85);
+  background: #fbf8f0;
+  color: #4d5f72;
+  font: 500 22px/1 system-ui, sans-serif;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(25, 20, 14, 0.26);
+  transition: background 0.18s, color 0.18s;
+}
+
+.bobo-close:hover {
+  background: #edf3f8;
+  color: #2f4558;
+}
+
+/* Cream textured paper spread inside the album */
+.bobo-spread {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: 0.94fr 1.16fr;
+  border-radius: 10px;
+  overflow: hidden;
+  background-color: #fbf8f0;
+  background-image:
+    radial-gradient(rgba(154, 134, 106, 0.09) 1px, transparent 0),
+    radial-gradient(rgba(159, 184, 206, 0.08) 1px, transparent 0);
+  background-size: 22px 22px, 31px 31px;
+  background-position: 0 0, 11px 13px;
+  box-shadow: inset 0 0 0 1px rgba(159, 184, 206, 0.45);
+}
+
+/* Central soft book spine shadow */
+.bobo-spread::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 44.76%;
+  width: 28px;
+  transform: translateX(-50%);
+  pointer-events: none;
+  z-index: 4;
+  background: linear-gradient(
+    90deg,
+    rgba(92, 78, 60, 0) 0%,
+    rgba(92, 78, 60, 0.10) 40%,
+    rgba(64, 52, 38, 0.16) 50%,
+    rgba(92, 78, 60, 0.09) 60%,
+    rgba(92, 78, 60, 0) 100%
+  );
+}
+
+/* Left Column: Original Illustrated Cover Card */
+.bobo-left {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 22px 18px;
+  gap: 10px;
+  min-height: 0;
+  box-shadow: inset -14px 0 22px -16px rgba(84, 70, 54, 0.18);
+}
+
+.bobo-cover-frame {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  border-radius: 10px;
+  background: #fdfbf6;
+  border: 1px solid rgba(159, 184, 206, 0.55);
+  box-shadow: 0 8px 22px rgba(72, 62, 48, 0.12);
+}
+
+.bobo-cover-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  border-radius: 6px;
+}
+
+.bobo-cover-fallback {
+  width: 100%;
+  height: 100%;
+  min-height: 200px;
+  border-radius: 8px;
+  border: 1.5px dashed #9fb8ce;
+  background: #faf6eb;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 20px;
+  gap: 8px;
+  color: #5f6b4a;
+}
+
+.bobo-cover-fallback strong {
+  font: italic 600 18px/1.3 Georgia, 'Songti SC', serif;
+  color: #4d6a85;
+}
+
+.bobo-cover-fallback span {
+  font: 400 12.5px/1.5 system-ui, sans-serif;
+  color: #7c7566;
+}
+
+.bobo-cover-caption {
+  margin: 0;
+  font: italic 500 14px/1.35 Georgia, 'Times New Roman', serif;
+  color: #5a7791;
+  letter-spacing: 0.04em;
+  text-align: center;
+}
+
+/* Right Column: Interactive Message Tabs & Panels */
+.bobo-right {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 20px 24px 18px 26px;
+  gap: 12px;
+  color: #443a2e;
+}
+
+.bobo-header {
+  position: relative;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(159, 184, 206, 0.48);
+}
+
+.bobo-heading {
+  margin: 0;
+  font: 600 18px/1.25 Georgia, 'Songti SC', 'Noto Serif SC', serif;
+  color: #4a6984;
+  letter-spacing: 0.04em;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.bobo-badge {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: 12px;
+  background: rgba(95, 107, 74, 0.13);
+  color: #5f6b4a;
+  font: 500 11.5px/1.4 system-ui, sans-serif;
+}
+
+/* Three Tabs */
+.bobo-tabs {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.bobo-tab {
+  margin: 0;
+  padding: 7px 15px;
+  border-radius: 20px;
+  border: 1px solid rgba(159, 184, 206, 0.65);
+  background: rgba(255, 253, 248, 0.88);
+  color: #566e85;
+  font: 500 13px/1.2 system-ui, -apple-system, sans-serif;
+  cursor: pointer;
+  backdrop-filter: none;
+  transition: background 0.18s, color 0.18s, border-color 0.18s;
+}
+
+.bobo-tab:hover {
+  background: rgba(159, 184, 206, 0.2);
+}
+
+.bobo-tab[aria-selected="true"] {
+  background: #5f6b4a;
+  border-color: #5f6b4a;
+  color: #fbf8f0;
+  box-shadow: 0 4px 12px rgba(95, 107, 74, 0.24);
+}
+
+/* Scrollable Tab Content Area */
+.bobo-panel {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.bobo-panel[hidden] {
+  display: none !important;
+}
+
+/* Toast Notification inside Right Panel */
+.bobo-toast {
+  position: absolute;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  z-index: 10;
+  padding: 7px 16px;
+  border-radius: 20px;
+  background: rgba(95, 107, 74, 0.94);
+  color: #fbf8f0;
+  font: 500 13px/1.3 system-ui, sans-serif;
+  box-shadow: 0 8px 20px rgba(45, 52, 34, 0.25);
+  pointer-events: none;
+  white-space: nowrap;
+  animation: boboFadeIn 0.2s ease both;
+}
+
+.bobo-toast[hidden] {
+  display: none !important;
+}
+
+/* ---------- Tab 1: Read Message Stationery Card ---------- */
+.bobo-read-wrap {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.bobo-letter-card {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 20px 22px 18px;
+  border-radius: 14px;
+  background:
+    linear-gradient(180deg, rgba(255, 253, 248, 0.96) 0%, rgba(250, 246, 236, 0.96) 100%);
+  border: 1.5px solid rgba(159, 184, 206, 0.72);
+  box-shadow:
+    0 8px 22px rgba(74, 64, 52, 0.08),
+    inset 0 0 0 4px #fbf8f0,
+    inset 0 0 0 5px rgba(159, 184, 206, 0.28);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  transition: opacity 0.28s ease, transform 0.28s ease;
+}
+
+.bobo-letter-card.switching {
+  opacity: 0;
+  transform: translateY(6px);
+}
+
+.bobo-letter-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.bobo-letter-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.bobo-letter-seq {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: 500 12px/1.2 system-ui, sans-serif;
+  color: #5f6b4a;
+}
+
+.bobo-ribbon-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #9fb8ce;
+  box-shadow: 0 0 0 2px rgba(244, 220, 133, 0.55);
+}
+
+.bobo-letter-author {
+  font: 600 17px/1.3 Georgia, 'Songti SC', 'Noto Serif SC', serif;
+  color: #3d4f61;
+}
+
+.bobo-fav-btn {
+  margin: 0;
+  padding: 5px 11px;
+  border-radius: 16px;
+  border: 1px solid rgba(159, 184, 206, 0.65);
+  background: #fdfbf6;
+  color: #5c758c;
+  font: 500 12.5px/1.2 system-ui, sans-serif;
+  cursor: pointer;
+  backdrop-filter: none;
+  white-space: nowrap;
+  transition: background 0.18s, color 0.18s, border-color 0.18s;
+}
+
+.bobo-fav-btn:hover {
+  background: #edf4f9;
+}
+
+.bobo-fav-btn.faved {
+  background: rgba(244, 220, 133, 0.34);
+  border-color: #d6b252;
+  color: #8f6315;
+}
+
+.bobo-letter-body {
+  flex: 1 1 auto;
+  margin: 0;
+  font: 400 15.5px/1.9 'Songti SC', 'Noto Serif SC', Georgia, 'PingFang SC', serif;
+  color: #463c30;
+  white-space: pre-wrap;
+  word-break: break-word;
+  padding: 6px 2px;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 28px,
+    rgba(159, 184, 206, 0.18) 28px,
+    rgba(159, 184, 206, 0.18) 29px
+  );
+}
+
+.bobo-letter-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 8px;
+  border-top: 1px dashed rgba(159, 184, 206, 0.45);
+  font: 400 12.5px/1.2 Georgia, system-ui, serif;
+  color: #7d8970;
+}
+
+.bobo-seal-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #8eaac2;
+  font-size: 12px;
+}
+
+.bobo-read-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.bobo-nav-btn {
+  margin: 0;
+  padding: 8px 16px;
+  border-radius: 20px;
+  border: 1px solid rgba(159, 184, 206, 0.78);
+  background: #fdfbf6;
+  color: #466078;
+  font: 500 13px/1.2 system-ui, sans-serif;
+  cursor: pointer;
+  backdrop-filter: none;
+  transition: background 0.18s;
+}
+
+.bobo-nav-btn:hover {
+  background: #e9f1f7;
+}
+
+.bobo-counter {
+  font: 500 13.5px/1 Georgia, system-ui, serif;
+  color: #5f6b4a;
+  font-variant-numeric: tabular-nums;
+  padding: 5px 12px;
+  border-radius: 14px;
+  background: rgba(159, 184, 206, 0.18);
+}
+
+/* ---------- Tab 2: Envelope Message List ---------- */
+.bobo-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  list-style: none;
+  margin: 0;
+  padding: 2px 4px 6px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bobo-list-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #fdfbf6;
+  border: 1px solid rgba(159, 184, 206, 0.52);
+  cursor: pointer;
+  transition: background 0.16s, border-color 0.16s;
+}
+
+.bobo-list-row:hover {
+  background: #f1f6fa;
+  border-color: #9fb8ce;
+}
+
+.bobo-list-row.active {
+  background: rgba(159, 184, 206, 0.18);
+  border-color: #7c9cb8;
+}
+
+.bobo-list-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.bobo-list-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font: 600 13.5px/1.25 Georgia, 'Songti SC', serif;
+  color: #3f5468;
+}
+
+.bobo-list-date {
+  font: 400 11.5px/1 Georgia, system-ui, serif;
+  color: #838e78;
+}
+
+.bobo-list-snippet {
+  font: 400 12.5px/1.35 system-ui, sans-serif;
+  color: #6b6154;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bobo-list-star {
+  font-size: 14px;
+  color: #d6aa42;
+  flex: 0 0 auto;
+}
+
+.bobo-del-btn {
+  margin: 0;
+  padding: 4px 9px;
+  border-radius: 12px;
+  border: 1px solid rgba(212, 136, 144, 0.65);
+  background: rgba(250, 232, 235, 0.85);
+  color: #9d4551;
+  font: 500 11.5px/1.2 system-ui, sans-serif;
+  cursor: pointer;
+  backdrop-filter: none;
+  flex: 0 0 auto;
+}
+
+.bobo-del-btn:hover {
+  background: #f5d8dd;
+}
+
+/* ---------- Tab 3: Write New Message Form ---------- */
+.bobo-form {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 4px 2px;
+}
+
+.bobo-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.bobo-field label {
+  background: none;
+  border: none;
+  padding: 0;
+  backdrop-filter: none;
+  border-radius: 0;
+  cursor: default;
+  font: 500 13px/1.3 system-ui, sans-serif;
+  color: #5f6b4a;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.bobo-field label:hover {
+  background: none;
+}
+
+.bobo-char-count {
+  font: 400 12px/1 system-ui, sans-serif;
+  color: #7c8b99;
+  font-variant-numeric: tabular-nums;
+}
+
+.bobo-input,
+.bobo-textarea {
+  width: 100%;
+  border-radius: 11px;
+  border: 1.5px solid rgba(159, 184, 206, 0.72);
+  background: #fdfbf6;
+  color: #43392d;
+  font: 400 14px/1.6 system-ui, -apple-system, sans-serif;
+  padding: 10px 12px;
+  outline: none;
+  transition: border-color 0.18s, box-shadow 0.18s;
+}
+
+.bobo-textarea {
+  resize: vertical;
+  min-height: 132px;
+  flex: 1 1 auto;
+}
+
+.bobo-input:focus,
+.bobo-textarea:focus {
+  border-color: #7295b4;
+  box-shadow: 0 0 0 3px rgba(159, 184, 206, 0.25);
+}
+
+.bobo-submit-btn {
+  align-self: flex-end;
+  margin: 0;
+  padding: 9px 20px;
+  border-radius: 22px;
+  border: 1px solid #6e8fa9;
+  background: linear-gradient(135deg, #9fb8ce 0%, #7d9eb9 100%);
+  color: #fdfbf6;
+  font: 600 14px/1.2 system-ui, sans-serif;
+  cursor: pointer;
+  backdrop-filter: none;
+  box-shadow: 0 6px 16px rgba(96, 126, 152, 0.28);
+  transition: filter 0.18s;
+}
+
+.bobo-submit-btn:hover {
+  filter: brightness(1.05);
+}
+
+/* ---------- Mobile Responsive Single Column (<= 760px) ---------- */
+@media (max-width: 760px) {
+  .bobo-album {
+    width: min(95vw, 520px);
+    height: min(88dvh, 720px);
+    padding: 9px;
+  }
+
+  .bobo-close {
+    top: 6px;
+    right: 6px;
+    width: 34px;
+    height: 34px;
+    font-size: 20px;
+  }
+
+  .bobo-spread {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+  }
+
+  .bobo-spread::after {
+    display: none;
+  }
+
+  .bobo-left {
+    flex-direction: row;
+    justify-content: flex-start;
+    padding: 12px 44px 10px 14px;
+    gap: 12px;
+    border-bottom: 1px solid rgba(159, 184, 206, 0.48);
+    box-shadow: none;
+  }
+
+  .bobo-cover-frame {
+    flex: 0 0 58px;
+    width: 58px;
+    height: 80px;
+    padding: 3px;
+  }
+
+  .bobo-cover-caption {
+    text-align: left;
+    font-size: 13px;
+  }
+
+  .bobo-right {
+    padding: 12px 14px 14px;
+    gap: 10px;
+  }
+
+  .bobo-letter-card {
+    padding: 14px 15px;
+  }
+
+  .bobo-letter-body {
+    font-size: 14.5px;
+    line-height: 1.8;
+  }
+}

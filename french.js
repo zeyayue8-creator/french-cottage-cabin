@@ -3943,10 +3943,7 @@ export function buildFrenchCountryDecor({ room, hearth, art, table, sofa, group,
   round(bookGrp, mat('#7c5a3e', 0.72), 0, 0.01, 0, 0.46, 0.018, 0.33, 0.005);
   mesh(bookGrp, new T.PlaneGeometry(0.43, 0.30), bookMat, 0, 0.022, 0).rotation.x = -PI / 2;
 
-  const magTex = makeMagazineCoverTex();
-  const magGrp = group(table, -0.94, 0.715, 0.44);
-  magGrp.rotation.y = -0.18;
-  round(magGrp, mat('#ffffff', 0.65, 0, { map: magTex }), 0, 0.008, 0, 0.22, 0.014, 0.28, 0.003);
+  // Left tabletop card (former LISETTE magazine) is now built by boboBoard.js (boboCardGroup)
 
   // Sugar jar & left tabletop dish are now built by sugar.js (mint gilded sugar jar + cut-crystal dish & silver tongs)
   return {
