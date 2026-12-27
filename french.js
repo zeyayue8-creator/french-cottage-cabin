@@ -3652,10 +3652,10 @@ export function buildFrenchCountryDecor({ room, hearth, art, table, sofa, group,
   shadow(chair, 0, 0.018, 0, 1.05, 1.05);
   buildRococoArmchair(chair, { group, mesh, ball, oval, cylinder, tube });
   const laceBasket = buildEyeletLaceBasket(chair, { group, mesh, ball, tube });
-  laceBasket.position.set(0.56, 0, 0.10);
-  laceBasket.rotation.y = -0.25;
-  laceBasket.scale.setScalar(1.06);
-  shadow(chair, 0.56, 0.016, 0.10, 0.62, 0.58);
+  laceBasket.position.set(0.03, 0.628, 0.06);
+  laceBasket.rotation.y = 0.22;
+  laceBasket.scale.setScalar(0.84);
+  shadow(chair, 0.03, 0.635, 0.06, 0.42, 0.38);
 
   // ── 7. Curly Plaid-Bow Teddy Bear & Wedding Penguin Groom/Bride Plushies on Sofa Backrest ──
   const bearGrp = buildPlaidTeddyBear(sofa, { group, ball, oval });
