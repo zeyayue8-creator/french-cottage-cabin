@@ -1,7 +1,6 @@
 import {flurry} from './flurry.js'
-import {mountLock} from './goldsmith.js?v=27';
-import {advent} from './advent.js?v=52';
-import {parts} from './craft.js?v=27';
+import {createExteriorDoorSystem} from './doorCraft.js?v=4';
+import {advent} from './advent.js?v=54';
 import {RoundedBoxGeometry} from './vendor/round.js';
 import * as T from './vendor/three.module.js';
 import {makeTree} from './fir/tree.js';
@@ -95,40 +94,35 @@ function windowAt(p,x,y,w,h){
  plank(q,snow,0,-h/2-.009,.067,w+.086,.021,.064,0,.01);
  warm.push(glow(q,0,0,.081,w*1.76,.49))
 }
-const pivot=g(house,-.119,.332,.576),leaf=g(pivot,.119,-.332,-.576);
 for(let x of [-.137,.137])plank(house,woods[5],x,.335,.502,.492,.036,.16,pi/2);
 plank(house,woods[5],0,.586,.502,.31,.05,.16);
 plank(house,woods[2],0,.561,.588,.285,.019,.023);
-plank(leaf,door,0,.333,.565,.239,.459,.016);
 const portal=put(house,new T.PlaneGeometry(.31,.55),new T.ShaderMaterial({blending:T.NoBlending,vertexShader:'void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'void main(){gl_FragColor=vec4(0.);}' }),0,.338,.313);
 portal.renderOrder=5;portal.visible=false;
 for(let x of [-.133,.133])plank(house,woods[2],x,.332,.587,.489,.021,.025,pi/2);
-const wreathRoot=g(leaf,0,.388,.593);
-wreathRoot.scale.set(.0405,.0405,.0405);
-let crafted=false;
-const fitting=mountLock(leaf).then(()=>{lockedFrame='';return true}).catch(()=>false);
-parts('Door',{paint:[0xefceab],brass:[0xdabd87,.36,.54],black:[0x1e120d],velvet:[0xe6c899,.44,.15],stem:[0x735034],pine:[0x294d43],berry:[0xd7b370,.3,.5],cones:[0xb67844]}).then(o=>{
- const paint=o.paint.material;paint.normalMap=nm;paint.normalScale.set(.44,.44);
- const v=o.paint.geometry.attributes.position,uv=o.paint.geometry.attributes.uv;
- for(let j=0;j<v.count;j++)uv.setXY(j,v.getY(j)*.123,v.getX(j)*.18);
- const pineGeo=o.pine.geometry,colors=new Float32Array(pineGeo.attributes.position.count*3);
- for(let i=0;i<colors.length;i+=3){
- let f=.62+.48*Math.sin(Math.floor(i/615)*17)+.18*Math.cos(Math.floor(i/15)*5);
- colors.set([f*.95,f,.46+f*.66],i)
+const doorCtrl=createExteriorDoorSystem({
+ house,
+ camera:cam,
+ canvas:c,
+ timber,
+ normalMap:nm,
+ plank,
+ portal,
+ reduce:matchMedia('(prefers-reduced-motion: reduce)').matches,
+ getAudio:()=>hunt?.getAudio?.(),
+ onGuide:(text,label,fn)=>hunt?.setGuide?.(text,label,fn),
+ onUnlockStart:()=>{unlocked=false},
+ onDoorOpened:()=>{
+  hunt?.chimeOpen?.();
+  unlocked=true;
+  litTime=3.56;
+  route.hidden=ready;
+  notice.style.opacity=0;
  }
- pineGeo.setAttribute('color',new T.BufferAttribute(colors,3));o.pine.material.vertexColors=true;
- paint.map=timber;paint.roughness=.44;paint.needsUpdate=true;
- for(const x of [-.89,.89])plank(wreathRoot,o.brass.material,x,-3.88,.19,.042,1.78,.038,0,.014)
- for(const y of [-4.77,-2.99])plank(wreathRoot,o.brass.material,0,y,.19,1.81,.042,.038,0,.014)
-
- wreathRoot.add(...Object.values(o));fitting.then(ok=>{o.black.visible=!ok;lockedFrame=''});
- for(let i=0;i<23;i++){
- const a=i*2.39996,l=1.32+.215*Math.sin(14*i);
- oval(wreathRoot,bulb,l*cos(a),l*sin(a),.545,.023,.023,.023)
- }
- crafted=true
-}).catch(console.error);
+});
+window.__doorCtrl=doorCtrl;
 const sconce=lamp(house,0xffce92,0,-.16,.52,.85,.82);
+const doorLamp=lamp(house,0xffe4bc,0,.05,.41,1.02,1.48);
 for(let j=0;j<3;j++){plank(house,woods[4],0,.125-j*.035,.63+j*.085,.37+j*.039,.047,.14);plank(house,snow,0,.151-j*.035,.655+j*.085,.38+j*.039,.015,.105)}
 for(let i of [-1,1]){
  let x=i*.347;
@@ -289,7 +283,7 @@ function clearIce(){
  setTimeout(()=>ice.hidden=true,930);
  $('#hint').hidden=$('#skip').hidden=true;
  for(let id of ['weather','reset','detail','light','shake','help'])$('#'+id).hidden=false;
- prepare()
+ if(!location.search.includes('preview=1'))prepare()
 }
 function wipe(e){
  const b=ice.getBoundingClientRect(),x=(e.clientX-b.left)*768/b.width,y=(e.clientY-b.top)*768/b.height;
@@ -308,27 +302,27 @@ ice.onpointermove=wipe;ice.onlostpointercapture=ice.onpointercancel=ice.onpointe
 $('#skip').onclick=clearIce;
 placeIce();frost();
 window.onresize=()=>{size();placeIce()};
-if(['#clear','#wood'].includes(location.hash))clearIce();
-requestAnimationFrame(()=>setTimeout(prepare,180))
+if(['#clear','#wood','#door'].includes(location.hash))clearIce();
+if(!location.search.includes('preview=1'))requestAnimationFrame(()=>setTimeout(prepare,180))
 
 let quest='idle',since=0,unlocked=false,rolled=false;
-const hunt=advent({canvas:c,reduce,project(x,y,z){
- const pt=house.localToWorld(vec(x,y,z)).project(cam);
- return [(pt.x+1)*innerWidth*.5,(1-pt.y)*innerHeight*.5]
-},requestFlip(){quest='flip';since=performance.now()},inserted(){quest='return';since=performance.now()},enter(){unlocked=true;litTime=3.56;route.hidden=ready;notice.style.opacity=0}});
+const hunt=advent({canvas:c,reduce,requestFlip(){quest='flip';since=performance.now()},inserted(){quest='return';since=performance.now()}});
 let tinyKey=null,dropStart=0
-hunt.fallingModel().then(o=>{tinyKey=o;if(o){o.visible=false;chimney.add(o)}})
+hunt.fallingModel().then(o=>{
+ tinyKey=o||doorCtrl.createChimneyKeyModel();
+ if(tinyKey){tinyKey.visible=false;chimney.add(tinyKey)}
+})
 function releaseKey(now){
  if(!dropStart)dropStart=now
  const u=reduce?1:Math.min(1,(now-dropStart)/1270)
  const y=rimHeight-.14+.39*u*u
- const scale=.036
+ const scale=tinyKey?.name==='keyRoot'?1.55:.036
  chimneyLight.intensity=.047*sin(pi*u)
  twinkle.material.opacity=.8*sin(pi*u)
  if(tinyKey){
   tinyKey.visible=u<1
   tinyKey.position.set(0,y,0);tinyKey.scale.setScalar(scale)
-  tinyKey.rotation.set(0,0,pi/2)
+  tinyKey.rotation.set(0,tinyKey.name==='keyRoot'?pi/2:0,pi/2)
  }
  if(u<1)return
  cam.updateMatrixWorld(true)
@@ -354,12 +348,19 @@ function searchKey(now){
  cam.position.lerp(vec(-.88*close,.47-1.68*close,distance),.38);cam.lookAt(-.88*close,-.79*close,0)
  if(quest==='flip'&&k===1&&!rolled)releaseKey(now)
  if(quest==='return'&&k===1){
-  stage.rotation.z=0;quest='door';if(lowFPS)r.setPixelRatio(Math.min(.5,530/innerWidth));fromOffset=stage.position.clone();from=cam.position.clone();fromLook=vec(0,0,0);fromAngle=stage.rotation.y;
-  c.style.pointerEvents='none';litTime=0
+  stage.rotation.z=0;quest='door';if(lowFPS)r.setPixelRatio(Math.min(.75,760/innerWidth));fromOffset=stage.position.clone();from=cam.position.clone();fromLook=vec(0,0,0);fromAngle=stage.rotation.y;
+  c.style.pointerEvents='auto';litTime=0
  }
 }
 $('#light').onclick=lightUp;
 const pathPoint=z=>vec(.69-.30506*z,-.706,-.02+.95233*z);
+if(location.hash==='#door'){
+ enter=performance.now();lit=true;bright=1;quest='door';litTime=3.2;
+ document.body.classList.add('entering');document.querySelectorAll('header,footer,aside').forEach(o=>o.hidden=true);
+ fromOffset=vec(0,0,0);from=pathPoint(1.66);fromLook=pathPoint(.54);fromAngle=0;
+ gl.visible=false;sc.traverse(o=>{if(o.isPoints)o.visible=false});
+ c.style.pointerEvents='auto';if(!location.search.includes('preview=1'))prepare();
+}
 function arrive(dt){
  litTime+=Math.min(dt,1.15);bright=1;if(reduce)litTime=Math.max(litTime,3.56);
  const a=ease((litTime-.33)/2.42),b=ease((litTime-1.17)/1.94);
@@ -370,37 +371,37 @@ function arrive(dt){
  if(a>.76){
   sc.traverse(o=>{if(o.isPoints)o.visible=false});
  }
- if(litTime>=3.14&&!unlocked)hunt.doorReady();
+ if(litTime>=3.14&&!unlocked&&!doorCtrl.isActive()){
+  hunt.doorReady();
+  doorCtrl.activate();
+ }
  if(unlocked&&!ready){route.hidden=false;prepare()}
  if(unlocked&&ready){
   route.hidden=true;
+  hunt.hidePanel();
   notice.style.opacity=0;moveTime+=Math.min(dt,.77);
   portal.visible=true;
-  pivot.rotation.y=1.54*ease(moveTime/.78);
-  const u=ease((moveTime-.18)/.97);
+  const u=ease(moveTime/1.02);
   eye.lerp(pathPoint(.365),u);look.lerp(pathPoint(.08),u);
-  c.style.opacity=1-ease((u-.86)/.14);
-  if(moveTime>1.16)finish()
+  c.style.opacity=1-ease((u-.82)/.18);
+  if(moveTime>1.04)finish()
  }
  cam.position.copy(eye);cam.lookAt(look)
 }
 function finish(){
  if(ending)return;
- ending=true;ice.hidden=true;ice.style.pointerEvents='none';route.hidden=true;hunt.finish();room.inert=false;room.contentWindow.postMessage('walk-in',location.origin);
+ ending=true;ice.hidden=true;ice.style.pointerEvents='none';route.hidden=true;doorCtrl.dispose();hunt.finish();room.inert=false;room.contentWindow.postMessage('walk-in',location.origin);
  room.focus();c.hidden=true;document.querySelectorAll('header,footer,aside,#notice').forEach(el=>el.hidden=true);
  r.dispose();r.forceContextLoss()
 }
 const slow=/swiftshader|llvmpipe/i.test((()=>{const g=r.getContext(),e=g.getExtension('WEBGL_debug_renderer_info');return e?g.getParameter(e.UNMASKED_RENDERER_WEBGL):''})());
-const lowFPS=slow||navigator.hardwareConcurrency<3;let lockedFrame='',lastQuestDraw=0;if(lowFPS)r.setPixelRatio(Math.min(.6,620/innerWidth));
+const lowFPS=slow||navigator.hardwareConcurrency<3;let lastQuestDraw=0;if(lowFPS)r.setPixelRatio(Math.min(.75,760/innerWidth));
 function draw(now){
  if(ending)return;if(document.hidden){requestAnimationFrame(draw);return}
  let elapsed=Math.max(0,(now-last)/1000),dt=Math.min(.07,elapsed),t=now/1000;last=now;
  if(enter){
   if(quest==='seek'&&now-enter>1500&&now-lastQuestDraw<(lowFPS?155:40)||quest==='flip'&&rolled&&now-lastQuestDraw<(lowFPS?150:32)){requestAnimationFrame(draw);return}
   lastQuestDraw=now;
-  if(quest==='door'&&litTime>=3.14&&(!unlocked||!ready)&&lockedFrame===innerWidth+'x'+innerHeight){
-   setTimeout(()=>requestAnimationFrame(draw),80);return
-  }
   if(quest==="door")arrive(elapsed);else searchKey(now);if(ending)return
  }else{
   shake=Math.max(0,shake-dt*.33);stage.rotation.y+=(angle-stage.rotation.y)*.18;
@@ -410,11 +411,17 @@ function draw(now){
  }
  r.toneMappingExposure=.57+.59*bright;
  win.color.set(0xffb040).multiplyScalar(1.58*bright);bulb.color.set(0xffcc60).multiplyScalar(3*bright);
- sconce.intensity=.084*bright;porch.intensity=bright*.35;sideLamp.intensity=bright*.34;
+ sconce.intensity=.084*bright;porch.intensity=bright*.35;sideLamp.intensity=bright*.34;doorLamp.intensity=bright*.62;
  warm.forEach((s,i)=>s.material.opacity=bright*(.68+.16*sin(t*2+i)));
- tree.update(t,dt,false,()=>{});if(tree.accent)tree.accent.intensity=.84*bright;
- inside(dt,t,shake);outside(dt,t,shake);r.render(sc,cam);hunt.update();
- if(quest==='door'&&litTime>=3.14&&(!unlocked||!ready))lockedFrame=innerWidth+'x'+innerHeight;
- if(lowFPS)setTimeout(()=>requestAnimationFrame(draw),enter?140:revealed?320:800);else requestAnimationFrame(draw)
+ const atDoor=quest==='door'&&litTime>2.2;
+ if(!atDoor){
+  tree.update(t,dt,false,()=>{});if(tree.accent)tree.accent.intensity=.84*bright;
+  inside(dt,t,shake);outside(dt,t,shake);
+ }
+ doorCtrl.update(dt,t);
+ const skipIdleRender=lowFPS&&atDoor&&doorCtrl.isActive()&&!doorCtrl.needsRender()&&!unlocked;
+ if(!skipIdleRender)r.render(sc,cam);
+ hunt.update();
+ if(lowFPS)setTimeout(()=>requestAnimationFrame(draw),doorCtrl.needsRender()||unlocked?45:atDoor?180:enter?180:revealed?320:800);else requestAnimationFrame(draw)
 }
 requestAnimationFrame(draw)
