@@ -3538,7 +3538,7 @@ export function buildFrenchCountryDecor({ room, hearth, art, table, sofa, group,
     buildRuffledValance(canopy, valanceMat, s, rodY);
   }
 
-  // Row of 5 varied-tone woven wicker baskets hanging across the center rod
+  // Row of 5 varied-tone woven wicker baskets hanging across the center rod (each rigged on a fixed-top pendulum pivot!)
   const basketSpecs = [
     { x: -1.48, drop: 0.32, r: 0.26, h: 0.25, rot: 0.25, m: 0 },
     { x: -0.78, drop: 0.27, r: 0.23, h: 0.28, rot: -0.35, m: 1 },
@@ -3546,12 +3546,62 @@ export function buildFrenchCountryDecor({ room, hearth, art, table, sofa, group,
     { x: 0.56, drop: 0.28, r: 0.25, h: 0.22, rot: -0.2, m: 0 },
     { x: 1.24, drop: 0.40, r: 0.17, h: 0.23, rot: 0.3, m: 1 },
   ];
-  for (const bs of basketSpecs) {
-    cylinder(canopy, twineMat, bs.x, rodY - bs.drop * 0.5, 0, 0.007, bs.drop);
-    const b = buildWickerBasket(canopy, wickerMats[bs.m], basketDarkInner, bs.r, bs.h, true);
-    b.position.set(bs.x, rodY - bs.drop - bs.h - bs.r * 0.92, 0);
+  const hangingBaskets = [];
+  basketSpecs.forEach((bs, idx) => {
+    // Pivot sits strictly at the top of the hanging rope on the wooden beam rod so swings stay anchored!
+    const pivot = group(canopy, bs.x, rodY, 0);
+    pivot.name = `basket_${idx}`;
+    pivot.userData.basketIndex = idx;
+
+    const rope = cylinder(pivot, twineMat, 0, -bs.drop * 0.5, 0, 0.007, bs.drop);
+    rope.userData.basketIndex = idx;
+
+    const b = buildWickerBasket(pivot, wickerMats[bs.m], basketDarkInner, bs.r, bs.h, true);
+    const baseY = -(bs.drop + bs.h + bs.r * 0.92);
+    b.position.set(0, baseY, 0);
     b.rotation.y = bs.rot;
-  }
+    b.name = `basketBody_${idx}`;
+    b.traverse((ch) => { ch.userData.basketIndex = idx; });
+
+    // Enlarged invisible hitSphere (~25% wider than visual outline for effortless desktop & mobile clicking)
+    const hitRadius = Math.max(bs.r, bs.h) * 1.42;
+    const hitSphere = new T.Mesh(
+      new T.SphereGeometry(hitRadius, 12, 12),
+      new T.MeshBasicMaterial({ visible: false })
+    );
+    hitSphere.name = `basketHit_${idx}`;
+    hitSphere.position.set(0, bs.h * 0.58, 0);
+    hitSphere.userData.basketIndex = idx;
+    hitSphere.userData.isBasketHit = true;
+    b.add(hitSphere);
+
+    // Subtle warm hover / click glow halo at basket mouth
+    const glowMat = new T.MeshBasicMaterial({
+      color: '#ffe4a6',
+      transparent: true,
+      opacity: 0,
+      side: T.DoubleSide,
+      blending: T.AdditiveBlending,
+      depthWrite: false,
+    });
+    const mouthGlow = new T.Mesh(new T.RingGeometry(bs.r * 0.55, bs.r * 1.28, 28), glowMat);
+    mouthGlow.rotation.x = -PI / 2;
+    mouthGlow.position.set(0, bs.h + 0.015, 0);
+    b.add(mouthGlow);
+
+    hangingBaskets.push({
+      index: idx,
+      name: `basket_${idx}`,
+      pivot,
+      basket: b,
+      hitSphere,
+      glowMat,
+      baseY,
+      mouthY: bs.h,
+      radius: bs.r,
+      height: bs.h,
+    });
+  });
 
   // ── 2. Foreground Conical Floral Fabric Pendant Lamp (crisp floral print + linen trim piping!) ──
   const pendant = group(room, -1.78, 3.24, 1.38);
@@ -3734,6 +3784,7 @@ export function buildFrenchCountryDecor({ room, hearth, art, table, sofa, group,
     pleatMat,
     leftCabinet: cab,
     leftCabinetTop: cabTopMesh,
+    hangingBaskets,
     setLighting(dayFactor, warmth) {
       const lampAmt = (0.24 + 0.76 * (1 - dayFactor)) * (0.3 + 0.7 * warmth);
       pendantLight.intensity = (1.8 + 5.2 * (1 - dayFactor)) * (0.25 + 0.75 * warmth);

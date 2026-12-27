@@ -2,7 +2,7 @@ import {digits} from './chest.js?v=43'
 import {catCalls} from './calls.js?v=26'
 import * as T from './vendor/three.module.js'
 import {alpine} from './alpine.js?v=36'
-import {makeWickerTex,buildStarRockingHorse,buildFrenchPicnicBasket,buildWildLilyBasket} from './french.js?v=19'
+import {makeWickerTex,buildStarRockingHorse,buildFrenchPicnicBasket,buildWildLilyBasket} from './french.js?v=20'
 const {PI,sin,cos}=Math,clamp=T.MathUtils.clamp
 export function winter({room,camera,table,win,canvas,group,mat,mesh,box,round,ball,oval,cylinder,tube,glow,shadow,point,pick,travel,wakeScene,chime,audio,light,tex,snowfall,tasks,receivers}){
 const $=id=>document.getElementById(id),V=(...a)=>new T.Vector3(...a)

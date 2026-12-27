@@ -1,21 +1,27 @@
 import {keyboard} from './panel.js?v=43'
 import {later,binary,retry} from './stream.js?v=27'
 import * as T from './vendor/three.module.js'
-const digits='0906'
-export function chest({reader,table,tasks,pick,shadow,chime,openMail,preview}){
+// 密码锁统一配置常量（修改这里的 4 位数字，糖纸上的第 4 位线索会自动同步更新）
+const LOCK_CODE='0906'
+const digits=LOCK_CODE
+export function chest({reader,table,tasks,pick,shadow,chime,openMail,preview,onFindClue}){
  const $=id=>document.getElementById(id)
  const modal=document.createElement('dialog')
  modal.id='vault'
- modal.innerHTML='<div class="lockStage"><canvas></canvas><div class="digitKeys"></div></div><div class="lockTools"><button data-panorama>返回全景</button><button>开锁</button></div>'
+ modal.innerHTML='<div class="lockStage"><canvas></canvas><div class="digitKeys"></div><span class="lockFourthHint">藏在篮子里</span></div><div class="lockHintMsg" hidden role="status"></div><div class="lockTools"><button data-panorama>返回全景</button><button type="button" class="lockFindClue">去壁炉上方找线索</button><button class="lockUnlock">开锁</button></div>'
  document.body.append(modal)
- const canvas=modal.querySelector('canvas'),[back,unlock]=modal.querySelectorAll('button'),slots=modal.querySelector('.digitKeys')
+ const canvas=modal.querySelector('canvas'),back=modal.querySelector('[data-panorama]'),findClueBtn=modal.querySelector('.lockFindClue'),unlock=modal.querySelector('.lockUnlock'),slots=modal.querySelector('.digitKeys'),hintMsg=modal.querySelector('.lockHintMsg')
  const sc=new T.Scene(),eye=new T.OrthographicCamera(-2.67,2.67,2.1,-2.1,.01,40)
  const sun=new T.DirectionalLight(0xfff4de,2.2);sun.position.set(-2,5,3)
  sc.add(sun,new T.HemisphereLight(0xfff6e3,0xf4cca2,1.75))
  const pivot=new T.Group();table.add(pivot);pivot.scale.setScalar(.161);pivot.position.set(-.06,.709,.18);pivot.rotation.y=.035
  shadow(table,-.06,.711,.18,.94,.67)
- let rt,model,opened=false,animating=false
+ let rt,model,opened=false,animating=false,clueDiscovered=false,hintTimer=0
  let keys;const target=[0,0,0,0]
+ function showLockHint(text){
+  hintMsg.textContent=text;hintMsg.hidden=false
+  clearTimeout(hintTimer);hintTimer=setTimeout(()=>{hintMsg.hidden=true},3800)
+ }
  function pivotPart(p,name,x,y,z){
   const node=model.getObjectByName(name),joint=new T.Group()
   joint.position.set(x,y,z);p.add(joint);node.position.copy(joint.position).multiplyScalar(-1);joint.add(node);return joint
@@ -76,7 +82,7 @@ export function chest({reader,table,tasks,pick,shadow,chime,openMail,preview}){
 
    })
 
-   back.textContent='重置';unlock.textContent='开锁'
+   back.textContent='重置';unlock.textContent='开锁';findClueBtn.hidden=true
   }
   keys=keyboard(lid,plate,wood,grain,!!preview)
   if(!preview)pivot.add(model.clone())
@@ -99,16 +105,21 @@ export function chest({reader,table,tasks,pick,shadow,chime,openMail,preview}){
  function show(){
   if(!model||!latch||modal.open)return
   if(!rt){rt=new T.WebGLRenderer({canvas,alpha:true,antialias:true});rt.setSize(1280,1006,false)}
+  hintMsg.hidden=true
   modal.showModal();modal.focus();draw(+opened)
  }
  $('vaultBtn').onclick=show;pick(pivot,'密码箱',show)
+ findClueBtn.onclick=()=>{
+  if(modal.open)modal.close()
+  onFindClue?.()
+ }
  back.onclick=()=>{
   if(!preview)return modal.close()
   if(animating)return
   opened=false;slots.hidden=false;latch.rotation.x=0;unlock.textContent='开锁'
   target.fill(0);target.forEach((_,i)=>change(i,0));draw()
  }
- const labels=['热可可','饼干','窗户','圣诞袜']
+ const labels=['热可可','饼干','窗户','篮子线索']
  function change(i,n){
   if(opened||animating)return
   const value=target[i]=(target[i]+n%10+10)%10
@@ -163,9 +174,16 @@ export function chest({reader,table,tasks,pick,shadow,chime,openMail,preview}){
   }
   if(animating)return
 
-  if(target.map(v=>(v%10+10)%10).join('')!==(preview?'1216':digits)){
-   modal.animate([0,-7,6,-4,0].map(x=>({transform:'translateX('+x+'px)'})),{duration:340});return
+  const expected=preview?'1216':String(LOCK_CODE).padStart(4,'0')
+  const entered=target.map(v=>(v%10+10)%10).join('')
+  if(entered!==expected){
+   modal.animate([0,-7,6,-4,0].map(x=>({transform:'translateX('+x+'px)'})),{duration:340})
+   if(!preview&&!clueDiscovered&&entered[3]!==expected[3]){
+    showLockHint('最后一位的线索，好像藏在壁炉上方的篮子里呢')
+   }
+   return
   }
+  hintMsg.hidden=true;findClueBtn.hidden=true
   chime();animating=true;slots.hidden=true;unlock.disabled=true
   const start=performance.now()
   function lift(t){
@@ -177,5 +195,12 @@ export function chest({reader,table,tasks,pick,shadow,chime,openMail,preview}){
   }
   requestAnimationFrame(lift)
  }
+ return {
+  openVault:show,
+  closeVault(){if(modal.open)modal.close()},
+  isVaultOpen(){return modal.open},
+  setClueDiscovered(v){clueDiscovered=!!v},
+  getTarget(){return [...target]},
+ }
 }
-export {digits}
+export {digits,LOCK_CODE}

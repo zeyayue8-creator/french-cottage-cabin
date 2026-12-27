@@ -86,7 +86,7 @@ window.cabinFailure=()=>{
  if(parent!==window)parent.postMessage('cabin-error',location.origin)
 }
 </script>
-<script onerror="cabinFailure()" type=module src="inside.js?v=advent86"></script>
+<script onerror="cabinFailure()" type=module src="inside.js?v=advent88"></script>
 <style>
 footer{flex-wrap:wrap;gap:6px;padding:12px 14px}
 footer button,footer label{white-space:nowrap;padding:7px 12px;font-size:13px}
@@ -128,9 +128,72 @@ footer button,footer label{white-space:nowrap;padding:7px 12px;font-size:13px}
 #cinemaPanel .cp-list li.cp-empty{font-size:11.5px;color:#826752;padding:6px 8px;justify-content:center}
 #cinemaPanel .cp-item-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;background:transparent;border:none;padding:3px 4px;font-size:12px;color:#4e3524;backdrop-filter:none}
 #cinemaPanel .cp-item-del{padding:2px 7px;font-size:13px;background:transparent;border:none;color:#8d5a44;backdrop-filter:none}
-#cinemaHoverTip:not([hidden]){position:fixed;pointer-events:none;z-index:22;background:rgba(50,46,44,.88);color:#faf4e8;border:1px solid rgba(255,244,225,.25);border-radius:16px;padding:5px 11px;font-size:12px;white-space:nowrap;backdrop-filter:blur(8px)}
+#cinemaHoverTip:not([hidden]),#basketHoverTip:not([hidden]){position:fixed;pointer-events:none;z-index:22;background:rgba(50,46,44,.88);color:#faf4e8;border:1px solid rgba(255,244,225,.25);border-radius:16px;padding:5px 11px;font-size:12px;white-space:nowrap;backdrop-filter:blur(8px)}
 #cinemaToast:not([hidden]){position:fixed;top:66px;left:50%;transform:translateX(-50%);z-index:23;background:var(--pill-bg);color:var(--pill-text);border:1px solid var(--pill-border);border-radius:24px;padding:8px 16px;font-size:13.5px;backdrop-filter:blur(12px);box-shadow:0 8px 24px rgba(56,36,20,.18);pointer-events:none;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
 #cinemaUnmuteBtn:not([hidden]){position:fixed;z-index:21;background:rgba(252,244,230,.94);color:#4b2f1c;border:1px solid #c99a6e;border-radius:22px;padding:7px 14px;font-size:13px;font-weight:600;box-shadow:0 6px 20px rgba(40,24,12,.25)}
-@media(max-width:680px){#sugarbar:not([hidden]){bottom:108px}#sugarHint:not([hidden]){bottom:158px;font-size:12.5px}#cinemaPanel:not([hidden]){right:10px;bottom:108px;width:232px;max-height:66vh}}
+/* Vault 4th-clue basket guidance */
+#vault .lockFourthHint{position:absolute;right:16.5%;top:18.5%;font:12px/1 system-ui;color:#f6dfb3;background:rgba(56,34,20,.72);border:1px solid rgba(242,208,144,.42);border-radius:12px;padding:4px 9px;pointer-events:none;letter-spacing:.5px}
+#vault .lockHintMsg:not([hidden]){margin:8px auto 0;max-width:90%;width:max-content;background:rgba(252,244,230,.94);color:#5c341d;border:1px solid #d5a97c;border-radius:20px;padding:6px 14px;font:13px/1.4 system-ui}
+#vault .lockTools{flex-wrap:wrap;gap:12px}
+#vault .lockFindClue{background:rgba(248,236,214,.92);color:#563824;border:1px solid #d2ad82}
+#backToVaultBtn:not([hidden]){position:fixed;bottom:76px;left:50%;transform:translateX(-50%);z-index:18;background:#ffe5ad;color:#53220a;border:1px solid #c89762;padding:9px 18px;font-weight:600;box-shadow:0 8px 24px rgba(54,32,16,.24)}
+/* Full-Screen Reference-Photo-3 Peach Candy Unwrap Overlay */
+#candyOverlay:not([hidden]){position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;animation:cwFadeIn .38s ease both;transition:opacity .26s ease,transform .26s ease}
+#candyOverlay.closing{opacity:0;transform:scale(.94)}
+@keyframes cwFadeIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
+#candyOverlay .cw-backdrop{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 46%,#fffefa 0%,#fff6ee 48%,#fce3da 100%);z-index:0}
+#candyOverlay .cw-close{position:fixed;top:20px;right:22px;z-index:5;width:40px;height:40px;padding:0;border-radius:50%;background:rgba(255,250,244,.86);color:#6a4636;border:1px solid rgba(182,132,110,.36);font-size:22px;line-height:1;box-shadow:0 4px 16px rgba(130,72,56,.12)}
+#candyOverlay .cw-corner-lock:not([hidden]){position:fixed;top:20px;right:74px;z-index:5;background:#f8d9a8;color:#532814;border:1px solid #d2a16e;padding:8px 16px;font-weight:600;box-shadow:0 6px 18px rgba(130,72,56,.14)}
+#candyOverlay .cw-stage{position:relative;z-index:2;width:min(78vw,740px);min-height:min(54vh,420px);display:flex;flex-direction:column;align-items:center;justify-content:center;perspective:1200px}
+/* Unfolded crisp white inner wrapper paper holding the clear handwritten 4th digit */
+#candyOverlay .cw-inner-paper{position:relative;z-index:1;width:min(64vw,420px);padding:18px 28px 20px;border-radius:26px;background:linear-gradient(160deg,#ffffff 0%,#fffcf8 65%,#faf2ec 100%);border:1.5px solid rgba(226,184,174,.45);box-shadow:0 18px 46px rgba(168,94,82,.14),inset 0 0 28px rgba(255,245,238,.9);text-align:center;opacity:0;transform:translateY(28px) scale(.82);pointer-events:none;transition:opacity .7s ease .15s,transform .75s cubic-bezier(.22,.85,.32,1) .12s;margin-bottom:14px}
+#candyOverlay.unwrapped .cw-inner-paper{opacity:1;transform:translateY(0) scale(1)}
+#candyOverlay .cw-digit-label{font:500 13px/1.3 system-ui;color:#b47b74;letter-spacing:1.4px;margin-bottom:4px}
+#candyOverlay .cw-digit{font:italic 700 clamp(76px,15vh,132px)/1 Georgia,'Songti SC','STSong',serif;color:#c24b4d;text-shadow:0 4px 14px rgba(206,86,92,.20),1px 2px 0 rgba(255,220,210,.9);user-select:none}
+/* Interactive Peach Candy Assembly */
+#candyOverlay .cw-candy-wrap{position:relative;z-index:3;display:flex;align-items:center;justify-content:center;width:100%;transform:rotate(-14deg);transition:transform .85s cubic-bezier(.22,.85,.32,1);filter:drop-shadow(0 22px 30px rgba(176,92,82,.18))}
+#candyOverlay.unwrapped .cw-candy-wrap{transform:rotate(-2deg) scale(.88)}
+#candyOverlay .cw-wing{position:relative;width:33%;max-width:240px;aspect-ratio:240/200;padding:0;border:none;background:none;backdrop-filter:none;cursor:pointer;transform-style:preserve-3d;transition:transform .82s cubic-bezier(.22,.85,.32,1),opacity .55s ease;touch-action:pan-y;outline:none}
+#candyOverlay .cw-wing:hover{background:none}
+#candyOverlay .cw-wing-left{margin-right:-28px;transform-origin:94% 50%}
+#candyOverlay .cw-wing-right{margin-left:-28px;transform-origin:6% 50%}
+#candyOverlay .cw-wing-face{position:absolute;inset:0;transition:opacity .65s ease}
+#candyOverlay .cw-wing-back{opacity:0;border-radius:42% 14% 14% 42%/50% 20% 20% 50%;background:linear-gradient(135deg,#ffffff 0%,#fffaf6 64%,#f9eee8 100%);border:1.5px solid rgba(226,184,176,.48);box-shadow:inset 0 0 24px rgba(255,255,255,.95),0 10px 26px rgba(182,110,98,.12)}
+#candyOverlay .cw-wing-right .cw-wing-back{border-radius:14% 42% 42% 14%/20% 50% 50% 20%}
+#candyOverlay .cw-wing-svg{width:100%;height:100%;display:block;overflow:visible}
+#candyOverlay .cw-wing{animation:cwBreathe 2.3s ease-in-out infinite}
+@keyframes cwBreathe{0%,100%{filter:drop-shadow(0 0 4px rgba(246,148,142,.20))}50%{filter:drop-shadow(0 0 18px rgba(246,134,126,.65))}}
+#candyOverlay .cw-wing-cue{position:absolute;top:-30px;left:50%;transform:translateX(-50%);font:500 12px/1 system-ui;color:#9b5b56;background:rgba(255,250,246,.92);border:1px solid rgba(222,168,160,.45);border-radius:14px;padding:4px 10px;white-space:nowrap;transition:opacity .3s ease}
+#candyOverlay.left-open .cw-wing-left{animation:none;transform:translateX(-30px) rotateY(-32deg) rotateZ(-9deg) scaleX(1.14)}
+#candyOverlay.left-open .cw-wing-left .cw-wing-front{opacity:.32}
+#candyOverlay.left-open .cw-wing-left .cw-wing-back{opacity:.92}
+#candyOverlay.left-open .cw-wing-left .cw-wing-cue{opacity:0}
+#candyOverlay.right-open .cw-wing-right{animation:none;transform:translateX(30px) rotateY(32deg) rotateZ(9deg) scaleX(1.14)}
+#candyOverlay.right-open .cw-wing-right .cw-wing-front{opacity:.32}
+#candyOverlay.right-open .cw-wing-right .cw-wing-back{opacity:.92}
+#candyOverlay.right-open .cw-wing-right .cw-wing-cue{opacity:0}
+/* Glossy Translucent Coral-Peach Hard Candy Core */
+#candyOverlay .cw-core-box{position:relative;z-index:4;width:clamp(146px,26vw,212px);aspect-ratio:1.12/1;display:grid;place-items:center}
+#candyOverlay .cw-core-orb{position:relative;width:100%;height:100%;border-radius:52% 48% 50% 50%/48% 52% 48% 52%;background:radial-gradient(circle at 34% 30%,#ffbcb2 0%,#f57c7a 32%,#e45256 68%,#c83c45 100%);box-shadow:inset -14px -16px 28px rgba(154,28,38,.45),inset 12px 14px 24px rgba(255,230,218,.68),0 14px 32px rgba(212,84,88,.34);overflow:hidden}
+#candyOverlay .cw-core-refract{position:absolute;inset:10%;border-radius:50%;background:radial-gradient(circle at 64% 66%,rgba(255,214,194,.46) 0%,rgba(255,158,150,.18) 45%,transparent 72%);filter:blur(2px)}
+#candyOverlay .cw-core-shine-a{position:absolute;top:14%;left:17%;width:38%;height:22%;border-radius:50%;background:linear-gradient(180deg,rgba(255,255,255,.92),rgba(255,255,255,.15));transform:rotate(-24deg);filter:blur(.6px)}
+#candyOverlay .cw-core-shine-b{position:absolute;bottom:16%;right:18%;width:24%;height:12%;border-radius:50%;background:rgba(255,232,222,.56);transform:rotate(-20deg);filter:blur(1px)}
+/* Outer translucent cellophane center sheath (parts & slides softly away once unwrapped!) */
+#candyOverlay .cw-core-sheath{position:absolute;inset:-6%;border-radius:46%;background:linear-gradient(125deg,rgba(255,255,255,.68) 0%,rgba(255,244,242,.22) 28%,rgba(255,255,255,.55) 48%,rgba(255,236,232,.14) 72%,rgba(255,255,255,.62) 100%);border:1.5px solid rgba(255,255,255,.78);box-shadow:inset 0 0 18px rgba(255,255,255,.55);pointer-events:none;transition:opacity .75s ease,transform .85s cubic-bezier(.22,.85,.32,1)}
+#candyOverlay.unwrapped .cw-core-sheath{opacity:0;transform:scale(1.24) translateY(22px)}
+/* Sugar-frost sparkles */
+#candyOverlay .cw-sparkles{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .6s ease}
+#candyOverlay.unwrapped .cw-sparkles{opacity:1}
+#candyOverlay .cw-sp{position:absolute;left:var(--x);top:var(--y);width:8px;height:8px;border-radius:50%;background:radial-gradient(circle,#ffffff 0%,#ffd7cf 55%,transparent 100%);animation:cwFloat 2.6s ease-in-out var(--d) infinite}
+@keyframes cwFloat{0%,100%{transform:translateY(0) scale(.6);opacity:.35}50%{transform:translateY(-16px) scale(1.25);opacity:.95}}
+/* Bottom Prompt & Cream Pill Buttons */
+#candyOverlay .cw-footer{position:relative;z-index:4;margin-top:26px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px}
+#candyOverlay .cw-prompt{margin:0;font:500 16px/1.5 system-ui;color:#72453b;background:rgba(255,251,246,.82);border:1px solid rgba(224,174,158,.42);border-radius:24px;padding:8px 20px;box-shadow:0 6px 20px rgba(154,84,70,.08)}
+#candyOverlay .cw-actions:not([hidden]){display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
+#candyOverlay .cw-btn-primary{background:#f7d59c;color:#4f2912;border:1px solid #d4a162;font-weight:600;padding:11px 24px;box-shadow:0 8px 22px rgba(182,118,56,.18)}
+#candyOverlay .cw-btn-primary:hover{background:#f2c780}
+#candyOverlay .cw-btn-secondary{background:rgba(136,96,74,.14);color:#654032;border:1px solid rgba(146,102,80,.38);padding:11px 20px}
+#candyOverlay .cw-btn-ghost{background:transparent;color:#936759;border:1px dashed rgba(164,116,100,.42);padding:10px 16px;font-size:13px}
+@media(max-width:680px){#sugarbar:not([hidden]){bottom:108px}#sugarHint:not([hidden]){bottom:158px;font-size:12.5px}#cinemaPanel:not([hidden]){right:10px;bottom:108px;width:232px;max-height:66vh}#backToVaultBtn:not([hidden]){bottom:112px}#candyOverlay .cw-stage{width:94vw}#candyOverlay .cw-wing-left{margin-right:-16px}#candyOverlay .cw-wing-right{margin-left:-16px}#candyOverlay .cw-prompt{font-size:14px;padding:7px 14px}}
 </style>
 </html>
