@@ -3960,6 +3960,7 @@ export function buildFrenchCountryDecor({ room, hearth, art, table, sofa, group,
     leftCabinet: cab,
     leftCabinetTop: cabTopMesh,
     hangingBaskets,
+    botanicalBook: bookGrp,
     setLighting(dayFactor, warmth) {
       const lampAmt = (0.24 + 0.76 * (1 - dayFactor)) * (0.3 + 0.7 * warmth);
       pendantLight.intensity = (1.8 + 5.2 * (1 - dayFactor)) * (0.25 + 0.75 * warmth);

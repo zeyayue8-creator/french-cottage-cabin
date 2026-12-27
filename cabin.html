@@ -74,6 +74,7 @@ body:not(.ready) #musicDock,.threshold #musicDock{visibility:hidden}
 <nav hidden id="garland"><div id="thumbnails"></div><button id="morePhoto">＋ 添加照片</button><button id="putDown">取下挂饰</button><button id="dressDone">返回全景</button><small hidden id="storage">当前浏览器无法保存</small></nav><nav hidden id="winterbar"></nav><div id="msg" hidden role="status"></div>
 <dialog><button id="close" aria-label="关闭">×</button><button class="photoHome" data-panorama>返回全景</button><div id="pic"></div><h2></h2><p id="words"></p><div id="actions"></div></dialog>
 <link rel="stylesheet" href="mail.css?v=fir7">
+<link rel="stylesheet" href="flowersBook.css?v=3">
 <dialog id="post" aria-label="手写信笺">
 <button id="exitmail" data-panorama>返回全景</button><button id="skipmail">直接读信</button>
 <div id="mailbox"><canvas id="mailview" aria-label="火漆信封"></canvas></div><div id="mailTip" hidden role="status"></div><div id="mailActions" hidden></div><section id="read" hidden><em>surprise</em><div aria-hidden="true">·　✿　·</div><div id="bodytext"></div><button id="viewCardBtn">查看卡片封面</button><button id="again">重新拆信</button><button id="write">改写文字</button><small hidden id="temporary">本次页面有效，刷新后恢复。</small></section></dialog>
@@ -86,7 +87,7 @@ window.cabinFailure=()=>{
  if(parent!==window)parent.postMessage('cabin-error',location.origin)
 }
 </script>
-<script onerror="cabinFailure()" type=module src="inside.js?v=advent98"></script>
+<script onerror="cabinFailure()" type=module src="inside.js?v=advent100"></script>
 <style>
 footer{flex-wrap:wrap;gap:6px;padding:12px 14px}
 footer button,footer label{white-space:nowrap;padding:7px 12px;font-size:13px}

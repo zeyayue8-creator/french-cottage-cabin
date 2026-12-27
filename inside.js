@@ -21,10 +21,11 @@ import {dress} from './dress.js?v=47';
 import {treats} from './treats.js?v=43';
 import {buildClosedEnvelope,buildOpenEnvelope,playEnvelopeSound,FLAP_APEX_Y} from './envelope.js?v=3';
 import {RoundedBoxGeometry} from './vendor/round.js';import {makeOliveTree} from './fir/olive.js?v=2';
-import {makeRosePillowTex,buildFrenchCountryDecor,styleFrenchSofa,styleFrenchBookshelf,styleFrenchCoffeeTable} from './french.js?v=21';
+import {makeRosePillowTex,buildFrenchCountryDecor,styleFrenchSofa,styleFrenchBookshelf,styleFrenchCoffeeTable} from './french.js?v=22';
 import {buildSugarRitual} from './sugar.js?v=3';
 import {buildCinemaSystem} from './cinema.js?v=4';
 import {buildBasketPuzzle} from './baskets.js?v=1';
+import {buildFlowerBookSystem} from './flowersBook.js?v=2';
 import {GLTFLoader} from './vendor/GLTFLoader.js?v=12';
 const models={},reader=new GLTFLoader(),tasks=[];
 // Project French rose embroidery across the pillow face, independent of atlas seams.
@@ -760,6 +761,24 @@ window.__cinemaSystem=cinemaSystem;
 $('#projectorBtn').onclick=()=>cinemaSystem.togglePanel();
 const basketPuzzle=buildBasketPuzzle({room,camera,canvas,hangingBaskets:frenchDecor.hangingBaskets,lockCode:LOCK_CODE,travel,wakeScene,audio(){sound();return enabled?[ac,master]:null},vaultCtrl});
 window.__basketPuzzle=basketPuzzle;
+const flowerBook=buildFlowerBookSystem({
+ bookGroup:frenchDecor.botanicalBook,
+ camera,
+ canvas,
+ getCameraState(){return{goal:goal.clone(),yaw,pitch,panoramic,overhead,following}},
+ setCameraPose(pos,lookAt,restored){
+  if(restored){
+   goal.copy(restored.goal);yaw=restored.yaw;pitch=restored.pitch;panoramic=restored.panoramic;overhead=restored.overhead;following=restored.following;
+  }else{
+   panoramic=false;overhead=false;following=null;goal.copy(pos);
+   if(lookAt){const d=lookAt.clone().sub(pos);yaw=Math.atan2(-d.x,-d.z);pitch=Math.atan2(d.y,Math.hypot(d.x,d.z))}
+  }
+  if(paused){camera.position.copy(goal);camera.rotation.set(pitch,yaw,0);requestAnimationFrame(frame)}
+ },
+ wakeScene,
+ isBlocked:()=>opening.active||post.open||dlg.open||document.getElementById('vault')?.open||basketPuzzle.isOverlayOpen()||sugarRitual.isHoldingTongs()||games.busy||document.body.classList.contains('dressing')
+});
+window.__flowerBook=flowerBook;
 const player=installPlayer({T,reader,tasks,room,mat,timber,group,pick,shadow,travel,wakeScene,stereo,later,binary})
 const ornaments=dress({T,room,canvas,camera,group,mesh,mat,box,ball,cylinder,shadow,chime,travel,wakeScene,games,dlg,pic,words,buttons,letters,original,parts});
 // Local bounce from the fire, olive tree and French lamps.
@@ -887,6 +906,7 @@ function panorama(){
  sugarRitual.onExitToPanorama()
  basketPuzzle.closeCandyOverlay(false)
  basketPuzzle.setBackToVaultVisible(false)
+ flowerBook.closeBookReader(false)
  $('#markers').hidden=true;$('#hint').textContent='找彩蛋'
  travel('home')
 }
@@ -894,17 +914,17 @@ $('#home').onclick=panorama
 document.addEventListener('click',e=>{if(e.target.closest('[data-panorama]'))panorama()})
 document.querySelectorAll('[data-x]').forEach(e=>e.onclick=()=>{let n=e.dataset.x;if(n==='cookies')return takeCookie();travel(n);if(n==='cat'||n==='sofa')hot.find(i=>i.name.includes(n==='cat'?'浅色猫':'金色猫')).o.userData.tap()});
 const ray=new T.Raycaster,targets3d=hot.filter(i=>i.o!==tree.tree&&i.o!==weather).map(i=>i.o);
-function tap(e){if(basketPuzzle.handleTap(e))return;if(cinemaSystem.handleTap(e))return;if(sugarRitual.handleTap(e))return;ray.setFromCamera({x:2*e.clientX/innerWidth-1,y:1-2*e.clientY/innerHeight},camera);const bead=gifts.hit(ray);if(bead)return bead.userData.tap();const hit=ray.intersectObjects(targets3d,true).find(h=>{for(let p=h.object;p;p=p.parent)if(!p.visible)return false;return !h.object.isSprite&&!h.object.material?.map?.isRenderTargetTexture});if(hit){let o=hit.object;while(o&&!o.userData.tap)o=o.parent;o?.userData.tap(hit.object)}else if(ray.ray.intersectsSphere(new T.Sphere(V(-3.21,1.8,-2.98),1.23)))tree.tree.userData.tap()}
+function tap(e){if(basketPuzzle.handleTap(e))return;if(cinemaSystem.handleTap(e))return;if(flowerBook.handleTap(e))return;if(sugarRitual.handleTap(e))return;ray.setFromCamera({x:2*e.clientX/innerWidth-1,y:1-2*e.clientY/innerHeight},camera);const bead=gifts.hit(ray);if(bead)return bead.userData.tap();const hit=ray.intersectObjects(targets3d,true).find(h=>{for(let p=h.object;p;p=p.parent)if(!p.visible)return false;return !h.object.isSprite&&!h.object.material?.map?.isRenderTargetTexture});if(hit){let o=hit.object;while(o&&!o.userData.tap)o=o.parent;o?.userData.tap(hit.object)}else if(ray.ray.intersectsSphere(new T.Sphere(V(-3.21,1.8,-2.98),1.23)))tree.tree.userData.tap()}
 const markers=$('#markers');$('#hint').onclick=e=>{markers.hidden=!markers.hidden;e.target.textContent=markers.hidden?'找彩蛋':'隐藏提示'};
 const shown=new Set();for(let i of hot){if(shown.has(i.name)||i.o===tree.tree)continue;shown.add(i.name);let b=document.createElement('button');b.textContent=i.name;b.onclick=i.o.userData.tap;markers.append(b);i.el=b;i.pos=new T.Box3().setFromObject(i.o).getCenter(V(0,0,0))}
 let fingers=new Map(),dist,motion=0,keys=new Set();
 function gap(){let [a,b]=[...fingers.values()];return Math.hypot(a.x-b.x,a.y-b.y)}
 function move(x,z){overhead=false;panoramic=false;following=null;let v=V(x,0,z).applyAxisAngle(V(0,1,0),yaw);let q=goal.clone().add(v);q.x=T.MathUtils.clamp(q.x,-4.88,4.88);q.z=T.MathUtils.clamp(q.z,-3.05,4.06);if(q.x>-.03&&q.x<2.64&&q.z>-.16&&q.z<1.59&&q.y<1.26)return;if(q.x>1.83&&q.z<-.42||q.x<-1.65&&q.z<-1.32)return;goal.copy(q)}
-canvas.onpointerdown=e=>{if(basketPuzzle.isOverlayOpen())return;canvas.setPointerCapture(e.pointerId);fingers.set(e.pointerId,e);if(fingers.size===2){dist=gap();motion=100}else motion=0};
-canvas.onpointermove=e=>{let old=fingers.get(e.pointerId);if(!old)return;fingers.set(e.pointerId,e);if(sugarRitual.isHoldingTongs()||basketPuzzle.isOverlayOpen())return;if(fingers.size===2){let d=gap();move(0,(dist-d)*.012);dist=d;return}let x=e.x-old.x,y=e.y-old.y;motion+=Math.abs(x)+Math.abs(y);if(motion>5){overhead=false;panoramic=false;following=null};yaw+=x*.004;pitch=T.MathUtils.clamp(pitch+y*.004,-1.24,1.18)};
-canvas.onpointerup=e=>{fingers.delete(e.pointerId);if(motion<5||sugarRitual.isHoldingTongs())tap(e)};canvas.onpointercancel=e=>fingers.delete(e.pointerId);
-canvas.onwheel=e=>{e.preventDefault();move(0,T.MathUtils.clamp(e.deltaY*.004,-.5,.5))};
-canvas.addEventListener('pointermove',()=>{if(paused&&fingers.size)requestAnimationFrame(frame)});canvas.addEventListener('wheel',()=>{if(paused)requestAnimationFrame(frame)});heat.oninput=()=>{if(paused)requestAnimationFrame(frame)};window.onkeydown=e=>{if(e.key==='Escape'&&!opening.active&&!post.open&&!dlg.open&&!games.busy&&(sugarRitual.isLidOpen()||sugarRitual.isHoldingTongs()||!$('#sugarbar').hidden)){panorama();return}if(!opening.active&&!post.open&&!dlg.open)keys.add(e.key.toLowerCase())};window.onkeyup=e=>keys.delete(e.key.toLowerCase());window.onblur=()=>keys.clear();
+canvas.onpointerdown=e=>{if(basketPuzzle.isOverlayOpen()||flowerBook.isOpen())return;canvas.setPointerCapture(e.pointerId);fingers.set(e.pointerId,e);if(fingers.size===2){dist=gap();motion=100}else motion=0};
+canvas.onpointermove=e=>{let old=fingers.get(e.pointerId);if(!old)return;fingers.set(e.pointerId,e);if(sugarRitual.isHoldingTongs()||basketPuzzle.isOverlayOpen()||flowerBook.isOpen())return;if(fingers.size===2){let d=gap();move(0,(dist-d)*.012);dist=d;return}let x=e.x-old.x,y=e.y-old.y;motion+=Math.abs(x)+Math.abs(y);if(motion>5){overhead=false;panoramic=false;following=null};yaw+=x*.004;pitch=T.MathUtils.clamp(pitch+y*.004,-1.24,1.18)};
+canvas.onpointerup=e=>{fingers.delete(e.pointerId);if(flowerBook.isOpen())return;if(motion<5||sugarRitual.isHoldingTongs())tap(e)};canvas.onpointercancel=e=>fingers.delete(e.pointerId);
+canvas.onwheel=e=>{if(flowerBook.isOpen())return;e.preventDefault();move(0,T.MathUtils.clamp(e.deltaY*.004,-.5,.5))};
+canvas.addEventListener('pointermove',()=>{if(paused&&fingers.size)requestAnimationFrame(frame)});canvas.addEventListener('wheel',()=>{if(paused)requestAnimationFrame(frame)});heat.oninput=()=>{if(paused)requestAnimationFrame(frame)};window.onkeydown=e=>{if(flowerBook.isOpen())return;if(e.key==='Escape'&&!opening.active&&!post.open&&!dlg.open&&!games.busy&&(sugarRitual.isLidOpen()||sugarRitual.isHoldingTongs()||!$('#sugarbar').hidden)){panorama();return}if(!opening.active&&!post.open&&!dlg.open)keys.add(e.key.toLowerCase())};window.onkeyup=e=>keys.delete(e.key.toLowerCase());window.onblur=()=>keys.clear();
 const shared=new Map;function simplify(){
 room.traverse(o=>{let m=o.material;if(!o.isMesh||!m)return;
 if(software)for(const k of ['map','bumpMap','normalMap','emissiveMap'])if(m[k]?.isTexture)m[k].anisotropy=1;
@@ -926,7 +946,7 @@ if(arriving){
   paused=false;toggle();document.body.classList.remove('threshold');requestAnimationFrame(frame);
  })
 }
-let paused=arriving||location.hash==='#pause',t0=0;const pauseButton=$('#pause');function toggle(){pauseButton.textContent=paused?'继续':'暂停'}toggle();pauseButton.onclick=()=>{paused=!paused;toggle();if(!paused)requestAnimationFrame(frame)};function frame(ms,prime=false){if(!complete&&!prime)return;if(document.hidden&&!paused&&!prime){requestAnimationFrame(frame);return}if(document.querySelector("dialog[open]")){if(!paused)requestAnimationFrame(frame);return}let t=ms*.001,dt=Math.min(.09,t-t0);t0=t;if(!dlg.open&&keys.size)move((+keys.has('d')-keys.has('a'))*dt*2,(+keys.has('s')-keys.has('w'))*dt*2);
+let paused=arriving||location.hash==='#pause',t0=0;const pauseButton=$('#pause');function toggle(){pauseButton.textContent=paused?'继续':'暂停'}toggle();pauseButton.onclick=()=>{paused=!paused;toggle();if(!paused)requestAnimationFrame(frame)};function frame(ms,prime=false){if(!complete&&!prime)return;if(document.hidden&&!paused&&!prime){requestAnimationFrame(frame);return}if(document.querySelector("dialog[open]")||flowerBook.isReaderVisible()){if(!paused)requestAnimationFrame(frame);return}let t=ms*.001,dt=Math.min(.09,t-t0);t0=t;if(!dlg.open&&keys.size)move((+keys.has('d')-keys.has('a'))*dt*2,(+keys.has('s')-keys.has('w'))*dt*2);
 if(!opening.active&&!paused&&!prime)for(const p of pets){p.attention=Math.exp(-2*Math.max(0,t-p.t));p.step(dt,games.props)}
 if(!prime&&!paused)throwSim?.tick(dt)
 if(following)follow()
