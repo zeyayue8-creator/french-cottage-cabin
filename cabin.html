@@ -86,7 +86,7 @@ window.cabinFailure=()=>{
  if(parent!==window)parent.postMessage('cabin-error',location.origin)
 }
 </script>
-<script onerror="cabinFailure()" type=module src="inside.js?v=advent88"></script>
+<script onerror="cabinFailure()" type=module src="inside.js?v=advent89"></script>
 <style>
 footer{flex-wrap:wrap;gap:6px;padding:12px 14px}
 footer button,footer label{white-space:nowrap;padding:7px 12px;font-size:13px}
@@ -132,7 +132,6 @@ footer button,footer label{white-space:nowrap;padding:7px 12px;font-size:13px}
 #cinemaToast:not([hidden]){position:fixed;top:66px;left:50%;transform:translateX(-50%);z-index:23;background:var(--pill-bg);color:var(--pill-text);border:1px solid var(--pill-border);border-radius:24px;padding:8px 16px;font-size:13.5px;backdrop-filter:blur(12px);box-shadow:0 8px 24px rgba(56,36,20,.18);pointer-events:none;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
 #cinemaUnmuteBtn:not([hidden]){position:fixed;z-index:21;background:rgba(252,244,230,.94);color:#4b2f1c;border:1px solid #c99a6e;border-radius:22px;padding:7px 14px;font-size:13px;font-weight:600;box-shadow:0 6px 20px rgba(40,24,12,.25)}
 /* Vault 4th-clue basket guidance */
-#vault .lockFourthHint{position:absolute;right:16.5%;top:18.5%;font:12px/1 system-ui;color:#f6dfb3;background:rgba(56,34,20,.72);border:1px solid rgba(242,208,144,.42);border-radius:12px;padding:4px 9px;pointer-events:none;letter-spacing:.5px}
 #vault .lockHintMsg:not([hidden]){margin:8px auto 0;max-width:90%;width:max-content;background:rgba(252,244,230,.94);color:#5c341d;border:1px solid #d5a97c;border-radius:20px;padding:6px 14px;font:13px/1.4 system-ui}
 #vault .lockTools{flex-wrap:wrap;gap:12px}
 #vault .lockFindClue{background:rgba(248,236,214,.92);color:#563824;border:1px solid #d2ad82}

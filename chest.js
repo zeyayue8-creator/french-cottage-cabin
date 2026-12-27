@@ -1,4 +1,4 @@
-import {keyboard} from './panel.js?v=43'
+import {keyboard} from './panel.js?v=44'
 import {later,binary,retry} from './stream.js?v=27'
 import * as T from './vendor/three.module.js'
 // 密码锁统一配置常量（修改这里的 4 位数字，糖纸上的第 4 位线索会自动同步更新）
@@ -8,7 +8,7 @@ export function chest({reader,table,tasks,pick,shadow,chime,openMail,preview,onF
  const $=id=>document.getElementById(id)
  const modal=document.createElement('dialog')
  modal.id='vault'
- modal.innerHTML='<div class="lockStage"><canvas></canvas><div class="digitKeys"></div><span class="lockFourthHint">藏在篮子里</span></div><div class="lockHintMsg" hidden role="status"></div><div class="lockTools"><button data-panorama>返回全景</button><button type="button" class="lockFindClue">去壁炉上方找线索</button><button class="lockUnlock">开锁</button></div>'
+ modal.innerHTML='<div class="lockStage"><canvas></canvas><div class="digitKeys"></div></div><div class="lockHintMsg" hidden role="status"></div><div class="lockTools"><button data-panorama>返回全景</button><button type="button" class="lockFindClue">去壁炉上方找线索</button><button class="lockUnlock">开锁</button></div>'
  document.body.append(modal)
  const canvas=modal.querySelector('canvas'),back=modal.querySelector('[data-panorama]'),findClueBtn=modal.querySelector('.lockFindClue'),unlock=modal.querySelector('.lockUnlock'),slots=modal.querySelector('.digitKeys'),hintMsg=modal.querySelector('.lockHintMsg')
  const sc=new T.Scene(),eye=new T.OrthographicCamera(-2.67,2.67,2.1,-2.1,.01,40)

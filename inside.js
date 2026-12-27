@@ -3,7 +3,7 @@ import {getStereo} from './jukebox.js?v=52'
 import {install as installPlayer} from './phonograph.js?v=52'
 import {later,bytes,binary,retry} from './stream.js?v=27'
 import {stockingCandy} from './candy.js?v=39'
-import {chest,digits,LOCK_CODE} from './chest.js?v=44'
+import {chest,digits,LOCK_CODE} from './chest.js?v=45'
 import {rig,roam} from './stroll.js?v=37'
 import {drape} from './drape.js'
 let complete=false
