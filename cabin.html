@@ -86,9 +86,14 @@ window.cabinFailure=()=>{
  if(parent!==window)parent.postMessage('cabin-error',location.origin)
 }
 </script>
-<script onerror="cabinFailure()" type=module src="inside.js?v=advent81"></script>
+<script onerror="cabinFailure()" type=module src="inside.js?v=advent83"></script>
 <style>
 footer{flex-wrap:wrap;gap:6px;padding:12px 14px}
 footer button,footer label{white-space:nowrap;padding:7px 12px;font-size:13px}
+#sugarbar:not([hidden]){position:fixed;bottom:74px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:6px 10px;background:var(--pill-bg);border:1px solid var(--pill-border);border-radius:26px;backdrop-filter:blur(12px);box-shadow:0 8px 26px rgba(66,44,28,.16);z-index:16}
+#sugarbar button{padding:7px 13px;font-size:13px;white-space:nowrap}
+#autoSugarBtn{background:var(--pill-active-bg);color:var(--pill-active-text);font-weight:500}
+#sugarHint:not([hidden]){position:fixed;bottom:124px;left:50%;transform:translateX(-50%);background:var(--pill-bg);color:var(--pill-text);border:1px solid var(--pill-border);border-radius:24px;padding:8px 16px;font-size:13.5px;backdrop-filter:blur(12px);box-shadow:0 6px 22px rgba(56,36,20,.16);pointer-events:none;z-index:17;white-space:nowrap;max-width:92vw;text-overflow:ellipsis;overflow:hidden}
+@media(max-width:680px){#sugarbar:not([hidden]){bottom:108px}#sugarHint:not([hidden]){bottom:158px;font-size:12.5px}}
 </style>
 </html>

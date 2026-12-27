@@ -3715,24 +3715,12 @@ export function buildFrenchCountryDecor({ room, hearth, art, table, sofa, group,
   magGrp.rotation.y = -0.18;
   round(magGrp, mat('#ffffff', 0.65, 0, { map: magTex }), 0, 0.008, 0, 0.22, 0.014, 0.28, 0.003);
 
-  // Glossy white ceramic lidded sugar jar
-  const jar = group(table, 0.34, 0.715, -0.45);
-  oval(jar, ceramicMat, 0, 0.068, 0, 0.075, 0.068, 0.075);
-  oval(jar, new T.MeshStandardMaterial({ color: '#7b926c', roughness: 0.25 }), 0, 0.125, 0, 0.062, 0.025, 0.062);
-  ball(jar, ceramicMat, 0, 0.155, 0, 0.02);
-
-  // Mini wicker basket warm night-lamp on table
-  const tBasket = buildWickerBasket(table, wickerMats[0], basketDarkInner, 0.11, 0.12, true);
-  tBasket.position.set(-0.32, 0.715, -0.44);
-  ball(tBasket, new T.MeshBasicMaterial({ color: '#ffdf9e' }), 0, 0.12, 0, 0.048);
-  const tableLampGlow = glow(tBasket, 0, 0.14, 0, 0.38, '#ffd487');
-
+  // Sugar jar & left tabletop dish are now built by sugar.js (mint gilded sugar jar + cut-crystal dish & silver tongs)
   return {
     pendantLight,
     pendantGlow,
     mantelLampGlow,
     mantelLampPoint,
-    tableLampGlow,
     flameGlows,
     shadeMat,
     pleatMat,
@@ -3742,7 +3730,6 @@ export function buildFrenchCountryDecor({ room, hearth, art, table, sofa, group,
       mantelLampPoint.intensity = (1.2 + 2.8 * (1 - dayFactor)) * (0.35 + 0.65 * warmth);
       pendantGlow.material.opacity = 0.14 + 0.44 * lampAmt;
       mantelLampGlow.material.opacity = 0.20 + 0.48 * lampAmt;
-      tableLampGlow.material.opacity = 0.18 + 0.46 * lampAmt;
       shadeMat.emissiveIntensity = 0.18 + 0.48 * lampAmt;
       pleatMat.emissiveIntensity = 0.28 + 0.62 * lampAmt;
       for (const fg of flameGlows) fg.material.opacity = 0.28 + 0.48 * lampAmt;
