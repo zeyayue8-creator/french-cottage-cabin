@@ -21,7 +21,7 @@ import {dress} from './dress.js?v=47';
 import {treats} from './treats.js?v=43';
 import {buildClosedEnvelope,buildOpenEnvelope,playEnvelopeSound,FLAP_APEX_Y} from './envelope.js?v=3';
 import {RoundedBoxGeometry} from './vendor/round.js';import {makeOliveTree} from './fir/olive.js?v=2';
-import {makeRosePillowTex,buildFrenchCountryDecor,styleFrenchSofa,styleFrenchBookshelf,styleFrenchCoffeeTable} from './french.js?v=20';
+import {makeRosePillowTex,buildFrenchCountryDecor,styleFrenchSofa,styleFrenchBookshelf,styleFrenchCoffeeTable} from './french.js?v=21';
 import {buildSugarRitual} from './sugar.js?v=3';
 import {buildCinemaSystem} from './cinema.js?v=4';
 import {buildBasketPuzzle} from './baskets.js?v=1';
@@ -749,7 +749,7 @@ for(let i=0;i<5;i++){let h=group(carousel,.199*cos(i*1.257),.35,.199*sin(i*1.257
 for(let i=0;i<24;i++){let a=i*PI/12;ball(carousel,glasswarm,.33*cos(a),.565,.33*sin(a),.013);if(i%3===0)tube(carousel,gold,[[0,.8,0],[.16*cos(a),.698,.16*sin(a)],[.333*cos(a),.58,.333*sin(a)]],.009)}
 
 carousel.scale.setScalar(.76);pick(carousel,'八音盒',musicBox);
-const frenchDecor=buildFrenchCountryDecor({room,hearth,art,table,sofa,group,mat,mesh,box,round,ball,oval,cylinder,tube,glow,point,shadow,pick,travel,chime});
+const frenchDecor=buildFrenchCountryDecor({room,hearth,art,table,sofa,group,mat,mesh,box,round,ball,oval,cylinder,tube,glow,point,shadow,pick,travel,chime,renderer,tasks});
 const vaultCtrl=chest({reader,table,tasks,pick,shadow,chime,openMail,onFindClue:()=>{travel('baskets');basketPuzzle.setBackToVaultVisible(true)}})
 const sugarRitual=buildSugarRitual({table,camera,canvas,cocoaMugGroup:games.cocoaMugGroup,cocoaLiquidMesh:games.cocoaLiquidMesh,cocoaInnerRadius:games.cocoaInnerRadius,getCocoaLiquidY:games.getCocoaLiquidY,isCocoaHeld:games.isCocoaHeld,travel,wakeScene,audio(){sound();return enabled?[ac,master]:null},shadow,software});
 window.__sugarRitual=sugarRitual;

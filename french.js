@@ -1,5 +1,7 @@
 import * as T from './vendor/three.module.js';
 
+export const PAINTING_IMAGE_URL = './assets/couple-painting.jpg'; // 壁炉上方挂画图片路径
+
 const { PI, sin, cos } = Math;
 
 function makeRand(seed) {
@@ -3477,7 +3479,141 @@ function buildWickerBasket(parent, wickerMat, darkInnerMat, r, h, hasHandle = tr
   return b;
 }
 
-export function buildFrenchCountryDecor({ room, hearth, art, table, sofa, group, mat, mesh, box, round, ball, oval, cylinder, tube, glow, point, shadow, pick, travel, chime }) {
+// Soft cream linen-paper fallback/loading texture for the mantel painting
+function createPaintingStatusTex(label, maxAniso = 4) {
+  const w = 1600;
+  const h = 900;
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  const g = c.getContext('2d');
+  g.fillStyle = '#fbf8f1';
+  g.fillRect(0, 0, w, h);
+  if (label) {
+    g.fillStyle = '#7a604b';
+    g.font = '500 44px system-ui, "PingFang SC", "Microsoft YaHei", sans-serif';
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.fillText(label, w / 2, h / 2 - 20);
+  }
+  const tex = new T.CanvasTexture(c);
+  tex.colorSpace = T.SRGBColorSpace;
+  tex.anisotropy = maxAniso;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+// Auto-crop excess pure-white margins while preserving pigtails, arms & shoe shadows,
+// then composite cleanly onto a warm cream-ivory fine-art linen canvas (1600x900) nudged slightly up above the mantel clock.
+function createCouplePaintingTex(img, maxAniso = 4) {
+  const natW = img.naturalWidth || img.width;
+  const natH = img.naturalHeight || img.height;
+
+  // 1. Scan downscaled probe canvas to detect exact non-white illustration bounding box
+  const probeMax = 512;
+  const probeScale = Math.min(1, probeMax / Math.max(natW, natH));
+  const pw = Math.max(1, Math.round(natW * probeScale));
+  const ph = Math.max(1, Math.round(natH * probeScale));
+  const probe = document.createElement('canvas');
+  probe.width = pw;
+  probe.height = ph;
+  const pg = probe.getContext('2d', { willReadFrequently: true });
+  pg.fillStyle = '#ffffff';
+  pg.fillRect(0, 0, pw, ph);
+  pg.drawImage(img, 0, 0, pw, ph);
+
+  const data = pg.getImageData(0, 0, pw, ph).data;
+  let minX = pw, minY = ph, maxX = 0, maxY = 0;
+  let found = false;
+  for (let y = 0; y < ph; y++) {
+    const row = y * pw * 4;
+    for (let x = 0; x < pw; x++) {
+      const i = row + x * 4;
+      if (data[i] < 245 || data[i + 1] < 245 || data[i + 2] < 245) {
+        if (x < minX) minX = x;
+        if (x > maxX) maxX = x;
+        if (y < minY) minY = y;
+        if (y > maxY) maxY = y;
+        found = true;
+      }
+    }
+  }
+
+  let sx = 0, sy = 0, sw = natW, sh = natH;
+  if (found && maxX > minX && maxY > minY) {
+    const bw = (maxX - minX + 1) / probeScale;
+    const bh = (maxY - minY + 1) / probeScale;
+    // Conservative 6.5% uniform safety margin so twin pigtails, hair top, hands & floor shadow stay 100% intact
+    const padX = bw * 0.065;
+    const padY = bh * 0.065;
+    sx = Math.max(0, Math.floor(minX / probeScale - padX));
+    sy = Math.max(0, Math.floor(minY / probeScale - padY));
+    const ex = Math.min(natW, Math.ceil((maxX + 1) / probeScale + padX));
+    const ey = Math.min(natH, Math.ceil((maxY + 1) / probeScale + padY));
+    sw = Math.max(1, ex - sx);
+    sh = Math.max(1, ey - sy);
+  }
+
+  // 2. Compose onto horizontal gallery canvas (1600x900 matching 2.54x1.43 frame interior)
+  const cw = 1600;
+  const ch = 900;
+  const out = document.createElement('canvas');
+  out.width = cw;
+  out.height = ch;
+  const g = out.getContext('2d');
+
+  // Warm cream-ivory paper background matching the French cottage palette
+  const bg = g.createRadialGradient(cw * 0.5, ch * 0.45, 120, cw * 0.5, ch * 0.5, cw * 0.68);
+  bg.addColorStop(0, '#fcf9f3');
+  bg.addColorStop(0.75, '#faf6ee');
+  bg.addColorStop(1, '#f4ede1');
+  g.fillStyle = bg;
+  g.fillRect(0, 0, cw, ch);
+
+  // Fit cropped subject via contain (~83% of canvas height), centered horizontally & nudged +4.2% upward to clear mantel clock
+  const maxDrawW = cw * 0.88;
+  const maxDrawH = ch * 0.83;
+  const fitScale = Math.min(maxDrawW / sw, maxDrawH / sh);
+  const drawW = sw * fitScale;
+  const drawH = sh * fitScale;
+  const dx = (cw - drawW) * 0.5;
+  const dy = (ch - drawH) * 0.5 - ch * 0.042;
+
+  // Multiply blends the pure-white source margins seamlessly into the cream-ivory canvas (zero hard white box seam)
+  g.save();
+  g.imageSmoothingEnabled = true;
+  g.imageSmoothingQuality = 'high';
+  g.globalCompositeOperation = 'multiply';
+  g.drawImage(img, sx, sy, sw, sh, dx, dy, drawW, drawH);
+  g.restore();
+
+  // 3. Subtle fine cotton/linen canvas paper grain (very low alpha so illustration lines stay razor-sharp)
+  const rand = makeRand(20261228);
+  g.save();
+  g.fillStyle = 'rgba(148, 126, 102, 0.028)';
+  for (let y = 0; y < ch; y += 4) {
+    g.fillRect(0, y, cw, 1);
+  }
+  g.fillStyle = 'rgba(136, 114, 92, 0.022)';
+  for (let x = 0; x < cw; x += 5) {
+    g.fillRect(x, 0, 1, ch);
+  }
+  for (let i = 0; i < 4800; i++) {
+    const px = rand() * cw;
+    const py = rand() * ch;
+    g.fillStyle = rand() > 0.5 ? 'rgba(255,253,248,0.08)' : 'rgba(150,128,104,0.045)';
+    g.fillRect(px, py, 2 + rand() * 3, 1.5);
+  }
+  g.restore();
+
+  const tex = new T.CanvasTexture(out);
+  tex.colorSpace = T.SRGBColorSpace;
+  tex.anisotropy = maxAniso;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+export function buildFrenchCountryDecor({ room, hearth, art, table, sofa, group, mat, mesh, box, round, ball, oval, cylinder, tube, glow, point, shadow, pick, travel, chime, renderer, tasks }) {
   const wickerTexA = makeWickerTex(4, 3, 0.0);
   const wickerTexB = makeWickerTex(4, 3, -0.35);
   const wickerTexC = makeWickerTex(4, 3, 0.32);
@@ -3636,24 +3772,63 @@ export function buildFrenchCountryDecor({ room, hearth, art, table, sofa, group,
   }
   round(hearth, creamPlasterMat, 0, 2.34, 0.55, 3.36, 0.16, 0.56, 0.03);
 
-  const paintingTex = makeFloralPaintingTex();
-  mesh(
+  const paintAniso = renderer?.capabilities ? Math.min(8, renderer.capabilities.getMaxAnisotropy()) : 4;
+  let currentPaintingTex = createPaintingStatusTex('', paintAniso);
+  const paintingMat = new T.MeshStandardMaterial({
+    color: '#ffffff',
+    map: currentPaintingTex,
+    roughness: 0.78,
+    metalness: 0,
+  });
+  const paintingMesh = mesh(
     art,
     new T.PlaneGeometry(2.54, 1.43),
-    new T.MeshStandardMaterial({
-      color: '#ffffff',
-      map: paintingTex,
-      bumpMap: paintingTex,
-      bumpScale: 0.008,
-      roughness: 0.48,
-      emissive: '#d8c5a2',
-      emissiveMap: paintingTex,
-      emissiveIntensity: 0.10,
-    }),
+    paintingMat,
     0,
     0,
     0.072,
   );
+  paintingMesh.name = 'mantelCouplePainting';
+
+  const paintingLoadTask = new Promise((resolve) => {
+    new T.TextureLoader().load(
+      PAINTING_IMAGE_URL,
+      (loadedTex) => {
+        try {
+          loadedTex.colorSpace = T.SRGBColorSpace;
+          const composedTex = createCouplePaintingTex(loadedTex.image, paintAniso);
+          loadedTex.dispose();
+          const prevTex = currentPaintingTex;
+          currentPaintingTex = composedTex;
+          paintingMat.map = composedTex;
+          paintingMat.needsUpdate = true;
+          prevTex?.dispose();
+        } catch (err) {
+          console.warn('壁炉上方挂画合成失败，回退至原图:', err);
+          loadedTex.colorSpace = T.SRGBColorSpace;
+          loadedTex.anisotropy = paintAniso;
+          const prevTex = currentPaintingTex;
+          currentPaintingTex = loadedTex;
+          paintingMat.map = loadedTex;
+          paintingMat.needsUpdate = true;
+          prevTex?.dispose();
+        }
+        resolve();
+      },
+      undefined,
+      () => {
+        console.warn(`未能加载壁炉上方挂画 (${PAINTING_IMAGE_URL})，请确认已将图片保存为 couple-painting.jpg`);
+        const fallbackTex = createPaintingStatusTex('请放入 couple-painting.jpg 图片', paintAniso);
+        const prevTex = currentPaintingTex;
+        currentPaintingTex = fallbackTex;
+        paintingMat.map = fallbackTex;
+        paintingMat.needsUpdate = true;
+        prevTex?.dispose();
+        resolve();
+      },
+    );
+  });
+  if (Array.isArray(tasks)) tasks.push(paintingLoadTask);
 
   // Glossy glazed ceramic decorative wall plates
   const plateGeo = new T.CylinderGeometry(0.27, 0.21, 0.045, 32);
