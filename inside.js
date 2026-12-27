@@ -115,7 +115,7 @@ const letters=[
  "愿你永远保留一份童心，\n会因为下雪而开心，\n也会因为一颗糖而感到幸福。",
  "愿你有热气腾腾的生活，\n有不期而遇的惊喜，\n也有平凡日子里的小确幸。",
  "愿新的一年，\n所有的期待都慢慢实现，\n所有的美好都如约而至。",
- "圣诞快乐！\n\n双双，很高兴你找到了这封藏在小屋里的信。\n\n不知道此刻的你，正在经历怎样的生活。过去的一年，也许有很多开心的瞬间，也有一些不太容易的日子。\n\n不过，今天就暂时放下那些烦恼吧。\n\n壁炉里的火正暖，窗外飘着雪，桌上有热可可和刚刚烤好的饼干，还有两只小猫陪着你。\n\n希望这间小屋，能给你带来片刻的快乐和温暖。\n\n愿你在接下来的日子里，有所期待，有人惦念，有自己的热爱，也有好好休息的时间。\n\n愿这个冬天温暖，愿新的一年平安顺遂。\n\n圣诞快乐，天天快乐！\n\n—— 来自这间小屋"
+ "Bobo, let me tell you, this little game was fine-tuned bit by bit. It's so hard, but I succeeded. Although it took a long time and made you wait so long, I want to show you the most successful one, to give you the best.\n\nAm I your little sweetheart? These little surprises are prepared just for you. Do you like them!? 🥺 This is our little home, isn't it so cozy?\n\nSo Bobo, don't miss the women outside. Go back to a cozy home, go back to a comfortable and warm home. I'm at home, I'll cook whatever you want to eat, watch movies with you, watch movies we both enjoy, discuss topics, read together, and at night I can tell you stories to lull you to sleep. Other women may be beautiful, but the little ones at home are adorable. Which one would you choose?\n\nWhen you're tired from work, you can go home. After a busy day outside, I can help you relax and recharge at home. Home will always be your harbor. I will always be by your side, supporting and accompanying you, caring for and caring for you, because I love you"
 ];
 $('#close').onclick=()=>dlg.close();dlg.onclick=e=>{if(e.target===dlg&&e.clientX<dlg.getBoundingClientRect().left)dlg.close()};
 const {sin,cos,PI}=Math;
