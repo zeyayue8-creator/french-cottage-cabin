@@ -4,7 +4,7 @@
 // 固定默认视频配置（不想每次手动上传时，改这一行即可；把视频文件和 cabin.html 放在同一目录）
 // 本地网页“＋ 添加我的视频”通过 Blob URL 仅保存在本次页面会话中，刷新后需重新选择；
 // 若想每次打开网页自动固定播放，请直接填写下方 MY_VIDEO_URL。
-export const MY_VIDEO_URL = ""; // 例如填 './my-video.mp4'；把视频文件和 cabin.html 放在同一目录即可
+export const MY_VIDEO_URL = "./media/our-movie.mp4?v=1"; // 固定预置的专属视频（H.264/AAC 全平台兼容）
 
 import * as T from './vendor/three.module.js';
 import { RoundedBoxGeometry } from './vendor/round.js';
@@ -1388,8 +1388,40 @@ export function buildCinemaSystem({
     updatePanelUI();
   });
 
+  let defaultVideoBlobTried = false;
+  let defaultVideoBlobUrl = '';
+
   videoEl.addEventListener('error', () => {
     if (activeIndex === -1 && MY_VIDEO_URL && !defaultVideoFailed) {
+      if (!defaultVideoBlobTried) {
+        defaultVideoBlobTried = true;
+        fetch(MY_VIDEO_URL)
+          .then((res) => {
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            return res.blob();
+          })
+          .then((blob) => {
+            defaultVideoBlobUrl = URL.createObjectURL(blob);
+            if (activeIndex === -1 && usingVideo) {
+              videoEl.setAttribute('data-src', defaultVideoBlobUrl);
+              videoEl.src = defaultVideoBlobUrl;
+              videoEl.load();
+              if (state === 'ready' && playStatus === 'playing') attemptPlayVideo();
+            }
+          })
+          .catch(() => {
+            defaultVideoFailed = true;
+            showToast('默认视频加载失败，已切换备用画面', 3.6);
+            setPanelNote('默认视频加载失败，已切换备用画面');
+            if (playlist.length > 0) {
+              activeIndex = 0;
+              activateCurrentSource(state === 'ready' && playStatus === 'playing');
+            } else {
+              switchToAmbient();
+            }
+          });
+        return;
+      }
       defaultVideoFailed = true;
       showToast('默认视频加载失败，已切换备用画面', 3.6);
       setPanelNote('默认视频加载失败，已切换备用画面');
@@ -1422,7 +1454,7 @@ export function buildCinemaSystem({
       return playlist[activeIndex].url;
     }
     if (MY_VIDEO_URL && MY_VIDEO_URL.trim() && !defaultVideoFailed) {
-      return MY_VIDEO_URL.trim();
+      return defaultVideoBlobUrl || MY_VIDEO_URL.trim();
     }
     if (playlist.length > 0) {
       activeIndex = 0;
@@ -1721,7 +1753,7 @@ export function buildCinemaSystem({
       const li = document.createElement('li');
       li.className = 'cp-empty';
       li.textContent = MY_VIDEO_URL && !defaultVideoFailed
-        ? '当前使用固定默认视频（MY_VIDEO_URL）'
+        ? '专属小屋纪念影片 · 已就绪'
         : '内置温馨壁炉氛围画面 · 可添加本地视频';
       cpList.appendChild(li);
       return;

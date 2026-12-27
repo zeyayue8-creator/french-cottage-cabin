@@ -23,7 +23,7 @@ import {buildClosedEnvelope,buildOpenEnvelope,playEnvelopeSound,FLAP_APEX_Y} fro
 import {RoundedBoxGeometry} from './vendor/round.js';import {makeOliveTree} from './fir/olive.js?v=2';
 import {makeRosePillowTex,buildFrenchCountryDecor,styleFrenchSofa,styleFrenchBookshelf,styleFrenchCoffeeTable} from './french.js?v=20';
 import {buildSugarRitual} from './sugar.js?v=3';
-import {buildCinemaSystem} from './cinema.js?v=2';
+import {buildCinemaSystem} from './cinema.js?v=4';
 import {buildBasketPuzzle} from './baskets.js?v=1';
 import {GLTFLoader} from './vendor/GLTFLoader.js?v=12';
 const models={},reader=new GLTFLoader(),tasks=[];
