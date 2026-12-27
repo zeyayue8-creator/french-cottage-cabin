@@ -2816,6 +2816,562 @@ export function buildFrenchPicnicBasket(p, { group, mesh, ball, oval, cylinder, 
   return p;
 }
 
+// ── Bespoke French Neoclassical Champagne-Silver Carved Armchair + Honey-Brown Eyelet-Lace Rattan Basket ──
+
+function makePeonySilkTex() {
+  const rand = makeRand(941);
+  return makeCanvasTex(512, 768, (g, w, h) => {
+    // Luminous cream-ivory silk damask background with subtle tone-on-tone jacquard shadow swirls
+    const bg = g.createLinearGradient(0, 0, w, h);
+    bg.addColorStop(0, '#f3ecde');
+    bg.addColorStop(0.45, '#f8f2e6');
+    bg.addColorStop(1, '#eae0ce');
+    g.fillStyle = bg;
+    g.fillRect(0, 0, w, h);
+
+    // Subtle silk satin sheen weave
+    for (let y = 0; y < h; y += 3) {
+      g.fillStyle = y % 6 === 0 ? 'rgba(255,253,248,0.22)' : 'rgba(176,162,138,0.06)';
+      g.fillRect(0, y, w, 1);
+    }
+    // Delicate tone-on-tone cream jacquard damask background motif
+    g.strokeStyle = 'rgba(206,192,166,0.30)';
+    g.lineWidth = 4;
+    for (let y = 80; y < h; y += 160) {
+      for (let x = 96; x < w; x += 160) {
+        g.beginPath();
+        g.ellipse(x, y, 42, 24, 0.5, 0, PI * 2);
+        g.ellipse(x, y, 42, 24, -0.5, 0, PI * 2);
+        g.stroke();
+      }
+    }
+
+    // Graceful antique olive-bronze embroidered floral stems curving upward
+    g.strokeStyle = '#6c5c42';
+    g.lineCap = 'round';
+    g.lineWidth = 4.5;
+    g.beginPath();
+    g.moveTo(w * 0.40, h * 0.94);
+    g.bezierCurveTo(w * 0.44, h * 0.72, w * 0.50, h * 0.52, w * 0.47, h * 0.16);
+    g.stroke();
+    g.lineWidth = 3;
+    g.beginPath();
+    g.moveTo(w * 0.45, h * 0.68);
+    g.quadraticCurveTo(w * 0.64, h * 0.56, w * 0.72, h * 0.46);
+    g.stroke();
+    g.beginPath();
+    g.moveTo(w * 0.44, h * 0.54);
+    g.quadraticCurveTo(w * 0.26, h * 0.44, w * 0.22, h * 0.34);
+    g.stroke();
+
+    // Embroidered antique bronze-olive peony leaves with fine satin stitch veining
+    const leaves = [
+      [w * 0.56, h * 0.63, -0.42, 54, 24, '#8b7958'],
+      [w * 0.62, h * 0.55, -0.18, 46, 21, '#786647'],
+      [w * 0.36, h * 0.68, 0.68, 44, 19, '#938160'],
+      [w * 0.28, h * 0.48, 0.46, 48, 20, '#857454'],
+      [w * 0.34, h * 0.30, -0.72, 36, 15, '#9b8a68'],
+      [w * 0.58, h * 0.36, 0.55, 38, 16, '#8d7c5b'],
+      [w * 0.52, h * 0.78, -0.58, 48, 20, '#7c6a4a'],
+    ];
+    for (const [lx, ly, rot, rx, ry, col] of leaves) {
+      g.save();
+      g.translate(lx, ly);
+      g.rotate(rot);
+      g.fillStyle = col;
+      g.beginPath();
+      g.ellipse(0, 0, rx, ry, 0, 0, PI * 2);
+      g.fill();
+      g.strokeStyle = 'rgba(246,238,220,0.45)';
+      g.lineWidth = 1.6;
+      g.beginPath();
+      g.moveTo(-rx * 0.85, 0);
+      g.lineTo(rx * 0.85, 0);
+      g.stroke();
+      g.restore();
+    }
+
+    // Painterly silk-embroidered dusty-pink peony blossom builder (matching reference chair!)
+    const drawEmbroideredPeony = (cx, cy, rad) => {
+      // Outer ruffled soft blush-pink petals
+      for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * PI * 2 + 0.2;
+        const px = cx + cos(a) * rad * 0.56;
+        const py = cy + sin(a) * rad * 0.56;
+        const rg = g.createRadialGradient(cx, cy, rad * 0.12, px, py, rad * 0.68);
+        rg.addColorStop(0, '#c87e7e');
+        rg.addColorStop(0.55, '#e5b0ae');
+        rg.addColorStop(1, '#f4dcd8');
+        g.fillStyle = rg;
+        g.beginPath();
+        g.ellipse(px, py, rad * 0.48, rad * 0.36, a, 0, PI * 2);
+        g.fill();
+        g.strokeStyle = 'rgba(176,104,106,0.34)';
+        g.lineWidth = 1.4;
+        g.stroke();
+      }
+      // Mid-layer cupped rosy petals
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * PI * 2 + 0.55;
+        const px = cx + cos(a) * rad * 0.32;
+        const py = cy + sin(a) * rad * 0.32;
+        g.fillStyle = i % 2 ? '#e9bbb8' : '#d99898';
+        g.beginPath();
+        g.ellipse(px, py, rad * 0.34, rad * 0.25, a, 0, PI * 2);
+        g.fill();
+      }
+      // Delicate golden-ochre embroidered stamen center
+      g.fillStyle = '#c49852';
+      for (let k = 0; k < 16; k++) {
+        const a = (k / 16) * PI * 2;
+        const r = rad * (0.08 + rand() * 0.12);
+        g.beginPath();
+        g.arc(cx + cos(a) * r, cy + sin(a) * r, 3.2, 0, PI * 2);
+        g.fill();
+      }
+      g.fillStyle = '#e8c474';
+      g.beginPath();
+      g.arc(cx, cy, rad * 0.08, 0, PI * 2);
+      g.fill();
+    };
+
+    // Hero blooming pink peony in center + dainty upper peony bud + delicate gold-leaf accent wisps
+    drawEmbroideredPeony(w * 0.50, h * 0.44, 112);
+    drawEmbroideredPeony(w * 0.47, h * 0.20, 48);
+    // Tiny secondary blossom tuck on lower right
+    drawEmbroideredPeony(w * 0.69, h * 0.35, 32);
+  }, 1, 1);
+}
+
+function makeEyeletLaceTex() {
+  return makeCanvasTex(512, 160, (g, w, h) => {
+    g.clearRect(0, 0, w, h);
+    const scallops = 14;
+    const sw = w / scallops;
+    // Crisp white cotton eyelet crochet lace body with scalloped bottom border
+    g.fillStyle = 'rgba(252,248,240,0.92)';
+    g.beginPath();
+    g.moveTo(0, 0);
+    g.lineTo(w, 0);
+    g.lineTo(w, h * 0.72);
+    for (let i = scallops - 1; i >= 0; i--) {
+      const cx = (i + 0.5) * sw;
+      g.quadraticCurveTo(cx, h * 0.98, i * sw, h * 0.72);
+    }
+    g.closePath();
+    g.fill();
+
+    // Punch genuine transparent hollow-out eyelet embroidery holes (broderie anglaise!)
+    g.save();
+    g.globalCompositeOperation = 'destination-out';
+    for (let i = 0; i < scallops; i++) {
+      const cx = (i + 0.5) * sw;
+      // Central daisy eyelet cutout + 6 surrounding petal eyelets
+      g.beginPath();
+      g.arc(cx, h * 0.54, 4.2, 0, PI * 2);
+      g.fill();
+      for (let k = 0; k < 6; k++) {
+        const a = (k / 6) * PI * 2;
+        g.beginPath();
+        g.ellipse(cx + cos(a) * 10.5, h * 0.54 + sin(a) * 10.5, 4.2, 2.5, a, 0, PI * 2);
+        g.fill();
+      }
+      // Upper row of tiny circular eyelet cutouts
+      g.beginPath();
+      g.arc(cx, h * 0.22, 3.8, 0, PI * 2);
+      g.arc(cx + sw * 0.5, h * 0.28, 3.0, 0, PI * 2);
+      g.fill();
+    }
+    g.restore();
+
+    // Raised bright white embroidered buttonhole stitching outlining scallops & eyelets
+    g.strokeStyle = 'rgba(255,253,249,0.96)';
+    g.lineWidth = 2.0;
+    for (let i = 0; i < scallops; i++) {
+      const cx = (i + 0.5) * sw;
+      g.beginPath();
+      g.arc(cx, h * 0.54, 5.2, 0, PI * 2);
+      g.stroke();
+      g.beginPath();
+      g.moveTo(i * sw, h * 0.72);
+      g.quadraticCurveTo(cx, h * 0.96, (i + 1) * sw, h * 0.72);
+      g.stroke();
+    }
+  }, 1, 1);
+}
+
+function buildRococoArmchair(parent, { group, mesh, ball, oval, cylinder, tube }) {
+  // Reference: French neoclassical champagne-silver leaf carved armchair with cream silk pink-peony backrest, thick cream leather nailhead seat, curved armrests & cabriole legs
+  const chair = group(parent, 0, 0, 0);
+
+  const silverTex = makeCanvasTex(256, 256, (g, w, h) => {
+    const rand = makeRand(982);
+    const bg = g.createLinearGradient(0, 0, w, h);
+    bg.addColorStop(0, '#c8bca6');
+    bg.addColorStop(0.35, '#ddd3be');
+    bg.addColorStop(0.65, '#b6a890');
+    bg.addColorStop(1, '#cfc3ae');
+    g.fillStyle = bg;
+    g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 1600; i++) {
+      g.fillStyle = i % 2 ? 'rgba(255,250,238,0.16)' : 'rgba(92,80,62,0.12)';
+      g.fillRect(rand() * w, rand() * h, 14 + rand() * 24, 1.5);
+    }
+  }, 2, 2);
+  const silverLeaf = new T.MeshStandardMaterial({
+    color: '#d4c8b2',
+    map: silverTex,
+    bumpMap: silverTex,
+    bumpScale: 0.005,
+    roughness: 0.25,
+    metalness: 0.78,
+  });
+  const silverAccent = new T.MeshStandardMaterial({
+    color: '#bfb198',
+    map: silverTex,
+    roughness: 0.20,
+    metalness: 0.85,
+  });
+  const nailMat = new T.MeshStandardMaterial({
+    color: '#9b8d76',
+    roughness: 0.22,
+    metalness: 0.86,
+  });
+  const leatherTex = makeCanvasTex(256, 256, (g, w, h) => {
+    const rand = makeRand(977);
+    g.fillStyle = '#f8efe0';
+    g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 4800; i++) {
+      g.fillStyle = i % 2 ? 'rgba(216,198,168,0.10)' : 'rgba(255,253,246,0.16)';
+      g.fillRect(rand() * w, rand() * h, 2, 2);
+    }
+  }, 2, 2);
+  const creamLeather = new T.MeshStandardMaterial({
+    color: '#fff9ef',
+    map: leatherTex,
+    bumpMap: leatherTex,
+    bumpScale: 0.004,
+    roughness: 0.44,
+    metalness: 0.02,
+  });
+  const peonyTex = makePeonySilkTex();
+  const peonySilk = new T.MeshStandardMaterial({
+    color: '#ffffff',
+    map: peonyTex,
+    bumpMap: peonyTex,
+    bumpScale: 0.008,
+    roughness: 0.56,
+    metalness: 0.04,
+  });
+
+  // 1. Four Curved Cabriole Legs (复古猫脚微弯椅腿) with carved acanthus knees & scrolled hoof feet
+  for (const sx of [-1, 1]) {
+    // Front S-curve cabriole legs
+    tube(chair, silverLeaf, [
+      [sx * 0.295, 0.48, 0.275],
+      [sx * 0.335, 0.38, 0.305],
+      [sx * 0.295, 0.18, 0.275],
+      [sx * 0.318, 0.04, 0.305],
+      [sx * 0.325, 0.018, 0.315],
+    ], 0.024);
+    ball(chair, silverAccent, sx * 0.325, 0.022, 0.315, 0.026);
+    // Carved rococo acanthus knee medallion on front legs
+    oval(chair, silverAccent, sx * 0.318, 0.435, 0.292, 0.032, 0.046, 0.030);
+
+    // Back gracefully swept saber/cabriole legs rising continuously into backrest stiles
+    tube(chair, silverLeaf, [
+      [sx * 0.245, 0.49, -0.255],
+      [sx * 0.252, 0.30, -0.275],
+      [sx * 0.262, 0.08, -0.325],
+      [sx * 0.268, 0.018, -0.342],
+    ], 0.023);
+    ball(chair, silverAccent, sx * 0.268, 0.020, -0.342, 0.024);
+  }
+
+  // 2. Arched Carved Champagne-Silver Seat Apron Frame + Plump Cream Leather Cushion + Fine Silver Nailhead Trim!
+  const apronCurve = new T.CatmullRomCurve3([
+    new T.Vector3(-0.295, 0.475, 0.275),
+    new T.Vector3(-0.14, 0.465, 0.325),
+    new T.Vector3(0, 0.455, 0.340),
+    new T.Vector3(0.14, 0.465, 0.325),
+    new T.Vector3(0.295, 0.475, 0.275),
+    new T.Vector3(0.285, 0.480, 0.0),
+    new T.Vector3(0.245, 0.485, -0.255),
+    new T.Vector3(0, 0.485, -0.270),
+    new T.Vector3(-0.245, 0.485, -0.255),
+    new T.Vector3(-0.285, 0.480, 0.0),
+  ], true);
+  mesh(chair, new T.TubeGeometry(apronCurve, 48, 0.026, 10, true), silverLeaf, 0, 0, 0);
+  // Central carved scroll ornament along front seat apron
+  oval(chair, silverAccent, 0, 0.452, 0.348, 0.075, 0.026, 0.016);
+
+  // Thick plump cream-white nubuck leather seat cushion (beveled rounded trapezoidal profile)
+  const seatShape = new T.Shape();
+  seatShape.moveTo(-0.24, -0.24);
+  seatShape.quadraticCurveTo(0, -0.265, 0.24, -0.24);
+  seatShape.quadraticCurveTo(0.295, 0.0, 0.285, 0.255);
+  seatShape.quadraticCurveTo(0, 0.335, -0.285, 0.255);
+  seatShape.quadraticCurveTo(-0.295, 0.0, -0.24, -0.24);
+  const seatGeo = new T.ExtrudeGeometry(seatShape, {
+    depth: 0.078,
+    bevelEnabled: true,
+    bevelThickness: 0.048,
+    bevelSize: 0.028,
+    bevelSegments: 5,
+  });
+  seatGeo.rotateX(PI / 2);
+  mesh(chair, seatGeo, creamLeather, 0, 0.585, 0.01);
+
+  // Fine gleaming champagne-silver nailhead trim lining the entire seat perimeter!
+  const nailGeo = new T.SphereGeometry(0.0105, 6, 6);
+  const nailPts = apronCurve.getSpacedPoints(54);
+  for (let i = 0; i < 54; i++) {
+    const np = nailPts[i];
+    const nm = new T.Mesh(nailGeo, nailMat);
+    nm.position.set(np.x * 1.03, np.y + 0.028, np.z * 1.03);
+    chair.add(nm);
+  }
+
+  // 3. Gracefully Curved Sweeping Rococo Armrests (优雅弯曲香槟银扶手)
+  for (const sx of [-1, 1]) {
+    tube(chair, silverLeaf, [
+      [sx * 0.295, 0.495, 0.245],
+      [sx * 0.325, 0.625, 0.245],
+      [sx * 0.332, 0.725, 0.215],
+      [sx * 0.315, 0.735, 0.065],
+      [sx * 0.275, 0.725, -0.155],
+      [sx * 0.252, 0.715, -0.265],
+    ], 0.023);
+    // Subtle carved armrest knuckle scroll at front bend
+    oval(chair, silverAccent, sx * 0.332, 0.728, 0.220, 0.026, 0.024, 0.032);
+  }
+
+  // 4. Ornate Shield-Shaped Backrest (米白真丝粉牡丹刺绣靠背 + 顶部繁复洛可可雕花)
+  const backGrp = group(chair, 0, 0.56, -0.255);
+  backGrp.rotation.x = -0.16; // Gentle ergonomic recline matching reference armchair
+
+  // Sculpted shield silhouette for upholstered peony silk backrest
+  const shieldShape = new T.Shape();
+  shieldShape.moveTo(0, 0.02);
+  shieldShape.bezierCurveTo(0.20, 0.02, 0.24, 0.14, 0.265, 0.42);
+  shieldShape.bezierCurveTo(0.29, 0.62, 0.28, 0.74, 0.18, 0.77);
+  shieldShape.quadraticCurveTo(0.09, 0.78, 0, 0.85);
+  shieldShape.quadraticCurveTo(-0.09, 0.78, -0.18, 0.77);
+  shieldShape.bezierCurveTo(-0.28, 0.74, -0.29, 0.62, -0.265, 0.42);
+  shieldShape.bezierCurveTo(-0.24, 0.14, -0.20, 0.02, 0, 0.02);
+
+  // Upholstered cream-silk peony front panel (normalized planar UVs so the peony embroidery fills the shield!)
+  const padGeo = new T.ExtrudeGeometry(shieldShape, {
+    depth: 0.036,
+    bevelEnabled: true,
+    bevelThickness: 0.022,
+    bevelSize: 0.012,
+    bevelSegments: 4,
+  });
+  const pPos = padGeo.attributes.position;
+  const pUv = padGeo.attributes.uv;
+  for (let i = 0; i < pPos.count; i++) {
+    const px = pPos.getX(i);
+    const py = pPos.getY(i);
+    pUv.setXY(i, (px + 0.29) / 0.58, (py - 0.01) / 0.85);
+  }
+  pUv.needsUpdate = true;
+  mesh(backGrp, padGeo, peonySilk, 0, 0, -0.02);
+
+  // Carved champagne-silver molded outer backrest frame wrapping the entire shield perimeter
+  const framePts2D = shieldShape.getSpacedPoints(56);
+  const framePts3D = framePts2D.map((v) => new T.Vector3(v.x * 1.07, v.y * 1.01 + 0.005, 0.006));
+  const frameCurve = new T.CatmullRomCurve3(framePts3D, true);
+  mesh(backGrp, new T.TubeGeometry(frameCurve, 64, 0.026, 10, true), silverLeaf, 0, 0, 0);
+  // Inner delicate silver beading trim molding
+  const innerFramePts = framePts2D.map((v) => new T.Vector3(v.x * 0.99, v.y * 0.995 + 0.008, 0.028));
+  mesh(backGrp, new T.TubeGeometry(new T.CatmullRomCurve3(innerFramePts, true), 56, 0.009, 8, true), silverAccent, 0, 0, 0);
+
+  // Ornate Rococo Shell & Acanthus Floral Crest Carving crowning the top center of the backrest!
+  const crest = group(backGrp, 0, 0.86, 0.015);
+  // Central sculpted Rococo fan shell medallion
+  for (let k = -2; k <= 2; k++) {
+    const a = k * 0.24;
+    const lobe = oval(crest, silverAccent, sin(a) * 0.042, 0.036 + cos(a) * 0.024, 0.006, 0.018, 0.048, 0.018);
+    lobe.rotation.z = -a;
+  }
+  ball(crest, silverAccent, 0, 0.095, 0.008, 0.022);
+  // Symmetrical curling acanthus volute scrolls & beaded flourishes flanking the shell crest
+  for (const s of [-1, 1]) {
+    tube(crest, silverAccent, [
+      [s * 0.025, 0.068, 0.008],
+      [s * 0.088, 0.055, 0.010],
+      [s * 0.145, 0.010, 0.008],
+      [s * 0.215, -0.025, 0.006],
+    ], 0.017);
+    ball(crest, silverAccent, s * 0.092, 0.052, 0.016, 0.019);
+    ball(crest, silverAccent, s * 0.155, 0.012, 0.014, 0.016);
+    // Shoulder ear scrollwork at upper-left & upper-right shield corners
+    oval(backGrp, silverAccent, s * 0.258, 0.745, 0.012, 0.032, 0.044, 0.022).rotation.z = s * -0.45;
+  }
+
+  return chair;
+}
+
+function buildEyeletLaceBasket(parent, { group, mesh, ball, tube }) {
+  // Reference: handcrafted honey-brown woven rattan egg basket with white hollow-out eyelet lace rim, lace-wrapped handle grip & large trailing white eyelet lace bow!
+  const bGrp = group(parent, 0, 0, 0);
+  const wTex = makeWickerTex(5, 3, 0.36);
+  const honeyRattan = new T.MeshStandardMaterial({
+    color: '#ffffff',
+    map: wTex,
+    bumpMap: wTex,
+    bumpScale: 0.026,
+    emissive: '#452b14',
+    emissiveIntensity: 0.18,
+    roughness: 0.84,
+  });
+  const handleRattan = new T.MeshStandardMaterial({
+    color: '#ebd0b0',
+    map: wTex,
+    bumpMap: wTex,
+    bumpScale: 0.024,
+    emissive: '#38210f',
+    emissiveIntensity: 0.15,
+    roughness: 0.82,
+  });
+  const innerRattan = new T.MeshStandardMaterial({
+    color: '#d4b088',
+    map: wTex,
+    bumpMap: wTex,
+    bumpScale: 0.02,
+    emissive: '#3b2512',
+    emissiveIntensity: 0.14,
+    roughness: 0.88,
+    side: T.BackSide,
+  });
+
+  // 1. Handcrafted honey-brown oval rattan egg basket + woven rattan interior + braided rim
+  const bPts = [
+    [0.01, 0], [0.135, 0.005], [0.175, 0.055], [0.205, 0.135], [0.222, 0.215], [0.206, 0.222], [0.184, 0.145],
+  ].map(([x, y]) => new T.Vector2(x, y));
+  const body = mesh(bGrp, new T.LatheGeometry(bPts, 32), honeyRattan, 0, 0, 0);
+  body.scale.set(1.12, 1.0, 0.96);
+  const inner = new T.Mesh(new T.CylinderGeometry(0.198, 0.135, 0.195, 22, 1, true), innerRattan);
+  inner.position.y = 0.115;
+  inner.scale.set(1.10, 1.0, 0.94);
+  bGrp.add(inner);
+  const innerFloor = new T.Mesh(new T.CircleGeometry(0.142, 22), honeyRattan);
+  innerFloor.rotation.x = -PI / 2;
+  innerFloor.position.y = 0.024;
+  innerFloor.scale.set(1.10, 0.94, 1);
+  bGrp.add(innerFloor);
+  const rim = new T.Mesh(new T.TorusGeometry(0.215, 0.014, 10, 32), handleRattan);
+  rim.rotation.x = PI / 2;
+  rim.scale.set(1.12, 0.96, 1.0);
+  rim.position.y = 0.215;
+  bGrp.add(rim);
+
+  // 2. Tall Twisted Double-Strand Braided Rattan Arched Handle + White Lace Grip Wrap at Top!
+  for (let s = 0; s < 2; s++) {
+    const pts = [];
+    for (let k = 0; k <= 18; k++) {
+      const t = k / 18;
+      const a = t * PI;
+      const hx = -cos(a) * 0.22;
+      const hy = 0.21 + sin(a) * 0.285;
+      const twist = t * PI * 10 + s * PI;
+      pts.push(new T.Vector3(hx + cos(twist) * 0.006, hy + sin(twist) * 0.004, sin(twist) * 0.009));
+    }
+    mesh(bGrp, new T.TubeGeometry(new T.CatmullRomCurve3(pts), 30, 0.012, 8), handleRattan, 0, 0, 0);
+  }
+
+  // White hollow-out eyelet crochet lace texture for rim ruffle & large bow, plus opaque white woven cotton-lace wrap for handle grip
+  const eyeletTex = makeEyeletLaceTex();
+  const eyeletMat = new T.MeshStandardMaterial({
+    color: '#ffffff',
+    map: eyeletTex,
+    bumpMap: eyeletTex,
+    bumpScale: 0.006,
+    transparent: true,
+    alphaTest: 0.14,
+    roughness: 0.88,
+    side: T.DoubleSide,
+  });
+  const wrapTex = makeCanvasTex(256, 256, (g, w, h) => {
+    g.fillStyle = '#faf5ec';
+    g.fillRect(0, 0, w, h);
+    g.strokeStyle = 'rgba(218,208,192,0.55)';
+    g.lineWidth = 3;
+    for (let y = 12; y < h; y += 24) {
+      g.beginPath();
+      g.moveTo(0, y);
+      g.lineTo(w, y);
+      g.stroke();
+    }
+    g.fillStyle = 'rgba(226,216,200,0.45)';
+    for (let y = 12; y < h; y += 24) {
+      for (let x = 16; x < w; x += 32) {
+        g.beginPath();
+        g.arc(x, y, 4.5, 0, PI * 2);
+        g.fill();
+      }
+    }
+  }, 2, 1);
+  const solidLaceMat = new T.MeshStandardMaterial({
+    color: '#ffffff',
+    map: wrapTex,
+    bumpMap: wrapTex,
+    bumpScale: 0.008,
+    roughness: 0.88,
+    side: T.DoubleSide,
+  });
+
+  // White lace protective wrap tightly wound around the top center arc of the handle!
+  const gripPts = [];
+  for (let k = 0; k <= 12; k++) {
+    const t = 0.28 + (k / 12) * 0.44;
+    const a = t * PI;
+    gripPts.push(new T.Vector3(-cos(a) * 0.22, 0.21 + sin(a) * 0.285, 0));
+  }
+  mesh(bGrp, new T.TubeGeometry(new T.CatmullRomCurve3(gripPts), 20, 0.023, 12), solidLaceMat, 0, 0, 0);
+
+  // 3. Ruffled White Eyelet Crochet Lace Collar Encircling the Basket Rim!
+  const ruffleGeo = new T.CylinderGeometry(0.228, 0.242, 0.088, 48, 4, true);
+  const rPos = ruffleGeo.attributes.position;
+  for (let i = 0; i < rPos.count; i++) {
+    const x = rPos.getX(i);
+    const y = rPos.getY(i);
+    const z = rPos.getZ(i);
+    const v = (0.044 - y) / 0.088; // 0 (top gathered) .. 1 (bottom scalloped ruffle)
+    const a = Math.atan2(z, x);
+    const wave = 1 + 0.048 * sin(a * 16) * (0.35 + 0.65 * v);
+    rPos.setXYZ(i, x * 1.12 * wave, y, z * 0.96 * wave);
+  }
+  ruffleGeo.computeVertexNormals();
+  mesh(bGrp, ruffleGeo, eyeletMat, 0, 0.182, 0, 1, 1, 1, false);
+
+  // 4. Large Sculpted White Eyelet Lace Bow with Naturally Trailing Ribbons Tied at the Handle Base!
+  const laceBow = group(bGrp, -0.175, 0.212, 0.165);
+  laceBow.rotation.y = -0.45;
+  laceBow.rotation.z = 0.06;
+  const bowLoop = buildSatinBowLoopGeo(0.088, 0.138, 0.046);
+  for (const s of [-1, 1]) {
+    const lp = new T.Mesh(bowLoop, eyeletMat);
+    lp.scale.x = s;
+    lp.rotation.z = s * -0.14;
+    lp.rotation.y = s * -0.16;
+    laceBow.add(lp);
+  }
+  ball(laceBow, solidLaceMat, 0, 0, 0.022, 0.024);
+  // Two graceful trailing white eyelet lace ribbons cascading down the front of the basket
+  const tail1 = new T.Mesh(buildSwallowtailRibbonGeo(0.072, 0.24, 0.026, -0.018), eyeletMat);
+  tail1.position.set(-0.012, -0.01, 0.026);
+  tail1.rotation.z = -0.22;
+  laceBow.add(tail1);
+  const tail2 = new T.Mesh(buildSwallowtailRibbonGeo(0.068, 0.21, 0.022, 0.016), eyeletMat);
+  tail2.position.set(0.014, -0.01, 0.022);
+  tail2.rotation.z = 0.14;
+  laceBow.add(tail2);
+
+  return bGrp;
+}
+
 function buildPleatedCurtain(parent, material, sideSign, rodY) {
   // Continuous sculpted linen drapery cloth with realistic soft gathers & natural tie-back sweep
   const segX = 36;
@@ -3090,33 +3646,16 @@ export function buildFrenchCountryDecor({ room, hearth, art, table, sofa, group,
   }
   shadow(room, -4.86, 0.022, -0.3, 0.76, 1.3);
 
-  // ── 6. Right-Side French Wooden Spindle Chair + Floral Ruffled Cushion + Hanging Wicker Bag ──
-  const chair = group(room, 3.62, 0, 1.34);
-  chair.rotation.y = -2.28;
-  shadow(chair, 0, 0.02, 0, 0.88, 0.88);
-  for (const sx of [-1, 1]) {
-    for (const sz of [-1, 1]) {
-      cylinder(chair, darkChairWood, sx * 0.25, 0.29, sz * 0.24, 0.023, 0.58);
-    }
-    cylinder(chair, darkChairWood, sx * 0.25, 0.16, 0, 0.013, 0.48).rotation.x = PI / 2;
-  }
-  round(chair, darkChairWood, 0, 0.58, 0, 0.58, 0.045, 0.54, 0.015);
-  round(chair, floralMat, 0, 0.64, 0.01, 0.59, 0.095, 0.55, 0.035);
-  for (let i = 0; i < 6; i++) {
-    oval(chair, floralMat, -0.25 + i * 0.1, 0.54, 0.28, 0.068, 0.085, 0.03);
-    oval(chair, floralMat, 0.29, 0.54, -0.22 + i * 0.088, 0.03, 0.085, 0.068);
-  }
-  for (const sx of [-1, 1]) {
-    cylinder(chair, darkChairWood, sx * 0.25, 0.96, -0.25, 0.023, 0.78);
-  }
-  for (const y of [0.84, 1.06, 1.28]) {
-    round(chair, darkChairWood, 0, y, -0.25, 0.54, 0.055, 0.035, 0.012);
-  }
-  const bag = buildWickerBasket(chair, wickerMats[2], basketDarkInner, 0.21, 0.26, true);
-  bag.position.set(0.02, 0.68, -0.11);
-  bag.scale.set(1.15, 1.0, 0.58);
-  const bagCloth = round(chair, floralMat, 0.02, 0.88, -0.02, 0.42, 0.18, 0.14, 0.02);
-  bagCloth.rotation.x = 0.08;
+  // ── 6. French Neoclassical Champagne-Silver Carved Armchair (Peony Silk Backrest + Cream Leather Seat) + Honey-Brown Eyelet-Lace Rattan Basket ──
+  const chair = group(room, 3.68, 0, 1.32);
+  chair.rotation.y = -2.06;
+  shadow(chair, 0, 0.018, 0, 1.05, 1.05);
+  buildRococoArmchair(chair, { group, mesh, ball, oval, cylinder, tube });
+  const laceBasket = buildEyeletLaceBasket(chair, { group, mesh, ball, tube });
+  laceBasket.position.set(0.56, 0, 0.10);
+  laceBasket.rotation.y = -0.25;
+  laceBasket.scale.setScalar(1.06);
+  shadow(chair, 0.56, 0.016, 0.10, 0.62, 0.58);
 
   // ── 7. Curly Plaid-Bow Teddy Bear & Wedding Penguin Groom/Bride Plushies on Sofa Backrest ──
   const bearGrp = buildPlaidTeddyBear(sofa, { group, ball, oval });
