@@ -17,7 +17,7 @@ progress(12,'点亮壁炉')
 
 import {winter} from './winter.js?v=68'
 import {surprises} from './surprises.js?v=9';
-import {dress} from './dress.js?v=46';
+import {dress} from './dress.js?v=47';
 import {treats} from './treats.js?v=43';
 import {buildClosedEnvelope,buildOpenEnvelope,playEnvelopeSound,FLAP_APEX_Y} from './envelope.js?v=3';
 import {RoundedBoxGeometry} from './vendor/round.js';import {makeOliveTree} from './fir/olive.js?v=2';
@@ -112,9 +112,9 @@ function musicBox(){muted=false;sound();if(music){clearInterval(play);music=fals
 let dots=[];function burst(x,y,str='✦'){for(let i=0;i<17;i++)dots.push({x,y,dx:Math.random()*120-60,dy:-Math.random()*120-40,a:1,str})}
 function pet(x,y,s){sound();burst(x,y,'♥');for(let i=0;i<54;i++)tone(55+Math.sin(i*.2)*4,.084,.073,i*.039)}
 const letters=[
- "愿你永远保留一份童心，\n会因为下雪而开心，\n也会因为一颗糖而感到幸福。",
- "愿你有热气腾腾的生活，\n有不期而遇的惊喜，\n也有平凡日子里的小确幸。",
- "愿新的一年，\n所有的期待都慢慢实现，\n所有的美好都如约而至。",
+ "双双，这是我们一起去瑶寨路上发现的新风景，虽然不算很高，但是是在那么多山中最特别的一个呢，好美啊！但我更喜欢看你拍照的样子哈哈，你更好看哈哈😆好好玩噢！就是有点冷🥶其他都不是大问题，你还说我不多吃东西才不扛冻，哪有，乱说",
+ "第一次和波波一起！哈哈，怕高不敢跳下去，不愧是我双哥，好厉害，不带怕的，我搁那站了三分钟都不舍得下去哈哈，好怕，是因为你在下面说接着我，我才敢跳哈哈😆好玩！刺激，有你在我就不怕了😎对双双的好感+1000000！安全感满分！有你我啥都不怕！",
+ "我们俩老不走正常路，探险let's go！哈哈，刚开始挺兴致勃勃的，后面就有点怕了，因为恐怖片看多了哈哈，不知道前面是去哪，知道之后就不怕了，放心走！不过有点后悔穿白色裤子哈哈，弄脏要挨双双打🌚下山晚了也有点恐怖😱双双你还吓我！看你要挨打！",
  "Bobo, let me tell you, this little game was fine-tuned bit by bit. It's so hard, but I succeeded. Although it took a long time and made you wait so long, I want to show you the most successful one, to give you the best.\n\nAm I your little sweetheart? These little surprises are prepared just for you. Do you like them!? 🥺 This is our little home, isn't it so cozy?\n\nSo Bobo, don't miss the women outside. Go back to a cozy home, go back to a comfortable and warm home. I'm at home, I'll cook whatever you want to eat, watch movies with you, watch movies we both enjoy, discuss topics, read together, and at night I can tell you stories to lull you to sleep. Other women may be beautiful, but the little ones at home are adorable. Which one would you choose?\n\nWhen you're tired from work, you can go home. After a busy day outside, I can help you relax and recharge at home. Home will always be your harbor. I will always be by your side, supporting and accompanying you, caring for and caring for you, because I love you"
 ];
 $('#close').onclick=()=>dlg.close();dlg.onclick=e=>{if(e.target===dlg&&e.clientX<dlg.getBoundingClientRect().left)dlg.close()};

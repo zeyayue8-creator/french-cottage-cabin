@@ -69,9 +69,14 @@ export function dress({T,room,canvas,camera,group,mesh,mat,box,ball,cylinder,sha
   }
   settle(o);return o
  }
- const priorCaptions=["愿每个冬天，都有人为你留一扇亮着灯的窗。", "如果明早积了雪，我们就出门走走。", "等你回来，壁炉还暖着，猫也在。"]
+ const defaultPhotos=['./photos/tree_1.jpg?v=1','./photos/tree_2.jpg?v=1','./photos/tree_3.jpg?v=1']
+ const priorCaptions=[
+  ["愿每个冬天，都有人为你留一扇亮着灯的窗。","愿你永远保留一份童心，\n会因为下雪而开心，\n也会因为一颗糖而感到幸福。"],
+  ["如果明早积了雪，我们就出门走走。","愿你有热气腾腾的生活，\n有不期而遇的惊喜，\n也有平凡日子里的小确幸。"],
+  ["等你回来，壁炉还暖着，猫也在。","愿新的一年，\n所有的期待都慢慢实现，\n所有的美好都如约而至。"],
+ ]
  function reset(){
-  for(let i=0;i<3;i++)make({kind:'pic',sample:i,a:defaults[i][0],y:defaults[i][1],caption:letters[i]})
+  for(let i=0;i<3;i++)make({kind:'pic',sample:i,url:defaultPhotos[i],a:defaults[i][0],y:defaults[i][1],caption:letters[i]})
   homes.forEach((_,home)=>make({kind:'orb',home,y:0,a:0}))
  }
  reset();thumbnails()
@@ -85,7 +90,10 @@ export function dress({T,room,canvas,camera,group,mesh,mat,box,ball,cylinder,sha
     if(changed){write();resolvePhotos();return}
     if(Array.isArray(r.result)&&!moving&&!dlg.open){
      list.splice(0).forEach(o=>{o.p.removeFromParent();o.shade?.removeFromParent()});r.result.forEach(d=>{
-      if(d.kind==='pic'&&Number.isInteger(d.sample)&&d.caption===priorCaptions[d.sample])d.caption=letters[d.sample]
+      if(d.kind==='pic'&&Number.isInteger(d.sample)){
+       if(!d.url)d.url=defaultPhotos[d.sample]
+       if(!d.caption||priorCaptions[d.sample]?.includes(d.caption))d.caption=letters[d.sample]
+      }
       make(d)
      });thumbnails()
     }
