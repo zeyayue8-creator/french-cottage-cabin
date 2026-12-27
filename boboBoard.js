@@ -415,8 +415,8 @@ export function buildBoboMessageBoard({
   let savedCam = null;
 
   function getAllMessages() {
-    // 用户新写的排在最前面，预置 6 条始终保留
-    return [...store.userMessages, ...PRESET_MESSAGES];
+    // 米米给双双的信永远置顶在第 1 封，用户新写的紧随其后，其余预置信依次保留
+    return [PRESET_MESSAGES[0], ...store.userMessages, ...PRESET_MESSAGES.slice(1)];
   }
 
   function isFavorited(id) {
@@ -638,7 +638,7 @@ export function buildBoboMessageBoard({
     authorInput.value = '';
     bodyInput.value = '';
     charCountEl.textContent = '0/300';
-    currentIdx = 0;
+    currentIdx = 1;
     setTab('read');
     showToast('已投递到留言板 ✨');
   });
@@ -685,6 +685,7 @@ export function buildBoboMessageBoard({
       () => {
         isOpeningDelay = false;
         isOpen = true;
+        currentIdx = 0;
         setTab('read');
         renderCurrentLetter(false);
         overlay.hidden = false;

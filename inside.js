@@ -26,7 +26,7 @@ import {buildSugarRitual} from './sugar.js?v=3';
 import {buildCinemaSystem} from './cinema.js?v=4';
 import {buildBasketPuzzle} from './baskets.js?v=1';
 import {buildFlowerBookSystem} from './flowersBook.js?v=2';
-import {buildBoboMessageBoard} from './boboBoard.js?v=3';
+import {buildBoboMessageBoard} from './boboBoard.js?v=4';
 import {GLTFLoader} from './vendor/GLTFLoader.js?v=12';
 const models={},reader=new GLTFLoader(),tasks=[];
 // Project French rose embroidery across the pillow face, independent of atlas seams.
