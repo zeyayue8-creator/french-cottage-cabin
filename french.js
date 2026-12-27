@@ -2160,6 +2160,662 @@ function buildWeddingPenguins(parent, { group, mesh, ball, oval, cylinder }) {
   return pair;
 }
 
+// ── Bespoke Interactive Floor Props (1: Wild Lily Basket, 2: Vintage Star Rocking Horse, 3: French Picnic Food Basket) ──
+
+function makeLilyPetalTex() {
+  const rand = makeRand(731);
+  return makeCanvasTex(256, 256, (g, w, h) => {
+    // Ivory-white edges, glowing pastel-pink midrib, lime-cream base & dark pink Oriental lily speckles
+    const bg = g.createLinearGradient(0, h, 0, 0);
+    bg.addColorStop(0, '#eef3cc');
+    bg.addColorStop(0.18, '#f6d4de');
+    bg.addColorStop(0.55, '#f8dce6');
+    bg.addColorStop(0.85, '#fdf4f7');
+    bg.addColorStop(1, '#ffffff');
+    g.fillStyle = bg;
+    g.fillRect(0, 0, w, h);
+
+    // Soft glowing pink central midrib stripe
+    const mid = g.createLinearGradient(w * 0.22, 0, w * 0.78, 0);
+    mid.addColorStop(0, 'rgba(240,148,180,0)');
+    mid.addColorStop(0.5, 'rgba(235,134,172,0.52)');
+    mid.addColorStop(1, 'rgba(240,148,180,0)');
+    g.fillStyle = mid;
+    g.fillRect(w * 0.22, 0, w * 0.56, h * 0.88);
+
+    // Delicate longitudinal lily petal veins
+    for (let i = -5; i <= 5; i++) {
+      g.strokeStyle = i === 0 ? 'rgba(182,202,126,0.45)' : 'rgba(220,126,160,0.16)';
+      g.lineWidth = i === 0 ? 3 : 1.2;
+      g.beginPath();
+      g.moveTo(w * 0.5 + i * 8, h);
+      g.quadraticCurveTo(w * 0.5 + i * 16, h * 0.48, w * 0.5 + i * 6, 8);
+      g.stroke();
+    }
+
+    // Authentic dark magenta-pink Oriental lily freckles/speckles in lower-middle throat
+    for (let i = 0; i < 62; i++) {
+      const t = 0.14 + rand() * 0.54;
+      const spread = (1 - Math.abs(t - 0.4) * 1.4) * 68;
+      const sx = w * 0.5 + (rand() - 0.5) * 2 * spread;
+      const sy = h * (1 - t);
+      g.fillStyle = i % 3 === 0 ? '#8c204a' : '#b83464';
+      g.globalAlpha = 0.65 + rand() * 0.3;
+      g.beginPath();
+      g.ellipse(sx, sy, 1.8 + rand() * 2.2, 2.8 + rand() * 3.4, (rand() - 0.5) * 0.4, 0, PI * 2);
+      g.fill();
+    }
+    g.globalAlpha = 1;
+  }, 1, 1);
+}
+
+function makeBaguetteTex() {
+  const rand = makeRand(841);
+  return makeCanvasTex(512, 256, (g, w, h) => {
+    const bg = g.createLinearGradient(0, 0, w, 0);
+    bg.addColorStop(0, '#966134');
+    bg.addColorStop(0.28, '#be844a');
+    bg.addColorStop(0.55, '#a86e3b');
+    bg.addColorStop(0.82, '#c88f54');
+    bg.addColorStop(1, '#8c582e');
+    g.fillStyle = bg;
+    g.fillRect(0, 0, w, h);
+
+    // Crackle crusty baked bread pores & blistered texture
+    for (let i = 0; i < 4200; i++) {
+      g.fillStyle = i % 3 === 0 ? 'rgba(68,36,14,0.22)' : i % 3 === 1 ? 'rgba(248,224,186,0.22)' : 'rgba(130,78,34,0.18)';
+      g.fillRect(rand() * w, rand() * h, 2 + rand() * 4, 2 + rand() * 3);
+    }
+    // 5 diagonal artisan baker's slashes with flour dusting
+    for (let k = 0; k < 5; k++) {
+      const cy = 28 + k * 48;
+      g.strokeStyle = 'rgba(242,216,168,0.72)';
+      g.lineWidth = 10;
+      g.beginPath();
+      g.moveTo(w * 0.16, cy + 16);
+      g.quadraticCurveTo(w * 0.5, cy - 6, w * 0.84, cy - 16);
+      g.stroke();
+      g.strokeStyle = 'rgba(92,48,18,0.52)';
+      g.lineWidth = 3.2;
+      g.beginPath();
+      g.moveTo(w * 0.18, cy + 12);
+      g.quadraticCurveTo(w * 0.5, cy - 10, w * 0.82, cy - 20);
+      g.stroke();
+    }
+    // Subtle dusty white artisan flour patches
+    for (let i = 0; i < 45; i++) {
+      const rg = g.createRadialGradient(rand() * w, rand() * h, 2, rand() * w, rand() * h, 18 + rand() * 26);
+      rg.addColorStop(0, 'rgba(255,248,236,0.28)');
+      rg.addColorStop(1, 'rgba(255,248,236,0)');
+      g.fillStyle = rg;
+      g.fillRect(0, 0, w, h);
+    }
+  }, 1, 1);
+}
+
+function makeRedStripeNapkinTex() {
+  const rand = makeRand(852);
+  return makeCanvasTex(512, 512, (g, w, h) => {
+    g.fillStyle = '#f6f0e6';
+    g.fillRect(0, 0, w, h);
+    // Natural unbleached cotton-linen weave
+    for (let y = 0; y < h; y += 3) {
+      g.fillStyle = y % 6 === 0 ? 'rgba(182,168,148,0.12)' : 'rgba(255,255,255,0.18)';
+      g.fillRect(0, y, w, 1);
+    }
+    for (let x = 0; x < w; x += 3) {
+      g.fillStyle = x % 6 === 0 ? 'rgba(182,168,148,0.10)' : 'rgba(255,255,255,0.14)';
+      g.fillRect(x, 0, 1, h);
+    }
+    for (let i = 0; i < 6000; i++) {
+      g.fillStyle = i % 2 ? 'rgba(170,154,132,0.08)' : 'rgba(255,255,255,0.12)';
+      g.fillRect(rand() * w, rand() * h, 2, 2);
+    }
+    // Crisp French bistro crimson-red woven stripe bands along the hem
+    g.fillStyle = '#b43242';
+    g.fillRect(0, h - 72, w, 14);
+    g.fillRect(0, h - 48, w, 5);
+    g.fillRect(0, h - 38, w, 5);
+    g.fillRect(0, h - 22, w, 9);
+  }, 1, 1);
+}
+
+function makeWineLabelTex() {
+  return makeCanvasTex(256, 256, (g, w, h) => {
+    g.fillStyle = '#f5eedc';
+    g.fillRect(0, 0, w, h);
+    g.strokeStyle = '#c4b086';
+    g.lineWidth = 4;
+    g.strokeRect(10, 10, w - 20, h - 20);
+    // Vintage botanical orchard peach/pear vignette & French serif title
+    g.fillStyle = '#4e6b3c';
+    g.beginPath();
+    g.ellipse(112, 134, 24, 10, -0.45, 0, PI * 2);
+    g.ellipse(148, 132, 22, 9, 0.5, 0, PI * 2);
+    g.fill();
+    g.fillStyle = '#e5bd56';
+    g.beginPath();
+    g.arc(128, 152, 24, 0, PI * 2);
+    g.fill();
+    g.fillStyle = '#5a432e';
+    g.font = 'bold 24px Georgia, serif';
+    g.textAlign = 'center';
+    g.fillText('DOMAINE', 128, 66);
+    g.font = 'italic 18px Georgia, serif';
+    g.fillText('Blanc de Pêche', 128, 212);
+  }, 1, 1);
+}
+
+export function buildStarRockingHorse(p, { group, mesh, ball, oval, cylinder, tube }) {
+  // Reference: vintage pastel cream-yellow plastic rocking horse with pale pink saddle, pearled collar & star-embossed pink rockers
+  const yellowMat = new T.MeshStandardMaterial({ color: '#fae8b6', roughness: 0.34, metalness: 0.02 });
+  const yellowWarm = new T.MeshStandardMaterial({ color: '#f3db9e', roughness: 0.38, metalness: 0.02 });
+  const pinkMat = new T.MeshStandardMaterial({ color: '#f3b7c4', roughness: 0.36, metalness: 0.02 });
+  const pinkEdgeMat = new T.MeshStandardMaterial({ color: '#e8a2b2', roughness: 0.4, metalness: 0.02 });
+  const starSilverMat = new T.MeshStandardMaterial({ color: '#f4f4f8', roughness: 0.24, metalness: 0.38 });
+  const eyeMat = new T.MeshStandardMaterial({ color: '#3b2012', roughness: 0.10, metalness: 0.1 });
+  const glintMat = new T.MeshBasicMaterial({ color: '#ffffff' });
+
+  // 1. Wide sculpted pastel-pink curved rocker arcs with upturned lip rims + 5 silver-white embossed stars & dots on BOTH outer faces!
+  const rockerShape = new T.Shape();
+  rockerShape.moveTo(-0.44, 0.072);
+  rockerShape.quadraticCurveTo(0.02, 0.015, 0.44, 0.295);
+  rockerShape.quadraticCurveTo(0.475, 0.320, 0.455, 0.348);
+  rockerShape.quadraticCurveTo(0.432, 0.360, 0.398, 0.335);
+  rockerShape.quadraticCurveTo(0.0, 0.088, -0.435, 0.132);
+  rockerShape.quadraticCurveTo(-0.470, 0.130, -0.472, 0.102);
+  rockerShape.quadraticCurveTo(-0.470, 0.074, -0.44, 0.072);
+  const rockerGeo = new T.ExtrudeGeometry(rockerShape, {
+    depth: 0.026,
+    bevelEnabled: true,
+    bevelThickness: 0.006,
+    bevelSize: 0.005,
+    bevelSegments: 3,
+  });
+  rockerGeo.translate(0, 0, -0.013);
+
+  // 5-pointed star geometry for embossed silver-white stars along the rockers
+  const starShape = new T.Shape();
+  for (let k = 0; k < 10; k++) {
+    const a = (k * PI) / 5 + PI / 2;
+    const r = k % 2 === 0 ? 0.024 : 0.010;
+    if (k === 0) starShape.moveTo(cos(a) * r, sin(a) * r);
+    else starShape.lineTo(cos(a) * r, sin(a) * r);
+  }
+  starShape.closePath();
+  const starGeo = new T.ExtrudeGeometry(starShape, { depth: 0.008, bevelEnabled: true, bevelThickness: 0.002, bevelSize: 0.0015, bevelSegments: 1 });
+  starGeo.translate(0, 0, -0.004);
+
+  const rockerPt = (t) => {
+    const mt = 1 - t;
+    const x = mt * mt * -0.438 + 2 * mt * t * 0.01 + t * t * 0.419;
+    const y = mt * mt * 0.102 + 2 * mt * t * 0.052 + t * t * 0.315;
+    const dx = 2 * mt * (0.01 + 0.438) + 2 * t * (0.419 - 0.01);
+    const dy = 2 * mt * (0.052 - 0.102) + 2 * t * (0.315 - 0.052);
+    return [x, y, Math.atan2(dy, dx)];
+  };
+  const starPositions = [0.27, 0.41, 0.55, 0.69, 0.82].map(rockerPt);
+  const dotPositions = [0.13, 0.91].map(rockerPt);
+
+  for (const s of [-1, 1]) {
+    const rz = s * 0.118;
+    mesh(p, rockerGeo, pinkMat, 0, 0, rz);
+    // Embossed silver-white stars & pastel dots centered flush on outer face of each rocker
+    for (const [sx, sy, rot] of starPositions) {
+      const st = mesh(p, starGeo, starSilverMat, sx, sy, rz + s * 0.019);
+      st.rotation.z = rot;
+    }
+    for (const [dx, dy] of dotPositions) {
+      ball(p, pinkEdgeMat, dx, dy, rz + s * 0.018, 0.012);
+    }
+  }
+  // Pink crossbars connecting the twin rockers beneath the hooves
+  for (const [cx, cy] of [[-0.22, 0.095], [0.24, 0.182]]) {
+    const bar = cylinder(p, pinkMat, cx, cy, 0, 0.015, 0.235);
+    bar.rotation.x = PI / 2;
+  }
+
+  // 2. Plump cream-yellow rounded horse torso, legs, arched neck & sculpted head
+  oval(p, yellowMat, -0.04, 0.365, 0, 0.225, 0.128, 0.112);
+  // Muscular front legs reaching gracefully onto upper front rocker + sturdy rear legs standing on rear rocker
+  for (const s of [-1, 1]) {
+    const z = s * 0.088;
+    tube(p, yellowMat, [[0.10, 0.36, z * 0.72], [0.21, 0.31, z * 0.92], [0.29, 0.225, z]], 0.042);
+    cylinder(p, yellowWarm, 0.295, 0.220, z, 0.044, 0.036).rotation.z = 0.62;
+    tube(p, yellowMat, [[-0.17, 0.34, z * 0.72], [-0.20, 0.22, z * 0.92], [-0.19, 0.125, z]], 0.044);
+    cylinder(p, yellowWarm, -0.19, 0.118, z, 0.046, 0.036);
+  }
+  // Upright arched neck + sculpted wavy mane ridge down back of neck
+  const neck = oval(p, yellowMat, 0.125, 0.515, 0, 0.096, 0.175, 0.092);
+  neck.rotation.z = -0.22;
+  for (let k = 0; k < 8; k++) {
+    oval(p, yellowWarm, 0.055 + k * 0.008, 0.44 + k * 0.034, 0, 0.032, 0.026, 0.032);
+  }
+  // Rounded cute vintage toy head + muzzle + warm dark-brown eyes + pink-lined ears
+  const head = oval(p, yellowMat, 0.195, 0.665, 0, 0.125, 0.088, 0.082);
+  head.rotation.z = -0.24;
+  oval(p, yellowMat, 0.292, 0.638, 0, 0.058, 0.052, 0.056);
+  oval(p, yellowWarm, 0.155, 0.742, 0, 0.035, 0.028, 0.032); // forelock tuft
+  for (const s of [-1, 1]) {
+    const ear = oval(p, yellowMat, 0.118, 0.745, s * 0.046, 0.026, 0.054, 0.022);
+    ear.rotation.z = 0.34;
+    ear.rotation.x = s * 0.22;
+    const earIn = oval(p, pinkMat, 0.124, 0.742, s * 0.052, 0.015, 0.036, 0.012);
+    earIn.rotation.z = 0.34;
+    earIn.rotation.x = s * 0.22;
+    ball(p, eyeMat, 0.212, 0.688, s * 0.072, 0.015);
+    ball(p, glintMat, 0.218, 0.694, s * 0.083, 0.004);
+  }
+
+  // Sculpted grooved/fluted cream-yellow fan tail curving behind the rump
+  for (let k = -2; k <= 2; k++) {
+    const zOff = k * 0.016;
+    const yOff = Math.abs(k) * -0.008;
+    tube(p, k % 2 === 0 ? yellowMat : yellowWarm, [
+      [-0.22, 0.395, zOff * 0.5],
+      [-0.33, 0.375 + yOff, zOff],
+      [-0.40, 0.295 + yOff, zOff * 1.15],
+      [-0.42, 0.215 + yOff, zOff * 1.1],
+    ], 0.022);
+  }
+
+  // 3. Pale pink sculpted saddle + twin girth straps + pearled collar + bridle
+  oval(p, pinkMat, -0.025, 0.468, 0, 0.132, 0.048, 0.118);
+  oval(p, pinkEdgeMat, -0.105, 0.488, 0, 0.048, 0.036, 0.098); // cantle rim
+  for (const s of [-1, 1]) {
+    // Sculpted side saddle flap & twin pastel-pink girth straps wrapping around belly
+    const flap = oval(p, pinkMat, -0.025, 0.395, s * 0.105, 0.096, 0.082, 0.026);
+    flap.rotation.z = 0.12;
+    for (const gx of [-0.055, 0.018]) {
+      tube(p, pinkEdgeMat, [[gx, 0.42, s * 0.112], [gx + 0.01, 0.33, s * 0.116], [gx + 0.02, 0.245, s * 0.05]], 0.011);
+    }
+    // Pale pink bridle cheek strap + noseband + tiny silver pearl buckles
+    tube(p, pinkMat, [[0.145, 0.72, s * 0.064], [0.185, 0.67, s * 0.082], [0.275, 0.642, s * 0.062]], 0.010);
+    tube(p, pinkMat, [[0.185, 0.67, s * 0.082], [0.175, 0.59, s * 0.072]], 0.009);
+    ball(p, starSilverMat, 0.185, 0.67, s * 0.086, 0.011);
+    ball(p, starSilverMat, 0.275, 0.642, s * 0.066, 0.010);
+  }
+  const noseBand = new T.Mesh(new T.TorusGeometry(0.058, 0.0095, 8, 22), pinkMat);
+  noseBand.position.set(0.285, 0.640, 0);
+  noseBand.rotation.y = PI / 2;
+  noseBand.rotation.x = 0.24;
+  p.add(noseBand);
+
+  // Pastel-pink collar encircling lower neck studded with neat white pearls
+  const collar = new T.Mesh(new T.TorusGeometry(0.102, 0.019, 10, 26), pinkMat);
+  collar.position.set(0.102, 0.448, 0);
+  collar.rotation.x = PI / 2;
+  collar.rotation.y = 0.34;
+  p.add(collar);
+  for (let i = 0; i < 10; i++) {
+    const a = (i / 10) * PI * 2;
+    const px = 0.102 + cos(a) * 0.106 * cos(0.34);
+    const py = 0.448 - cos(a) * 0.106 * sin(0.34);
+    const pz = sin(a) * 0.106;
+    ball(p, starSilverMat, px, py, pz, 0.012);
+  }
+  return p;
+}
+
+export function buildWildLilyBasket(p, { group, mesh, ball, oval, tube }) {
+  // Reference: natural brown boat-shaped woven rattan basket filled with speckled pink-white lilies (orange stamens), white hydrangeas & tall airy wild laceflowers
+  const wTex = makeWickerTex(4, 3, 0.35);
+  const rattanMat = new T.MeshStandardMaterial({
+    color: '#ffffff',
+    map: wTex,
+    bumpMap: wTex,
+    bumpScale: 0.026,
+    emissive: '#3d2816',
+    emissiveIntensity: 0.16,
+    roughness: 0.84,
+  });
+  const handleMat = new T.MeshStandardMaterial({
+    color: '#f4e0c8',
+    map: wTex,
+    bumpMap: wTex,
+    bumpScale: 0.024,
+    emissive: '#362212',
+    emissiveIntensity: 0.14,
+    roughness: 0.82,
+  });
+
+  // 1. Shallow flared boat-shaped woven wicker basket + braided rim + twisted arching handle
+  const bPts = [
+    [0.01, 0], [0.14, 0.005], [0.22, 0.048], [0.285, 0.118], [0.315, 0.175], [0.295, 0.182], [0.255, 0.115],
+  ].map(([x, y]) => new T.Vector2(x, y));
+  const basket = mesh(p, new T.LatheGeometry(bPts, 32), rattanMat, 0, 0, 0);
+  basket.scale.set(1.26, 1.0, 0.92);
+  const rim = new T.Mesh(new T.TorusGeometry(0.305, 0.017, 10, 32), handleMat);
+  rim.rotation.x = PI / 2;
+  rim.scale.set(1.26, 0.92, 1.0);
+  rim.position.y = 0.175;
+  p.add(rim);
+
+  // Twisted double-strand arching rattan handle
+  for (let s = 0; s < 2; s++) {
+    const pts = [];
+    for (let k = 0; k <= 16; k++) {
+      const t = k / 16;
+      const ang = t * PI;
+      const hx = -cos(ang) * 0.24;
+      const hy = 0.17 + sin(ang) * 0.34;
+      const twist = t * PI * 9 + s * PI;
+      pts.push(new T.Vector3(hx + cos(twist) * 0.008, hy + sin(twist) * 0.005, sin(twist) * 0.012));
+    }
+    mesh(p, new T.TubeGeometry(new T.CatmullRomCurve3(pts), 28, 0.014, 8), handleMat, 0, 0, 0);
+  }
+
+  // Dark mossy floral foam base inside basket
+  const mossMat = new T.MeshStandardMaterial({ color: '#3b4e30', roughness: 0.96 });
+  oval(p, mossMat, 0, 0.125, 0, 0.29, 0.065, 0.21);
+
+  // 2. Lush cream-white hydrangea clusters nestled deeply inside the basket
+  const hydCream = new T.MeshStandardMaterial({ color: '#f6f2e4', roughness: 0.78 });
+  const hydLime = new T.MeshStandardMaterial({ color: '#e6ead4', roughness: 0.80 });
+  const rand = makeRand(9201);
+  for (const [hx, hy, hz, r] of [[-0.14, 0.22, -0.02, 0.082], [0.03, 0.23, -0.05, 0.088], [0.16, 0.21, 0.02, 0.078], [-0.04, 0.21, 0.07, 0.076]]) {
+    for (let j = 0; j < 14; j++) {
+      const a = (j / 14) * PI * 2 + rand() * 0.4;
+      const d = (0.3 + rand() * 0.7) * r;
+      ball(p, j % 3 === 0 ? hydLime : hydCream, hx + cos(a) * d, hy + (rand() - 0.3) * 0.05, hz + sin(a) * d, 0.024 + rand() * 0.01);
+    }
+  }
+
+  // 3. 6 Large Blooming Oriental Pink-White Speckled Lilies with Curled Petals & Rust-Orange Stamens!
+  const lilyTex = makeLilyPetalTex();
+  const lilyMat = new T.MeshStandardMaterial({
+    color: '#ffffff',
+    map: lilyTex,
+    bumpMap: lilyTex,
+    bumpScale: 0.005,
+    roughness: 0.46,
+    side: T.DoubleSide,
+  });
+  // Sculpted recurved 3D pointed lily petal geometry (flaring gracefully out & curling backward at tip)
+  const lPetalGeo = new T.PlaneGeometry(1, 1, 5, 10);
+  const lpPos = lPetalGeo.attributes.position;
+  for (let i = 0; i < lpPos.count; i++) {
+    const u = lpPos.getX(i) * 2; // -1..+1
+    const v = lpPos.getY(i) + 0.5; // 0 (throat) .. 1 (pointed tip)
+    const wProf = sin(Math.pow(v, 0.78) * PI) * (1 - 0.12 * v);
+    const x = u * 0.042 * wProf;
+    const y = v * 0.145;
+    // Outward flare + recurved tip curl + subtle ruffled lily petal edge
+    const flare = Math.pow(v, 1.8) * 0.062;
+    const cup = (1 - u * u) * 0.011 * sin(v * PI);
+    const ruffle = sin(v * PI * 5) * 0.004 * Math.abs(u) * sin(v * PI);
+    lpPos.setXYZ(i, x, y, -flare + cup + ruffle);
+  }
+  lPetalGeo.computeVertexNormals();
+
+  const filMat = new T.MeshStandardMaterial({ color: '#c4d8a2', roughness: 0.65 });
+  const antherMat = new T.MeshStandardMaterial({ color: '#c44a1c', roughness: 0.72 });
+  const buildLilyBloom = (x, y, z, rx, ry, rz, sc = 1) => {
+    const fl = group(p, x, y, z);
+    fl.rotation.set(rx, ry, rz);
+    fl.scale.setScalar(sc);
+    for (let k = 0; k < 6; k++) {
+      const a = (k / 6) * PI * 2;
+      const pet = new T.Mesh(lPetalGeo, lilyMat);
+      pet.rotation.order = 'YXZ';
+      pet.rotation.y = a;
+      pet.rotation.x = k % 2 === 0 ? 0.56 : 0.74;
+      fl.add(pet);
+    }
+    // 6 graceful curving pale-green stamens tipped with rust-orange pollen anthers
+    for (let k = 0; k < 6; k++) {
+      const a = (k / 6) * PI * 2 + 0.25;
+      const r1 = 0.022;
+      const r2 = 0.044;
+      tube(fl, filMat, [[0, 0.01, 0], [cos(a) * r1, 0.055, sin(a) * r1], [cos(a) * r2, 0.095, sin(a) * r2]], 0.0024);
+      const anth = oval(fl, antherMat, cos(a) * r2, 0.098, sin(a) * r2, 0.011, 0.0042, 0.0042);
+      anth.rotation.y = -a;
+      anth.rotation.z = 0.4;
+    }
+    // Central pale green pistil
+    tube(fl, filMat, [[0, 0.01, 0], [0.004, 0.06, 0.002], [0.012, 0.112, 0.005]], 0.0032);
+    ball(fl, filMat, 0.012, 0.114, 0.005, 0.0075);
+    return fl;
+  };
+
+  // Hero large front-right Oriental lily + 5 lush companions facing outward across the basket
+  buildLilyBloom(0.14, 0.25, 0.16, 1.05, 0.28, -0.18, 1.18);
+  buildLilyBloom(0.06, 0.30, 0.02, 0.42, -0.35, -0.15, 0.96);
+  buildLilyBloom(-0.11, 0.28, 0.09, 0.72, -0.62, 0.28, 0.98);
+  buildLilyBloom(-0.24, 0.23, 0.06, 1.12, -1.15, 0.35, 0.94);
+  buildLilyBloom(0.27, 0.24, -0.02, 0.98, 1.08, -0.25, 1.02);
+  buildLilyBloom(-0.02, 0.29, -0.13, -0.78, 0.15, 0.12, 0.92);
+
+  // Dark emerald lance-shaped lily leaves poking around edges
+  const leafMat = new T.MeshStandardMaterial({ color: '#3b6432', roughness: 0.56, side: T.DoubleSide });
+  for (let k = 0; k < 8; k++) {
+    const a = (k / 8) * PI * 2 + 0.2;
+    const lf = oval(p, leafMat, cos(a) * 0.24, 0.22, sin(a) * 0.18, 0.095, 0.012, 0.032);
+    lf.rotation.y = -a;
+    lf.rotation.z = -0.38;
+  }
+
+  // 4. Tall Delicate Airy Wild White Laceflower (Queen Anne's Lace) Sprigs Arching High Above the Handle!
+  const stemMat = new T.MeshStandardMaterial({ color: '#4c7538', roughness: 0.68 });
+  const laceFloretMat = new T.MeshStandardMaterial({ color: '#faf8f2', roughness: 0.82 });
+  const laceBlushMat = new T.MeshStandardMaterial({ color: '#f2dbe2', roughness: 0.82 });
+  const laceSprigs = [
+    [-0.18, 0.54, -0.08], [-0.04, 0.62, -0.12], [0.16, 0.65, -0.06], [0.32, 0.56, -0.04],
+    [-0.36, 0.42, 0.06], [-0.28, 0.49, -0.02], [0.36, 0.38, 0.10], [0.08, 0.48, -0.16],
+    [-0.12, 0.44, -0.16], [0.24, 0.46, 0.08],
+  ];
+  for (let s = 0; s < laceSprigs.length; s++) {
+    const [tx, ty, tz] = laceSprigs[s];
+    tube(p, stemMat, [[tx * 0.22, 0.16, tz * 0.22], [tx * 0.62, 0.18 + (ty - 0.18) * 0.62, tz * 0.6], [tx, ty, tz]], 0.0032);
+    // Frothy airy umbel spray of tiny white laceflower florets branching at tip
+    for (let j = 0; j < 11; j++) {
+      const a = (j / 11) * PI * 2 + s;
+      const r = 0.018 + (j % 3) * 0.022;
+      const fy = ty + (j % 2 === 0 ? 0.015 : -0.008);
+      const fx = tx + cos(a) * r;
+      const fz = tz + sin(a) * r;
+      if (j < 5) tube(p, stemMat, [[tx, ty - 0.02, tz], [fx, fy, fz]], 0.0018);
+      ball(p, s % 4 === 1 && j % 2 === 0 ? laceBlushMat : laceFloretMat, fx, fy, fz, 0.0085 + (j % 2) * 0.003);
+    }
+  }
+  return p;
+}
+
+export function buildFrenchPicnicBasket(p, { group, mesh, ball, oval, cylinder, tube }) {
+  // Reference: rustic light-brown willow picnic basket with red-striped white cotton napkin, crusty baguette, carrots, orange, yellow cherry tomatoes, white wine, dark berry bottle, raspberry cake, paper-wrapped deli roll & clear glass tumblers!
+  const wTex = makeWickerTex(5, 3, 0.45);
+  const willowMat = new T.MeshStandardMaterial({
+    color: '#ffffff',
+    map: wTex,
+    bumpMap: wTex,
+    bumpScale: 0.024,
+    emissive: '#442c16',
+    emissiveIntensity: 0.18,
+    roughness: 0.84,
+  });
+  const willowDark = new T.MeshStandardMaterial({
+    color: '#eed6b8',
+    map: wTex,
+    bumpMap: wTex,
+    bumpScale: 0.022,
+    emissive: '#382210',
+    emissiveIntensity: 0.14,
+    roughness: 0.86,
+  });
+
+  // 1. Wide oval light-brown woven willow picnic basket + arched woven handle
+  const bPts = [
+    [0.01, 0], [0.19, 0.005], [0.24, 0.075], [0.285, 0.185], [0.305, 0.255], [0.285, 0.262], [0.255, 0.18],
+  ].map(([x, y]) => new T.Vector2(x, y));
+  const basket = mesh(p, new T.LatheGeometry(bPts, 34), willowMat, 0, 0, 0);
+  basket.scale.set(1.16, 1.0, 0.94);
+  const rim = new T.Mesh(new T.TorusGeometry(0.296, 0.018, 10, 34), willowDark);
+  rim.rotation.x = PI / 2;
+  rim.scale.set(1.16, 0.94, 1.0);
+  rim.position.y = 0.255;
+  p.add(rim);
+  // Wide flat arched woven willow handle
+  const hMesh = tube(p, willowDark, [[-0.33, 0.25, 0], [-0.25, 0.49, 0], [0, 0.56, 0], [0.25, 0.49, 0], [0.33, 0.25, 0]], 0.018);
+  hMesh.scale.z = 1.45;
+
+  // 2. White cotton-linen napkin with crimson-red stripes lining interior & draping naturally over front edge!
+  const napTex = makeRedStripeNapkinTex();
+  const napMat = new T.MeshStandardMaterial({
+    color: '#ffffff',
+    map: napTex,
+    bumpMap: napTex,
+    bumpScale: 0.008,
+    roughness: 0.92,
+    side: T.DoubleSide,
+  });
+  // Soft fabric liner pillow inside the basket
+  oval(p, new T.MeshStandardMaterial({ color: '#f3ece0', roughness: 0.94 }), 0, 0.17, 0, 0.29, 0.075, 0.22);
+  // Sculpted draped napkin cascading over the front rim (+Z) onto the wooden floor
+  const napGeo = new T.PlaneGeometry(0.42, 0.44, 12, 14);
+  const nPos = napGeo.attributes.position;
+  for (let i = 0; i < nPos.count; i++) {
+    const u = nPos.getX(i) / 0.21; // -1..+1
+    const v = (0.22 - nPos.getY(i)) / 0.44; // 0 (inside basket) .. 1 (draped hem on floor)
+    const x = u * (0.21 + 0.05 * v) + sin(v * PI * 1.4) * 0.015;
+    let y;
+    let z;
+    if (v < 0.28) {
+      const k = v / 0.28;
+      y = 0.23 + sin(k * PI * 0.5) * 0.045;
+      z = 0.14 + k * 0.15;
+    } else {
+      const k = (v - 0.28) / 0.72;
+      y = 0.275 * (1 - k * 0.94) + 0.015;
+      z = 0.29 + k * 0.15 + sin(u * PI * 2.5) * 0.018 * k;
+    }
+    nPos.setXYZ(i, x, y, z);
+  }
+  napGeo.computeVertexNormals();
+  mesh(p, napGeo, napMat, 0.02, 0, 0);
+
+  // 3. Crusty Artisanal French Baguette protruding proudly along center
+  const bagTex = makeBaguetteTex();
+  const bagMat = new T.MeshStandardMaterial({
+    color: '#ffffff',
+    map: bagTex,
+    bumpMap: bagTex,
+    bumpScale: 0.022,
+    roughness: 0.84,
+  });
+  const bag = oval(p, bagMat, -0.02, 0.34, -0.05, 0.056, 0.24, 0.052);
+  bag.rotation.set(-0.62, 0.08, -0.08);
+
+  // 4. Three Fresh Orange Carrots with Feathery Bright-Green Leafy Tops (left side)
+  const carrotMat = new T.MeshStandardMaterial({ color: '#e66c22', roughness: 0.52 });
+  const frondMat = new T.MeshStandardMaterial({ color: '#4d8a32', roughness: 0.65 });
+  const carrotSpecs = [
+    [-0.14, 0.27, 0.02, -0.78, 0.18, 0.22],
+    [-0.19, 0.25, 0.05, -0.84, 0.12, 0.34],
+    [-0.11, 0.24, 0.08, -0.92, 0.24, 0.15],
+  ];
+  for (const [cx, cy, cz, rx, ry, rz] of carrotSpecs) {
+    const cg = group(p, cx, cy, cz);
+    cg.rotation.set(rx, ry, rz);
+    mesh(cg, new T.ConeGeometry(0.024, 0.19, 14), carrotMat, 0, 0, 0).rotation.x = PI;
+    for (let f = 0; f < 4; f++) {
+      const fa = (f / 4) * PI * 2;
+      tube(cg, frondMat, [[0, 0.09, 0], [cos(fa) * 0.022, 0.15, sin(fa) * 0.022], [cos(fa) * 0.042, 0.19, sin(fa) * 0.042]], 0.004);
+    }
+  }
+
+  // 5. Whole Glossy Orange + Cut Green Lime Half + 5 Shiny Yellow Cherry Tomatoes (left-front)
+  const orangeMat = new T.MeshStandardMaterial({ color: '#ef7f16', roughness: 0.34, metalness: 0.02 });
+  ball(p, orangeMat, -0.22, 0.24, 0.11, 0.062);
+  ball(p, frondMat, -0.22, 0.30, 0.11, 0.008);
+  // Cut green lime half
+  const limeRind = new T.MeshStandardMaterial({ color: '#467a28', roughness: 0.45 });
+  const limePulp = new T.MeshStandardMaterial({ color: '#8ab848', roughness: 0.32 });
+  const lime = cylinder(p, limeRind, -0.15, 0.23, 0.18, 0.040, 0.024);
+  lime.rotation.set(0.45, 0, 0.2);
+  const limeTop = cylinder(p, limePulp, -0.15, 0.242, 0.184, 0.036, 0.004);
+  limeTop.rotation.set(0.45, 0, 0.2);
+  // 5 glossy yellow cherry tomatoes / kumquats
+  const tomatoMat = new T.MeshStandardMaterial({ color: '#ebb622', roughness: 0.18, metalness: 0.04 });
+  for (const [tx, ty, tz] of [[-0.09, 0.27, -0.02], [-0.08, 0.26, 0.05], [-0.12, 0.28, -0.08], [-0.05, 0.25, 0.10], [-0.09, 0.24, 0.14]]) {
+    ball(p, tomatoMat, tx, ty, tz, 0.024);
+  }
+
+  // 6. Pale-Yellow White/Fruit Wine Bottle with Vintage Paper Label + Dark Berry Swing-Top Bottle (right-back)
+  const wineGlass = new T.MeshStandardMaterial({ color: '#dfe398', roughness: 0.14, metalness: 0.08 });
+  const foilCream = new T.MeshStandardMaterial({ color: '#f2ead2', roughness: 0.44 });
+  const labelTex = makeWineLabelTex();
+  const labelMat = new T.MeshStandardMaterial({ color: '#ffffff', map: labelTex, roughness: 0.72 });
+
+  const wineGrp = group(p, 0.17, 0.32, -0.06);
+  wineGrp.rotation.set(-0.56, -0.24, -0.44);
+  cylinder(wineGrp, wineGlass, 0, -0.04, 0, 0.048, 0.21);
+  oval(wineGrp, wineGlass, 0, 0.068, 0, 0.048, 0.055, 0.048);
+  cylinder(wineGrp, wineGlass, 0, 0.145, 0, 0.019, 0.10);
+  cylinder(wineGrp, foilCream, 0, 0.185, 0, 0.0205, 0.055);
+  mesh(wineGrp, new T.CylinderGeometry(0.049, 0.049, 0.11, 24, 1, true), labelMat, 0, -0.02, 0);
+
+  // Dark berry juice / jam bottle tucked beside baguette
+  const darkJuiceMat = new T.MeshStandardMaterial({ color: '#541424', roughness: 0.14, metalness: 0.08 });
+  const jamGrp = group(p, 0.07, 0.30, -0.10);
+  jamGrp.rotation.set(-0.58, 0.1, -0.24);
+  cylinder(jamGrp, darkJuiceMat, 0, -0.02, 0, 0.042, 0.16);
+  cylinder(jamGrp, darkJuiceMat, 0, 0.10, 0, 0.017, 0.08);
+  cylinder(jamGrp, foilCream, 0, 0.148, 0, 0.020, 0.026);
+
+  // 7. Artisanal Raspberry-Topped Cake Slice (right-front)
+  const cakeGrp = group(p, 0.16, 0.27, 0.07);
+  cakeGrp.rotation.set(0.24, -0.42, -0.14);
+  const cakeMat = new T.MeshStandardMaterial({ color: '#d8a66e', roughness: 0.82 });
+  const glazeMat = new T.MeshStandardMaterial({ color: '#f7f1e6', roughness: 0.35 });
+  const raspMat = new T.MeshStandardMaterial({ color: '#d4264a', roughness: 0.38 });
+  mesh(cakeGrp, new T.BoxGeometry(0.095, 0.078, 0.135), cakeMat, 0, 0, 0);
+  mesh(cakeGrp, new T.BoxGeometry(0.098, 0.016, 0.138), glazeMat, 0, 0.042, 0);
+  for (let r = 0; r < 18; r++) {
+    const rx = ((r % 3) - 1) * 0.028 + (r % 2 ? 0.005 : -0.005);
+    const rz = (Math.floor(r / 3) - 2.5) * 0.022;
+    ball(cakeGrp, raspMat, rx, 0.056 + (r % 2) * 0.006, rz, 0.014);
+  }
+
+  // 8. Paper-Wrapped French Deli Cheese / Brioche Roll (front-center resting on napkin)
+  const rollGrp = group(p, 0.02, 0.26, 0.15);
+  rollGrp.rotation.set(0.28, 0.25, 0.06);
+  const paperMat = new T.MeshStandardMaterial({ color: '#ede3cf', roughness: 0.88, side: T.DoubleSide });
+  const cheeseRollMat = new T.MeshStandardMaterial({ color: '#f4e0a4', roughness: 0.52 });
+  const oliveMat = new T.MeshStandardMaterial({ color: '#3b242c', roughness: 0.24 });
+  mesh(rollGrp, new T.CylinderGeometry(0.048, 0.046, 0.145, 16, 1, true, 0, PI * 1.35), paperMat, 0, 0, 0).rotation.z = PI / 2;
+  const roll = cylinder(rollGrp, cheeseRollMat, 0, 0.012, 0, 0.040, 0.135);
+  roll.rotation.z = PI / 2;
+  ball(rollGrp, oliveMat, -0.055, 0.018, 0.028, 0.018);
+
+  // 9. Two Clear Translucent Glass Tumblers resting visibly on the floor right beside the picnic basket!
+  const clearGlass = new T.MeshStandardMaterial({
+    color: '#f2f9fd',
+    transparent: true,
+    opacity: 0.44,
+    roughness: 0.08,
+    metalness: 0.16,
+    side: T.DoubleSide,
+  });
+  const glassRim = new T.MeshStandardMaterial({
+    color: '#ffffff',
+    transparent: true,
+    opacity: 0.72,
+    roughness: 0.08,
+    metalness: 0.24,
+  });
+  // Tall faceted glass tumbler on right-front floor beside basket
+  mesh(p, new T.CylinderGeometry(0.050, 0.038, 0.132, 20, 1, true), clearGlass, 0.44, 0.068, 0.08, 1, 1, 1, false);
+  mesh(p, new T.CylinderGeometry(0.038, 0.038, 0.014, 20), clearGlass, 0.44, 0.008, 0.08, 1, 1, 1, false);
+  mesh(p, new T.TorusGeometry(0.050, 0.0032, 8, 24), glassRim, 0.44, 0.134, 0.08, 1, 1, 1, false).rotation.x = PI / 2;
+  // Footed glass coupe right beside it
+  mesh(p, new T.CylinderGeometry(0.062, 0.034, 0.072, 20, 1, true), clearGlass, 0.40, 0.084, 0.25, 1, 1, 1, false);
+  mesh(p, new T.TorusGeometry(0.062, 0.0032, 8, 24), glassRim, 0.40, 0.120, 0.25, 1, 1, 1, false).rotation.x = PI / 2;
+  cylinder(p, clearGlass, 0.40, 0.030, 0.25, 0.008, 0.048);
+  cylinder(p, glassRim, 0.40, 0.005, 0.25, 0.042, 0.009);
+
+  return p;
+}
+
 function buildPleatedCurtain(parent, material, sideSign, rodY) {
   // Continuous sculpted linen drapery cloth with realistic soft gathers & natural tie-back sweep
   const segX = 36;

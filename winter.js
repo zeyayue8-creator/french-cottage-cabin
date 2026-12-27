@@ -2,7 +2,7 @@ import {digits} from './chest.js?v=43'
 import {catCalls} from './calls.js?v=26'
 import * as T from './vendor/three.module.js'
 import {alpine} from './alpine.js?v=36'
-import {makeWickerTex} from './french.js?v=12'
+import {makeWickerTex,buildStarRockingHorse,buildFrenchPicnicBasket,buildWildLilyBasket} from './french.js?v=14'
 const {PI,sin,cos}=Math,clamp=T.MathUtils.clamp
 export function winter({room,camera,table,win,canvas,group,mat,mesh,box,round,ball,oval,cylinder,tube,glow,shadow,point,pick,travel,wakeScene,chime,audio,light,tex,snowfall,tasks,receivers}){
 const $=id=>document.getElementById(id),V=(...a)=>new T.Vector3(...a)
@@ -322,83 +322,21 @@ point(room,'#ffae54',2.15,-1.8,.53,-2.5,2.95)
 shadow(room,1.38,.073,.35,3.42,2.44).material.opacity=.56
 shadow(room,-1,.072,-1.34,1.37,1.18).material.opacity=.53
 
-const labels=['法式木马','野餐花篮','绣球花盆'],items=[],orig=new Map(),caster=new T.Raycaster()
+const labels=['星星摇摇马','野餐美食篮','山野百合篮'],items=[],orig=new Map(),caster=new T.Raycaster()
 const slots=[[-2.07,.56],[-1.73,1.24],[-1.68,-.32]]
 let drag=null,plain=false,litUp=false
 function build(i){
  const p=group(room);p.visible=false
  if(i===0){
-  const bodyCol=mat('#efe5d6',.52),mane=mat('#b38b67',.72),rose=mat('#d49396',.45),sage=mat('#8da083',.52),oakRun=mat('#a87a51',.58)
-  for(const z of [-.117,.117]){
-   const path=[[-.423,.142,z],[-.325,.078,z],[0,.033,z],[.325,.078,z],[.423,.142,z]]
-   tube(p,oakRun,path,.033);tube(p,brass,path.map(([x,y,z])=>[x,y,z*1.25]),.008)
-   for(const side of [-1,1]){
-    ball(p,brass,.425*side,.141,z,.034)
-    tube(p,bodyCol,[[.128*side,.356,z*.59],[.177*side,.244,z*.86],[.243*side,.093,z]],.045)
-    oval(p,mane,.245*side,.104,z,.06,.047,.049)
-    cylinder(p,brass,side*.23,.14,z,.052,.021)
-   }
-  }
-  for(const x of [-.236,.236])tube(p,brass,[[x,.071,-.117],[x,.071,0],[x,.071,.117]],.017)
-  oval(p,bodyCol,0,.383,0,.266,.139,.126)
-  oval(p,bodyCol,.176,.502,0,.106,.208,.1).rotation.z=-.33
-  oval(p,bodyCol,.26,.652,0,.147,.099,.093).rotation.z=-.37
-  oval(p,mane,.362,.601,0,.078,.067,.077)
-  for(const side of [-1,1]){
-   oval(p,bodyCol,.197,.742,.046*side,.03,.072,.021).rotation.z=.23
-   ball(p,coal,.27,.674,.089*side,.018);ball(p,brass,.276,.681,.102*side,.006)
-   tube(p,rose,[[.174,.639,side*.073],[.27,.615,side*.093],[.352,.592,side*.069]],.012)
-   ball(p,brass,.332,.599,.081*side,.016)
-   round(p,sage,-.032,.402,.111*side,.213,.139,.042,.018)
-   star(p,brass,-.032,.397,.135*side,.042)
-   tube(p,brass,[[-.136,.346,.139*side],[-.032,.327,.139*side],[.068,.346,.139*side]],.008)
-  }
-  for(let j=0;j<7;j++)oval(p,mane,.159-.013*j,.697-.032*j,0,.063,.047,.075)
-  for(let j=-1;j<=1;j++)tube(p,mane,[[-.203,.421,0],[-.306,.413,j*.03],[-.328,.296,j*.04],[-.401,.239,j*.029]],.026)
-  oval(p,rose,-.026,.495,0,.154,.048,.131)
-  tube(p,brass,[[.161,.57,-.15],[.161,.57,0],[.161,.57,.15]],.014)
-  for(const side of [-1,1])ball(p,brass,.161,.57,.15*side,.022)
+  buildStarRockingHorse(p,{group,mesh,ball,oval,cylinder,tube})
  }else if(i===1){
-  // Woven French wicker picnic basket with 512px rattan bump map, linen cloth, scored baguettes & flowers
-  const wTex=makeWickerTex(3,2,0)
-  const wicker=mat('#ffffff',.88,0,{map:wTex,bumpMap:wTex,bumpScale:.024}),wickerDark=mat('#8c6138',.9,0,{map:wTex,bumpMap:wTex,bumpScale:.02})
-  const clothMat=new T.MeshStandardMaterial({color:'#f6efe2',roughness:.92})
-  const bread=mat('#d69f5c',.78),crust=mat('#a87038',.84),roseB=mat('#d1878c',.84),lav=mat('#947da6',.86),leaf=mat('#708764',.84)
-  round(p,wicker,0,.16,0,.48,.26,.34,.04)
-  round(p,wickerDark,0,.29,0,.51,.045,.37,.015)
-  round(p,clothMat,0,.295,.14,.32,.07,.12,.02)
-  tube(p,wickerDark,[[-.22,.29,0],[-.15,.53,0],[0,.59,0],[.15,.53,0],[.22,.29,0]],.019)
-  const b1=oval(p,bread,-.11,.37,-.03,.046,.21,.046);b1.rotation.set(.18,0,.38)
-  const b2=oval(p,crust,-.03,.39,.03,.044,.19,.044);b2.rotation.set(-.12,0,.24)
-  for(let k=0;k<9;k++){
-   const a=k*.72,x=.11+cos(a)*.08,z=sin(a)*.07,y=.35+(k%3)*.038
-   oval(p,leaf,x,y-.03,z,.048,.022,.038)
-   ball(p,k%2?roseB:lav,x,y+.02,z,.034)
-  }
+  buildFrenchPicnicBasket(p,{group,mesh,ball,oval,cylinder,tube})
  }else if(i===2){
-  // Glossy French glazed ceramic planter pot with lush multi-floret pastel hydrangea blooms
-  const pot=new T.MeshStandardMaterial({color:'#f2eadc',roughness:.22,metalness:.02})
-  const rim=new T.MeshStandardMaterial({color:'#dfd1bc',roughness:.28})
-  const soil=mat('#4f3c2e',.96),leaf=mat('#66805a',.72)
-  const blooms=[mat('#9db7ce',.84),mat('#d59fa8',.84),mat('#bfd0e0',.84),mat('#e6c6cd',.84),mat('#b4adc9',.84)]
-  cylinder(p,pot,0,.17,0,.19,.34)
-  mesh(p,new T.TorusGeometry(.195,.024,12,32),rim,0,.33,0).rotation.x=PI/2
-  cylinder(p,soil,0,.32,0,.17,.03)
-  for(let k=0;k<11;k++){
-   const a=k*PI*2/11,lf=oval(p,leaf,cos(a)*.21,.37,sin(a)*.21,.105,.026,.064)
-   lf.rotation.set(.22*sin(a),-a,.22*cos(a))
-  }
-  for(const [cx,cy,cz,ci] of [[0,.54,0,0],[-.14,.46,.09,1],[.15,.47,.07,2],[-.08,.48,-.13,3],[.12,.46,-.11,4]]){
-   for(let j=0;j<14;j++){
-    const a=j*.45,ring=j<6?.034:.062,dy=j<6?.028:-.012
-    ball(p,blooms[(ci+j)%5],cx+cos(a)*ring,cy+dy+(j%2?.012:-.008),cz+sin(a)*ring,.031)
-   }
-   ball(p,blooms[ci],cx,cy+.045,cz,.036)
-  }
+  buildWildLilyBasket(p,{group,mesh,ball,oval,tube})
  }
  p.traverse(o=>{if(o.isMesh)orig.set(o,o.material)})
- shadow(p,0,.008,0,i===1?.92:.76,.62).material.opacity=.55
- p.rotation.y=i===0?-.28:i===1?-.42:.36;items.push(p)
+ shadow(p,0,.008,0,i===1?.96:.82,.68).material.opacity=.55
+ p.rotation.y=i===0?-.22:i===1?-.32:.18;items.push(p)
 }
 labels.forEach((_,i)=>build(i))
 function floor(x,z){return x>=-3&&x<=2.4&&z>=-2.8&&z<=1.23?.071:.006}
