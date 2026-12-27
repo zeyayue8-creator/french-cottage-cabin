@@ -3630,16 +3630,24 @@ export function buildFrenchCountryDecor({ room, hearth, art, table, sofa, group,
     group, mesh, ball, oval, cylinder, glow, point,
   });
 
-  // ── 4. Realistic Deep-Green Pine-Needle Wreath with Champagne-Pink Satin Bows & Vintage Brass Bell ──
-  buildPineBellWreath(room, { group, mesh, box, round, ball, tube, pick, chime });
+  // ── 4. Left Wall Cleared Cleanly for Retractable Motorized Cinema Screen (cinema.js) ──
+  // (Legacy pine wreath & molding frame removed cleanly so the Venetian cream plaster wall stays spotless.)
 
-  // ── 5. Pastel Sage Hand-Painted Side Cabinet (satin chalk-paint finish!) ──
+  // ── 5. Pastel Sage Low Side Cabinet with Warm Natural Wood Tabletop (directly beneath projection wall!) ──
   const sageTex = makeSageCabinetTex();
   const sageMat = mat('#ffffff', 0.62, 0, { map: sageTex, bumpMap: sageTex, bumpScale: 0.01 });
+  const cabTopWoodMat = new T.MeshStandardMaterial({
+    color: '#c9a378',
+    roughness: 0.46,
+    metalness: 0.04,
+  });
   const cab = group(room, -4.92, 0, -0.3);
+  cab.name = 'leftWallCabinet';
   cab.rotation.y = PI / 2;
   round(cab, sageMat, 0, 0.54, 0, 1.04, 1.02, 0.48, 0.025);
-  round(cab, creamPlasterMat, 0, 1.08, 0, 1.12, 0.06, 0.54, 0.018);
+  const cabTopMesh = round(cab, cabTopWoodMat, 0, 1.08, 0, 1.12, 0.06, 0.54, 0.018);
+  cabTopMesh.name = 'leftWallCabinetTop';
+  cabTopMesh.receiveShadow = true;
   for (const s of [-1, 1]) {
     round(cab, sageMat, s * 0.24, 0.54, 0.245, 0.42, 0.82, 0.03, 0.01);
     ball(cab, brassMat, s * 0.07, 0.60, 0.275, 0.024);
@@ -3724,6 +3732,8 @@ export function buildFrenchCountryDecor({ room, hearth, art, table, sofa, group,
     flameGlows,
     shadeMat,
     pleatMat,
+    leftCabinet: cab,
+    leftCabinetTop: cabTopMesh,
     setLighting(dayFactor, warmth) {
       const lampAmt = (0.24 + 0.76 * (1 - dayFactor)) * (0.3 + 0.7 * warmth);
       pendantLight.intensity = (1.8 + 5.2 * (1 - dayFactor)) * (0.25 + 0.75 * warmth);

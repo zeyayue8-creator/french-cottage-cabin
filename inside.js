@@ -15,14 +15,15 @@ function progress(value,label){
 }
 progress(12,'点亮壁炉')
 
-import {winter} from './winter.js?v=65'
+import {winter} from './winter.js?v=66'
 import {surprises} from './surprises.js?v=9';
 import {dress} from './dress.js?v=46';
 import {treats} from './treats.js?v=43';
 import {stationery} from './craft.js?v=27';
 import {RoundedBoxGeometry} from './vendor/round.js';import {makeOliveTree} from './fir/olive.js?v=2';
-import {makeRosePillowTex,buildFrenchCountryDecor,styleFrenchSofa,styleFrenchBookshelf,styleFrenchCoffeeTable} from './french.js?v=18';
+import {makeRosePillowTex,buildFrenchCountryDecor,styleFrenchSofa,styleFrenchBookshelf,styleFrenchCoffeeTable} from './french.js?v=19';
 import {buildSugarRitual} from './sugar.js?v=3';
+import {buildCinemaSystem} from './cinema.js?v=2';
 import {GLTFLoader} from './vendor/GLTFLoader.js?v=12';
 const models={},reader=new GLTFLoader(),tasks=[];
 // Project French rose embroidery across the pillow face, independent of atlas seams.
@@ -501,6 +502,9 @@ const sugarRitual=buildSugarRitual({table,camera,canvas,cocoaMugGroup:games.coco
 window.__sugarRitual=sugarRitual;
 pick(sugarRitual.sugarJarGroup,'薄荷绿糖罐',()=>{travel('sugar');sugarRitual.setControlsVisible(true)});
 pick(sugarRitual.glassDishGroup,'水晶碟与银糖夹',()=>{travel('sugar');sugarRitual.setControlsVisible(true)});
+const cinemaSystem=buildCinemaSystem({room,camera,canvas,leftCabinetTop:frenchDecor.leftCabinetTop,travel,wakeScene,audio(){sound();return enabled?[ac,master]:null},shadow,software});
+window.__cinemaSystem=cinemaSystem;
+$('#projectorBtn').onclick=()=>cinemaSystem.togglePanel();
 const player=installPlayer({T,reader,tasks,room,mat,timber,group,pick,shadow,travel,wakeScene,stereo,later,binary})
 const ornaments=dress({T,room,canvas,camera,group,mesh,mat,box,ball,cylinder,shadow,chime,travel,wakeScene,games,dlg,pic,words,buttons,letters,original,parts});
 // Local bounce from the fire, olive tree and French lamps.
@@ -597,7 +601,7 @@ const opening=kindle({player,startCarol,binary,room,camera,tree,reader,tasks,lat
   src.buffer=scratches[i];gain.gain.value=.37;src.connect(gain).connect(master);src.start()
  },
  preview:new URLSearchParams(location.search).has('view')||location.hash==='#pause'})
-const targets={phono:[[-2.34,1.13,1.92],[-2.92,.68,.19]],vista:[[3.33,2.85,-2.23],[3.33,2.63,-4.73]],layout:[[-.28,3.3,3.85],[-.28,.17,.43]],cookies:[[1.932,1.605,.975],[1.93,.787,.583]],stockings:[[0,2.34,-1.02],[0,2.24,-3.55]],wreath:[[-2.62,2.56,-.26],[-5.30,2.54,-.30]],plushies:[[1.92,1.96,-.32],[2.62,1.56,-2.22]],floorprops:[[-.38,1.52,2.35],[-1.85,.34,.45]],chair:[[2.12,1.46,.46],[3.68,.72,1.32]],sugar:[[1.44,1.50,.86],[1.44,.84,-.14]],home:[[.12,1.93,4.15],[-.29,1.48,-3.55]],fire:[[.48,1.48,-.25],[0,1.24,-3.78]],tree:[[-2.97,1.96,3.08],[-3.16,1.47,-2.66]],cat:[[-.58,1.01,.23],[-1.04,.635,-1.41]],sofa:[[1.69,1.82,-.068],[2.94,1.44,-1.65]],table:[[1.31,2.8,1.15],[1.31,.78,.32]]};
+const targets={phono:[[-2.34,1.13,1.92],[-2.92,.68,.19]],vista:[[3.33,2.85,-2.23],[3.33,2.63,-4.73]],layout:[[-.28,3.3,3.85],[-.28,.17,.43]],cookies:[[1.932,1.605,.975],[1.93,.787,.583]],stockings:[[0,2.34,-1.02],[0,2.24,-3.55]],cinema:[[-1.92,2.10,1.02],[-5.26,2.56,.82]],remote:[[-4.12,1.52,.18],[-4.84,1.13,-.18]],projector:[[.18,1.58,3.32],[-1.35,1.18,2.22]],plushies:[[1.92,1.96,-.32],[2.62,1.56,-2.22]],floorprops:[[-.38,1.52,2.35],[-1.85,.34,.45]],chair:[[2.12,1.46,.46],[3.68,.72,1.32]],sugar:[[1.44,1.50,.86],[1.44,.84,-.14]],home:[[.12,1.93,4.15],[-.29,1.48,-3.55]],fire:[[.48,1.48,-.25],[0,1.24,-3.78]],tree:[[-2.97,1.96,3.08],[-3.16,1.47,-2.66]],cat:[[-.58,1.01,.23],[-1.04,.635,-1.41]],sofa:[[1.69,1.82,-.068],[2.94,1.44,-1.65]],table:[[1.31,2.8,1.15],[1.31,.78,.32]]};
 let goal=V(0,0,0),yaw=0,pitch=0,visit=0;
 camera.rotation.order='YXZ';
 let overhead=false,panoramic=false,following=null
@@ -632,7 +636,7 @@ $('#home').onclick=panorama
 document.addEventListener('click',e=>{if(e.target.closest('[data-panorama]'))panorama()})
 document.querySelectorAll('[data-x]').forEach(e=>e.onclick=()=>{let n=e.dataset.x;if(n==='cookies')return takeCookie();travel(n);if(n==='cat'||n==='sofa')hot.find(i=>i.name.includes(n==='cat'?'浅色猫':'金色猫')).o.userData.tap()});
 const ray=new T.Raycaster,targets3d=hot.filter(i=>i.o!==tree.tree&&i.o!==weather).map(i=>i.o);
-function tap(e){if(sugarRitual.handleTap(e))return;ray.setFromCamera({x:2*e.clientX/innerWidth-1,y:1-2*e.clientY/innerHeight},camera);const bead=gifts.hit(ray);if(bead)return bead.userData.tap();const hit=ray.intersectObjects(targets3d,true).find(h=>{for(let p=h.object;p;p=p.parent)if(!p.visible)return false;return !h.object.isSprite&&!h.object.material?.map?.isRenderTargetTexture});if(hit){let o=hit.object;while(o&&!o.userData.tap)o=o.parent;o?.userData.tap(hit.object)}else if(ray.ray.intersectsSphere(new T.Sphere(V(-3.21,1.8,-2.98),1.23)))tree.tree.userData.tap()}
+function tap(e){if(cinemaSystem.handleTap(e))return;if(sugarRitual.handleTap(e))return;ray.setFromCamera({x:2*e.clientX/innerWidth-1,y:1-2*e.clientY/innerHeight},camera);const bead=gifts.hit(ray);if(bead)return bead.userData.tap();const hit=ray.intersectObjects(targets3d,true).find(h=>{for(let p=h.object;p;p=p.parent)if(!p.visible)return false;return !h.object.isSprite&&!h.object.material?.map?.isRenderTargetTexture});if(hit){let o=hit.object;while(o&&!o.userData.tap)o=o.parent;o?.userData.tap(hit.object)}else if(ray.ray.intersectsSphere(new T.Sphere(V(-3.21,1.8,-2.98),1.23)))tree.tree.userData.tap()}
 const markers=$('#markers');$('#hint').onclick=e=>{markers.hidden=!markers.hidden;e.target.textContent=markers.hidden?'找彩蛋':'隐藏提示'};
 const shown=new Set();for(let i of hot){if(shown.has(i.name)||i.o===tree.tree)continue;shown.add(i.name);let b=document.createElement('button');b.textContent=i.name;b.onclick=i.o.userData.tap;markers.append(b);i.el=b;i.pos=new T.Box3().setFromObject(i.o).getCenter(V(0,0,0))}
 let fingers=new Map(),dist,motion=0,keys=new Set();
@@ -640,7 +644,7 @@ function gap(){let [a,b]=[...fingers.values()];return Math.hypot(a.x-b.x,a.y-b.y
 function move(x,z){overhead=false;panoramic=false;following=null;let v=V(x,0,z).applyAxisAngle(V(0,1,0),yaw);let q=goal.clone().add(v);q.x=T.MathUtils.clamp(q.x,-4.88,4.88);q.z=T.MathUtils.clamp(q.z,-3.05,4.06);if(q.x>-.03&&q.x<2.64&&q.z>-.16&&q.z<1.59&&q.y<1.26)return;if(q.x>1.83&&q.z<-.42||q.x<-1.65&&q.z<-1.32)return;goal.copy(q)}
 canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);fingers.set(e.pointerId,e);if(fingers.size===2){dist=gap();motion=100}else motion=0};
 canvas.onpointermove=e=>{let old=fingers.get(e.pointerId);if(!old)return;fingers.set(e.pointerId,e);if(sugarRitual.isHoldingTongs())return;if(fingers.size===2){let d=gap();move(0,(dist-d)*.012);dist=d;return}let x=e.x-old.x,y=e.y-old.y;motion+=Math.abs(x)+Math.abs(y);if(motion>5){overhead=false;panoramic=false;following=null};yaw+=x*.004;pitch=T.MathUtils.clamp(pitch+y*.004,-1.24,1.18)};
-canvas.onpointerup=e=>{fingers.delete(e.pointerId);if(motion<7||sugarRitual.isHoldingTongs())tap(e)};canvas.onpointercancel=e=>fingers.delete(e.pointerId);
+canvas.onpointerup=e=>{fingers.delete(e.pointerId);if(motion<6||sugarRitual.isHoldingTongs())tap(e)};canvas.onpointercancel=e=>fingers.delete(e.pointerId);
 canvas.onwheel=e=>{e.preventDefault();move(0,T.MathUtils.clamp(e.deltaY*.004,-.5,.5))};
 canvas.addEventListener('pointermove',()=>{if(paused&&fingers.size)requestAnimationFrame(frame)});canvas.addEventListener('wheel',()=>{if(paused)requestAnimationFrame(frame)});heat.oninput=()=>{if(paused)requestAnimationFrame(frame)};window.onkeydown=e=>{if(e.key==='Escape'&&!opening.active&&!post.open&&!dlg.open&&!games.busy&&(sugarRitual.isLidOpen()||sugarRitual.isHoldingTongs()||!$('#sugarbar').hidden)){panorama();return}if(!opening.active&&!post.open&&!dlg.open)keys.add(e.key.toLowerCase())};window.onkeyup=e=>keys.delete(e.key.toLowerCase());window.onblur=()=>keys.clear();
 const shared=new Map;function simplify(){
@@ -678,9 +682,9 @@ const warmth=opening.update(dt,t)
 let amount=+heat.value/100*warmth;fx.amount.value=amount;fx.time.value=t;fireLight.intensity=amount*(12+sin(8*t)+cos(13*t));ember.material.opacity=amount*.67;coals.color.setRGB(2*amount,.24*amount,.02);
 if(enabled){air.gain.value=amount*.13;if(rand()<dt*amount*3)hiss(.12,1650,.11)}
 for(const p of pets){let dt=t-p.t,a=Math.exp(-2*Math.max(0,dt));p.kitten.rotation.z=a*.048*Math.sin(dt*8)}
-player.step(dt);ornaments.step(t);games.step(dt,t);sugarRitual.tick(dt,t);illuminate(warmth,amount,dt);if(BRIGHT){document.documentElement.dataset.bright='1';if(VIEW==='vista'){camera.position.set(3.33,2.85,-2.23);camera.lookAt(3.33,2.4,-4.73)}else{camera.position.set(.12,1.93,4.15);camera.lookAt(-.29,1.48,-3.55)}ambientRoom.intensity=1.15;fill.intensity=9;windowLight.intensity=10;floorFill.intensity=6;sofaFill.intensity=3.4;spruce.intensity=4.5;mantelFill.intensity=3.4;fireLight.intensity=10;ember.material.opacity=.7;wick.material.opacity=.6;candleGlow.material.opacity=.5;bounceGlow.material.opacity=.4}floorFill.color.set('#ffb877');gifts.step(dt);tree.update(t,dt,false,()=>{},opening.light);if(music&&enabled){carousel.rotation.y+=dt*1.7;ponies.forEach((horse,i)=>horse.position.y=-.142+.028*sin(t*3.4+i*1.257))}bells.rotation.z=.55*sin((t-ring)*16)*Math.exp(-3*(t-ring));
+player.step(dt);ornaments.step(t);games.step(dt,t);sugarRitual.tick(dt,t);cinemaSystem.tick(dt,t);illuminate(warmth,amount,dt);if(BRIGHT){document.documentElement.dataset.bright='1';if(VIEW==='vista'){camera.position.set(3.33,2.85,-2.23);camera.lookAt(3.33,2.4,-4.73)}else{camera.position.set(.12,1.93,4.15);camera.lookAt(-.29,1.48,-3.55)}ambientRoom.intensity=1.15;fill.intensity=9;windowLight.intensity=10;floorFill.intensity=6;sofaFill.intensity=3.4;spruce.intensity=4.5;mantelFill.intensity=3.4;fireLight.intensity=10;ember.material.opacity=.7;wick.material.opacity=.6;candleGlow.material.opacity=.5;bounceGlow.material.opacity=.4}floorFill.color.set('#ffb877');gifts.step(dt);tree.update(t,dt,false,()=>{},opening.light);if(music&&enabled){carousel.rotation.y+=dt*1.7;ponies.forEach((horse,i)=>horse.position.y=-.142+.028*sin(t*3.4+i*1.257))}bells.rotation.z=.55*sin((t-ring)*16)*Math.exp(-3*(t-ring));
 for(let i=1;i<flakes.length;i+=3){flakes[i]-=dt*snowSpeed*(.21+.06*(i%9));if(flakes[i]<0)flakes[i]=6}fg.attributes.position.needsUpdate=true;
-let start=performance.now();opening.backdrop();opening.overlay(t);let elapsed=performance.now()-start;if(!paused&&!prime)setTimeout(()=>{if(!paused)requestAnimationFrame(frame)},software?(sugarRitual.isBusyAnimating()?50:1500):lite?18:3);if(!markers.hidden){for(let i of hot){if(!i.el)continue;if(pets.some(p=>p.body===i.o))i.pos.copy(i.o.position).y+=.76;let a=i.pos.clone().project(camera);i.el.hidden=a.z>1||a.z<0||Math.abs(a.x)>.91||Math.abs(a.y)>.78;i.el.style.left=(50+a.x*50)+'%';i.el.style.top=(50-a.y*50)+'%'}}}
+let start=performance.now();opening.backdrop();opening.overlay(t);let elapsed=performance.now()-start;if(!paused&&!prime)setTimeout(()=>{if(!paused)requestAnimationFrame(frame)},software?((sugarRitual.isBusyAnimating()||cinemaSystem.isAnimating())?45:1500):lite?18:3);if(!markers.hidden){for(let i of hot){if(!i.el)continue;if(pets.some(p=>p.body===i.o))i.pos.copy(i.o.position).y+=.76;let a=i.pos.clone().project(camera);i.el.hidden=a.z>1||a.z<0||Math.abs(a.x)>.91||Math.abs(a.y)>.78;i.el.style.left=(50+a.x*50)+'%';i.el.style.top=(50-a.y*50)+'%'}}}
 async function enterRoom(){
  const unique=Object.values(models)
  const resources=[...unique,ornaments.ready,...tasks.slice(-5)]

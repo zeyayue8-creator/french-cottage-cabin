@@ -70,7 +70,7 @@ body:not(.ready) #musicDock,.threshold #musicDock{visibility:hidden}
 #phonobar [data-toggle]{background:var(--pill-active-bg);color:var(--pill-active-text)}
 </style>
 <nav id="phonobar" hidden aria-label="留声机"><output aria-live="polite"></output><button data-prev>上一首</button><button data-toggle>播放</button><button data-next>下一首</button><input type="range" min="0" max="100" value="22" aria-label="音乐音量"><span class="percent"></span><button data-panorama>返回全景</button></nav>
-<footer><button id="vaultBtn" disabled>密码箱</button><button id="layout">布置</button><button id="vista">窗景</button><button id="cocoa">热饮</button><button data-x="wreath">松针花环</button><button id="decorate">装饰橄榄树</button><button data-x="fire">壁炉</button><button data-x="cat">浅色猫</button><button data-x="sofa">金色猫</button><button data-x="phono">留声机</button><button data-x="table">俯瞰茶几</button><button data-x="cookies">点心</button><button data-x="stockings">壁炉台</button><label>炉火<input id="heat" type="range" min="0" max="100" value="42"></label></footer>
+<footer><button id="vaultBtn" disabled>密码箱</button><button id="layout">布置</button><button id="vista">窗景</button><button id="cocoa">热饮</button><button id="projectorBtn">投影仪</button><button id="decorate">装饰橄榄树</button><button data-x="fire">壁炉</button><button data-x="cat">浅色猫</button><button data-x="sofa">金色猫</button><button data-x="phono">留声机</button><button data-x="table">俯瞰茶几</button><button data-x="cookies">点心</button><button data-x="stockings">壁炉台</button><label>炉火<input id="heat" type="range" min="0" max="100" value="42"></label></footer>
 <nav hidden id="garland"><div id="thumbnails"></div><button id="morePhoto">＋ 添加照片</button><button id="putDown">取下挂饰</button><button id="dressDone">返回全景</button><small hidden id="storage">当前浏览器无法保存</small></nav><nav hidden id="winterbar"></nav><div id="msg" hidden role="status"></div>
 <dialog><button id="close" aria-label="关闭">×</button><button class="photoHome" data-panorama>返回全景</button><div id="pic"></div><h2></h2><p id="words"></p><div id="actions"></div></dialog>
 <link rel="stylesheet" href="mail.css?v=fir5">
@@ -86,7 +86,7 @@ window.cabinFailure=()=>{
  if(parent!==window)parent.postMessage('cabin-error',location.origin)
 }
 </script>
-<script onerror="cabinFailure()" type=module src="inside.js?v=advent84"></script>
+<script onerror="cabinFailure()" type=module src="inside.js?v=advent86"></script>
 <style>
 footer{flex-wrap:wrap;gap:6px;padding:12px 14px}
 footer button,footer label{white-space:nowrap;padding:7px 12px;font-size:13px}
@@ -94,6 +94,43 @@ footer button,footer label{white-space:nowrap;padding:7px 12px;font-size:13px}
 #sugarbar button{padding:7px 13px;font-size:13px;white-space:nowrap}
 #autoSugarBtn{background:var(--pill-active-bg);color:var(--pill-active-text);font-weight:500}
 #sugarHint:not([hidden]){position:fixed;bottom:124px;left:50%;transform:translateX(-50%);background:var(--pill-bg);color:var(--pill-text);border:1px solid var(--pill-border);border-radius:24px;padding:8px 16px;font-size:13.5px;backdrop-filter:blur(12px);box-shadow:0 6px 22px rgba(56,36,20,.16);pointer-events:none;z-index:17;white-space:nowrap;max-width:92vw;text-overflow:ellipsis;overflow:hidden}
-@media(max-width:680px){#sugarbar:not([hidden]){bottom:108px}#sugarHint:not([hidden]){bottom:158px;font-size:12.5px}}
+#cinemaPanel:not([hidden]){position:fixed;right:18px;bottom:78px;width:248px;max-width:calc(100vw - 24px);max-height:70vh;overflow-y:auto;background:linear-gradient(165deg,rgba(122,125,132,.95),rgba(88,90,96,.96));color:#f5f1e8;border:1px solid rgba(255,250,240,.22);border-radius:28px;padding:14px 14px 12px;box-shadow:0 16px 42px rgba(24,18,14,.38);backdrop-filter:blur(14px);z-index:20;display:flex;flex-direction:column;gap:10px}
+#cinemaPanel .cp-head{display:flex;align-items:center;justify-content:space-between;font-size:13px;letter-spacing:1px;padding:0 4px;color:#f5efe4}
+#cinemaPanel .cp-close{width:28px;height:28px;padding:0;border-radius:50%;background:rgba(36,38,42,.55);color:#f5f1e8;border:1px solid rgba(255,255,255,.18);font-size:16px;line-height:1}
+#cinemaPanel .cp-dpad{position:relative;width:128px;height:128px;margin:2px auto;border-radius:50%;background:radial-gradient(circle at 35% 30%,#989ba2,#74777d);border:2px solid #2b2d31;box-shadow:inset 0 2px 6px rgba(255,255,255,.22),0 4px 12px rgba(0,0,0,.28)}
+#cinemaPanel .cp-dir{position:absolute;width:36px;height:36px;padding:0;border:none;background:transparent;color:#f7f3eb;font-size:15px;font-weight:700;backdrop-filter:none}
+#cinemaPanel .cp-dir:hover{background:rgba(255,255,255,.14);border-radius:50%}
+#cinemaPanel .cp-up{top:4px;left:50%;transform:translateX(-50%)}
+#cinemaPanel .cp-down{bottom:4px;left:50%;transform:translateX(-50%)}
+#cinemaPanel .cp-left{left:4px;top:50%;transform:translateY(-50%)}
+#cinemaPanel .cp-right{right:4px;top:50%;transform:translateY(-50%)}
+#cinemaPanel .cp-center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:50px;height:50px;padding:0;border-radius:50%;background:radial-gradient(circle at 35% 30%,#9fa2a8,#787a80);border:2px solid #25272b;color:#f7f3eb;font-size:11px}
+#cinemaPanel .cp-mid-btns{display:flex;justify-content:space-around;align-items:flex-start;gap:6px;padding:2px 4px}
+#cinemaPanel .cp-round,#cinemaPanel .cp-white-btn{display:flex;flex-direction:column;align-items:center;gap:4px;background:transparent;border:none;padding:2px;color:#f4efe6;backdrop-filter:none}
+#cinemaPanel .cp-round span{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#999ca2,#72747a);border:2px solid #25272b;font-size:17px;color:#faf6ee;box-shadow:0 3px 8px rgba(0,0,0,.26)}
+#cinemaPanel[data-state="ready"] .cp-round[data-act="power"] span{box-shadow:0 0 0 2px rgba(105,235,148,.55),0 3px 8px rgba(0,0,0,.26)}
+#cinemaPanel .cp-white-btn .cp-dome{display:block;width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 34% 28%,#ffffff,#ece6d8 72%,#d6cebe);border:4px solid #35373c;box-shadow:inset 0 2px 4px #fff,0 3px 8px rgba(0,0,0,.32)}
+#cinemaPanel[data-play="playing"] .cp-white-btn .cp-dome{box-shadow:0 0 12px rgba(255,240,204,.75),inset 0 2px 4px #fff}
+#cinemaPanel .cp-round small,#cinemaPanel .cp-white-btn small{margin:0;font-size:11px;color:#ede7dc;line-height:1.1}
+#cinemaPanel .cp-cream{background:rgba(251,245,235,.95);color:#503828;border-radius:18px;padding:10px;display:flex;flex-direction:column;gap:8px}
+#cinemaPanel .cp-row{display:flex;gap:6px}
+#cinemaPanel .cp-add{flex:1;padding:7px 8px;font-size:12px;font-weight:600;background:#e5be9e;color:#432818;border-color:#c69a74}
+#cinemaPanel .cp-look{padding:7px 9px;font-size:12px;background:#f4eadb;color:#563e2c;border-color:#cbb296}
+#cinemaPanel .cp-status{font-size:12px;color:#6d513e}
+#cinemaPanel .cp-progress input{width:100%;accent-color:#c98d72;margin:0;cursor:pointer}
+#cinemaPanel .cp-time{display:flex;justify-content:space-between;font-size:11px;color:#7e624d;font-variant-numeric:tabular-nums}
+#cinemaPanel .cp-vol{display:flex;align-items:center;gap:6px;font-size:12px}
+#cinemaPanel #cpMute{padding:4px 8px;font-size:13px;background:#f3e7d5;color:#503828;border-color:#cbb296}
+#cinemaPanel .cp-note{margin-left:auto;font-size:10.5px;color:#8c715b}
+#cinemaPanel .cp-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;max-height:112px;overflow-y:auto}
+#cinemaPanel .cp-list li{display:flex;align-items:center;gap:4px;background:rgba(236,224,206,.65);border-radius:10px;padding:3px 6px}
+#cinemaPanel .cp-list li.active{background:#ebd0b2;outline:1px solid #c99262}
+#cinemaPanel .cp-list li.cp-empty{font-size:11.5px;color:#826752;padding:6px 8px;justify-content:center}
+#cinemaPanel .cp-item-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;background:transparent;border:none;padding:3px 4px;font-size:12px;color:#4e3524;backdrop-filter:none}
+#cinemaPanel .cp-item-del{padding:2px 7px;font-size:13px;background:transparent;border:none;color:#8d5a44;backdrop-filter:none}
+#cinemaHoverTip:not([hidden]){position:fixed;pointer-events:none;z-index:22;background:rgba(50,46,44,.88);color:#faf4e8;border:1px solid rgba(255,244,225,.25);border-radius:16px;padding:5px 11px;font-size:12px;white-space:nowrap;backdrop-filter:blur(8px)}
+#cinemaToast:not([hidden]){position:fixed;top:66px;left:50%;transform:translateX(-50%);z-index:23;background:var(--pill-bg);color:var(--pill-text);border:1px solid var(--pill-border);border-radius:24px;padding:8px 16px;font-size:13.5px;backdrop-filter:blur(12px);box-shadow:0 8px 24px rgba(56,36,20,.18);pointer-events:none;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
+#cinemaUnmuteBtn:not([hidden]){position:fixed;z-index:21;background:rgba(252,244,230,.94);color:#4b2f1c;border:1px solid #c99a6e;border-radius:22px;padding:7px 14px;font-size:13px;font-weight:600;box-shadow:0 6px 20px rgba(40,24,12,.25)}
+@media(max-width:680px){#sugarbar:not([hidden]){bottom:108px}#sugarHint:not([hidden]){bottom:158px;font-size:12.5px}#cinemaPanel:not([hidden]){right:10px;bottom:108px;width:232px;max-height:66vh}}
 </style>
 </html>
