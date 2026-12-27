@@ -1,6 +1,6 @@
 import {keyboard} from './panel.js?v=44'
 import {later,binary,retry} from './stream.js?v=27'
-import {buildClosedEnvelope,buildOpenEnvelope} from './envelope.js?v=2'
+import {buildClosedEnvelope,buildOpenEnvelope} from './envelope.js?v=3'
 import * as T from './vendor/three.module.js'
 // 密码锁统一配置常量（修改这里的 4 位数字，糖纸上的第 4 位线索会自动同步更新）
 const LOCK_CODE='0906'

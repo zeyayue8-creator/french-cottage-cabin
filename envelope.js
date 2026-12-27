@@ -665,39 +665,24 @@ function createTextureBundle() {
   }
   cc.restore();
 
-  // Typography on Upper Visible Half of Card (exact Fig 4 layout & spelling!)
+  // Typography on Upper Visible Half of Card:
+  // "Congratulations on finding the final answer."
   cc.save();
   cc.fillStyle = '#25211f';
   cc.textAlign = 'center';
   cc.textBaseline = 'middle';
 
-  // Two-line tilted cursive calligraphic title: "Hotel" / "Weekend Post"
   cc.save();
-  cc.translate(1024, 344);
-  cc.rotate(-0.125); // gentle romantic upward slant like Fig 4
+  cc.translate(1024, 446);
+  cc.rotate(-0.085); // gentle romantic upward slant matching card aesthetic
   const scriptStack = '"Snell Roundhand", "Apple Chancery", "Brush Script MT", "Segoe Script", "URW Chancery L", Georgia, "Liberation Serif", serif';
   cc.font = `italic 500 116px ${scriptStack}`;
-  cc.fillText('Hotel', -8, -74);
-  cc.font = `italic 500 132px ${scriptStack}`;
-  cc.fillText('Weekend Post', 10, 62);
+  cc.fillText('Congratulations', 0, -142);
+  cc.font = `italic 500 104px ${scriptStack}`;
+  cc.fillText('on finding', 0, -2);
+  cc.font = `italic 500 112px ${scriptStack}`;
+  cc.fillText('the final answer.', 0, 138);
   cc.restore();
-
-  // Lower centered classic uppercase serif with refined letter spacing:
-  // YEARLY
-  // SUBSCRIPTION
-  const drawSpacedCaps = (text, cx0, cy0, fontSize, tracking) => {
-    cc.font = `400 ${fontSize}px Georgia, "Times New Roman", "Liberation Serif", serif`;
-    const chars = [...text];
-    const widths = chars.map((ch) => cc.measureText(ch).width);
-    const totalW = widths.reduce((s, w) => s + w, 0) + tracking * (chars.length - 1);
-    let x = cx0 - totalW / 2;
-    for (let i = 0; i < chars.length; i++) {
-      cc.fillText(chars[i], x + widths[i] / 2, cy0);
-      x += widths[i] + tracking;
-    }
-  };
-  drawSpacedCaps('YEARLY', 1024, 598, 52, 10);
-  drawSpacedCaps('SUBSCRIPTION', 1024, 676, 52, 10);
   cc.restore();
 
   const cardFrontMap = new T.CanvasTexture(cardCanvas);

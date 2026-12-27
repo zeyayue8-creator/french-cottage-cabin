@@ -76,7 +76,7 @@ body:not(.ready) #musicDock,.threshold #musicDock{visibility:hidden}
 <link rel="stylesheet" href="mail.css?v=fir7">
 <dialog id="post" aria-label="手写信笺">
 <button id="exitmail" data-panorama>返回全景</button><button id="skipmail">直接读信</button>
-<div id="mailbox"><canvas id="mailview" aria-label="火漆信封"></canvas></div><div id="mailTip" hidden role="status"></div><div id="mailActions" hidden></div><section id="read" hidden><em>Un après-midi doux</em><div aria-hidden="true">·　✿　·</div><div id="bodytext"></div><button id="viewCardBtn">查看卡片封面</button><button id="again">重新拆信</button><button id="write">改写文字</button><small hidden id="temporary">本次页面有效，刷新后恢复。</small></section></dialog>
+<div id="mailbox"><canvas id="mailview" aria-label="火漆信封"></canvas></div><div id="mailTip" hidden role="status"></div><div id="mailActions" hidden></div><section id="read" hidden><em>surprise</em><div aria-hidden="true">·　✿　·</div><div id="bodytext"></div><button id="viewCardBtn">查看卡片封面</button><button id="again">重新拆信</button><button id="write">改写文字</button><small hidden id="temporary">本次页面有效，刷新后恢复。</small></section></dialog>
 <div id="loading"><div style="text-align:center"><span id="cabinText">正在准备小屋</span><br><progress id="cabinMeter" aria-label="小屋加载进度" value="0" max="100" style="accent-color:#ffce76;width:min(260px,68vw);height:9px;margin-top:15px"></progress><br><button hidden id="retryCabin" onclick="location.reload()">重新加载</button></div></div>
 <script>
 window.cabinFailure=()=>{
@@ -86,7 +86,7 @@ window.cabinFailure=()=>{
  if(parent!==window)parent.postMessage('cabin-error',location.origin)
 }
 </script>
-<script onerror="cabinFailure()" type=module src="inside.js?v=advent93"></script>
+<script onerror="cabinFailure()" type=module src="inside.js?v=advent94"></script>
 <style>
 footer{flex-wrap:wrap;gap:6px;padding:12px 14px}
 footer button,footer label{white-space:nowrap;padding:7px 12px;font-size:13px}

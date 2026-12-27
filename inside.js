@@ -3,7 +3,7 @@ import {getStereo} from './jukebox.js?v=52'
 import {install as installPlayer} from './phonograph.js?v=52'
 import {later,bytes,binary,retry} from './stream.js?v=27'
 import {stockingCandy} from './candy.js?v=39'
-import {chest,digits,LOCK_CODE} from './chest.js?v=47'
+import {chest,digits,LOCK_CODE} from './chest.js?v=48'
 import {rig,roam} from './stroll.js?v=37'
 import {drape} from './drape.js'
 let complete=false
@@ -19,7 +19,7 @@ import {winter} from './winter.js?v=68'
 import {surprises} from './surprises.js?v=9';
 import {dress} from './dress.js?v=46';
 import {treats} from './treats.js?v=43';
-import {buildClosedEnvelope,buildOpenEnvelope,playEnvelopeSound,FLAP_APEX_Y} from './envelope.js?v=2';
+import {buildClosedEnvelope,buildOpenEnvelope,playEnvelopeSound,FLAP_APEX_Y} from './envelope.js?v=3';
 import {RoundedBoxGeometry} from './vendor/round.js';import {makeOliveTree} from './fir/olive.js?v=2';
 import {makeRosePillowTex,buildFrenchCountryDecor,styleFrenchSofa,styleFrenchBookshelf,styleFrenchCoffeeTable} from './french.js?v=20';
 import {buildSugarRitual} from './sugar.js?v=3';
