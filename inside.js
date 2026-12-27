@@ -15,14 +15,14 @@ function progress(value,label){
 }
 progress(12,'点亮壁炉')
 
-import {winter} from './winter.js?v=64'
+import {winter} from './winter.js?v=65'
 import {surprises} from './surprises.js?v=9';
 import {dress} from './dress.js?v=46';
 import {treats} from './treats.js?v=43';
 import {stationery} from './craft.js?v=27';
 import {RoundedBoxGeometry} from './vendor/round.js';import {makeOliveTree} from './fir/olive.js?v=2';
 import {makeRosePillowTex,buildFrenchCountryDecor,styleFrenchSofa,styleFrenchBookshelf,styleFrenchCoffeeTable} from './french.js?v=18';
-import {buildSugarRitual} from './sugar.js?v=2';
+import {buildSugarRitual} from './sugar.js?v=3';
 import {GLTFLoader} from './vendor/GLTFLoader.js?v=12';
 const models={},reader=new GLTFLoader(),tasks=[];
 // Project French rose embroidery across the pillow face, independent of atlas seams.
@@ -497,7 +497,7 @@ for(let i=0;i<24;i++){let a=i*PI/12;ball(carousel,glasswarm,.33*cos(a),.565,.33*
 carousel.scale.setScalar(.76);pick(carousel,'八音盒',musicBox);
 const frenchDecor=buildFrenchCountryDecor({room,hearth,art,table,sofa,group,mat,mesh,box,round,ball,oval,cylinder,tube,glow,point,shadow,pick,travel,chime});
 chest({reader,table,tasks,pick,shadow,chime,openMail})
-const sugarRitual=buildSugarRitual({table,camera,canvas,cocoaMugGroup:games.cocoaMugGroup,getCocoaLiquidY:games.getCocoaLiquidY,isCocoaHeld:games.isCocoaHeld,travel,wakeScene,audio(){sound();return enabled?[ac,master]:null},shadow,software});
+const sugarRitual=buildSugarRitual({table,camera,canvas,cocoaMugGroup:games.cocoaMugGroup,cocoaLiquidMesh:games.cocoaLiquidMesh,cocoaInnerRadius:games.cocoaInnerRadius,getCocoaLiquidY:games.getCocoaLiquidY,isCocoaHeld:games.isCocoaHeld,travel,wakeScene,audio(){sound();return enabled?[ac,master]:null},shadow,software});
 window.__sugarRitual=sugarRitual;
 pick(sugarRitual.sugarJarGroup,'薄荷绿糖罐',()=>{travel('sugar');sugarRitual.setControlsVisible(true)});
 pick(sugarRitual.glassDishGroup,'水晶碟与银糖夹',()=>{travel('sugar');sugarRitual.setControlsVisible(true)});

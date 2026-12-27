@@ -1,7 +1,7 @@
 import * as T from './vendor/three.module.js';
 import { RoundedBoxGeometry } from './vendor/round.js';
 
-const { PI, sin, cos, abs, min, max, sqrt } = Math;
+const { PI, sin, cos, abs, min, max } = Math;
 
 function makeRand(seed) {
   let s = seed >>> 0;
@@ -40,22 +40,20 @@ function easeInOutCubic(t) {
 
 function makeMintPearlGlazeTex() {
   return makeTex(1024, 512, (g, w, h) => {
-    // Vertical gradient: UV v=1 is top (y=0 on canvas), v=0 is bottom (y=h on canvas)
     const grad = g.createLinearGradient(0, 0, 0, h);
-    grad.addColorStop(0.00, '#e3be68'); // gold lip edge
-    grad.addColorStop(0.03, '#f7f4ec'); // thin cream porcelain rim highlight
-    grad.addColorStop(0.06, '#74b3a6'); // soft vintage seafoam mint green
-    grad.addColorStop(0.24, '#84c2b5'); // luminous pearlescent mint
-    grad.addColorStop(0.36, '#a3d4c8'); // soft mint upper-mid belly
-    grad.addColorStop(0.45, '#e8f3ee'); // silky pearl transition band right across belly
-    grad.addColorStop(0.53, '#fbf9f4'); // warm iridescent pearl ivory
-    grad.addColorStop(0.90, '#f5f1e8'); // lower ivory belly
-    grad.addColorStop(0.95, '#d9b45e'); // subtle gold foot trim
+    grad.addColorStop(0.00, '#e3be68');
+    grad.addColorStop(0.03, '#f7f4ec');
+    grad.addColorStop(0.06, '#74b3a6');
+    grad.addColorStop(0.24, '#84c2b5');
+    grad.addColorStop(0.36, '#a3d4c8');
+    grad.addColorStop(0.45, '#e8f3ee');
+    grad.addColorStop(0.53, '#fbf9f4');
+    grad.addColorStop(0.90, '#f5f1e8');
+    grad.addColorStop(0.95, '#d9b45e');
     grad.addColorStop(1.00, '#ebe7dd');
     g.fillStyle = grad;
     g.fillRect(0, 0, w, h);
 
-    // Subtle vertical shell-lobe pearlescent sheen (8 scalloped flutes)
     for (let i = 0; i < 8; i++) {
       const cx = (i + 0.5) * (w / 8);
       const lobe = g.createLinearGradient(cx - w / 16, 0, cx + w / 16, 0);
@@ -67,7 +65,6 @@ function makeMintPearlGlazeTex() {
       g.fillRect(cx - w / 16, h * 0.04, w / 8, h * 0.90);
     }
 
-    // Subtle mother-of-pearl iridescent veil across the lower ivory zone
     for (let i = 0; i < 16; i++) {
       const x = (i / 16) * w;
       const irid = g.createRadialGradient(x, h * 0.64, 6, x, h * 0.64, 98);
@@ -77,7 +74,6 @@ function makeMintPearlGlazeTex() {
       g.fillRect(0, h * 0.42, w, h * 0.50);
     }
 
-    // Fine gold-painted chrysanthemum / daisy garland straddling the mint-to-pearl seam (exact match to reference 2 & 3)
     const drawGoldChrysanthemum = (cx, cy, r, petals, goldColor, shadowColor) => {
       g.save();
       g.translate(cx, cy);
@@ -140,17 +136,13 @@ function makeMintPearlGlazeTex() {
       g.restore();
     };
 
-    // 8 repeating floral clusters positioned right on the visible mid-belly so they shine from tabletop view!
     for (let i = 0; i < 8; i++) {
       const x = (i + 0.5) * (w / 8);
       drawGoldSprig(x - 10, h * 0.48, -1, 1.12);
       drawGoldSprig(x + 10, h * 0.50, 1, 1.12);
-      // Main gold chrysanthemum straddling the mint→pearl transition
       drawGoldChrysanthemum(x, h * 0.44, 30, 16, 'rgba(226,182,76,0.94)', 'rgba(114,76,18,0.85)');
-      // Companion gold daisies on the luminous pearl-ivory belly
       drawGoldChrysanthemum(x + 38, h * 0.57, 20, 13, 'rgba(232,190,88,0.88)', 'rgba(136,94,26,0.72)');
       drawGoldChrysanthemum(x - 34, h * 0.62, 16, 12, 'rgba(234,196,98,0.84)', 'rgba(136,94,26,0.65)');
-      // Delicate golden starburst dots
       g.fillStyle = 'rgba(212,162,58,0.88)';
       for (const [dx, dy] of [[-48, 0.46], [50, 0.44], [-18, 0.68], [20, 0.70], [0, 0.74]]) {
         g.beginPath();
@@ -159,7 +151,6 @@ function makeMintPearlGlazeTex() {
       }
     }
 
-    // Crisp gilded rim line & scalloped lower foot trim
     g.fillStyle = '#d9b154';
     g.fillRect(0, 0, w, h * 0.032);
     g.fillStyle = 'rgba(222,184,96,0.88)';
@@ -173,13 +164,12 @@ function makeLidMintGlazeTex() {
     grad.addColorStop(0.00, '#85bfb3');
     grad.addColorStop(0.55, '#7bb7ab');
     grad.addColorStop(0.84, '#92c9bd');
-    grad.addColorStop(0.89, '#e0bc66'); // gleaming gold outer lid border
+    grad.addColorStop(0.89, '#e0bc66');
     grad.addColorStop(0.95, '#c89d42');
-    grad.addColorStop(1.00, '#f3efe6'); // white porcelain lip
+    grad.addColorStop(1.00, '#f3efe6');
     g.fillStyle = grad;
     g.fillRect(0, 0, w, h);
 
-    // 8 shell flute highlights on dome
     for (let i = 0; i < 8; i++) {
       const cx = (i + 0.5) * (w / 8);
       const lobe = g.createLinearGradient(cx - w / 16, 0, cx + w / 16, 0);
@@ -217,7 +207,6 @@ function makeCrystalStarburstTex(forBump = false) {
     g.fillStyle = forBump ? '#808080' : '#f4f8fc';
     g.fillRect(0, 0, w, h);
 
-    // Concentric subtle cut-glass bevel rings
     for (const [r, alpha] of [[w * 0.44, 0.25], [w * 0.36, 0.38], [w * 0.29, 0.22]]) {
       g.beginPath();
       g.arc(cx, cy, r, 0, PI * 2);
@@ -226,7 +215,6 @@ function makeCrystalStarburstTex(forBump = false) {
       g.stroke();
     }
 
-    // 12-point cut-crystal starburst petals radiating from center (exact match to photo 4 & 5!)
     const rays = 12;
     for (let i = 0; i < rays; i++) {
       const a = (i / rays) * PI * 2;
@@ -234,7 +222,6 @@ function makeCrystalStarburstTex(forBump = false) {
       g.translate(cx, cy);
       g.rotate(a);
 
-      // Deep cut V-facet petal
       g.beginPath();
       g.moveTo(4, 0);
       g.lineTo(w * 0.24, -14);
@@ -260,7 +247,6 @@ function makeCrystalStarburstTex(forBump = false) {
       g.lineWidth = 1.6;
       g.stroke();
 
-      // Secondary diamond facet between main star rays
       g.rotate(PI / rays);
       g.beginPath();
       g.moveTo(w * 0.16, 0);
@@ -273,7 +259,6 @@ function makeCrystalStarburstTex(forBump = false) {
       g.restore();
     }
 
-    // Center crystal rosette
     const cGrad = g.createRadialGradient(cx, cy, 2, cx, cy, 26);
     cGrad.addColorStop(0, '#ffffff');
     cGrad.addColorStop(1, forBump ? '#707070' : 'rgba(240,248,255,0)');
@@ -285,33 +270,33 @@ function makeCrystalStarburstTex(forBump = false) {
 }
 
 function makeSilverEngraveTex() {
-  return makeTex(256, 64, (g, w, h) => {
+  return makeTex(64, 256, (g, w, h) => {
     g.fillStyle = '#c8ced6';
     g.fillRect(0, 0, w, h);
     g.strokeStyle = '#ffffff';
     g.lineWidth = 2.2;
-    // Vintage beaded border + scrolling rococo vine engraving along tongs arms
-    g.strokeRect(4, 7, w - 8, h - 14);
+    g.strokeRect(7, 4, w - 14, h - 8);
     g.strokeStyle = '#6c7480';
     g.lineWidth = 1.6;
-    for (let x = 14; x < w - 14; x += 26) {
+    // Vertical vintage rococo vine engraving along the -Y arms
+    for (let y = 14; y < h - 46; y += 26) {
       g.beginPath();
-      g.moveTo(x, h * 0.5);
-      g.bezierCurveTo(x + 6, h * 0.18, x + 18, h * 0.18, x + 22, h * 0.5);
-      g.bezierCurveTo(x + 18, h * 0.82, x + 6, h * 0.82, x + 12, h * 0.5);
+      g.moveTo(w * 0.5, y);
+      g.bezierCurveTo(w * 0.18, y + 6, w * 0.18, y + 18, w * 0.5, y + 22);
+      g.bezierCurveTo(w * 0.82, y + 18, w * 0.82, y + 6, w * 0.5, y + 12);
       g.stroke();
     }
-    // Fine anti-slip vertical grip grooves near tip end
-    for (let x = w - 42; x < w - 8; x += 5) {
+    // Fine horizontal anti-slip grip grooves near tip end
+    for (let y = h - 42; y < h - 8; y += 5) {
       g.beginPath();
-      g.moveTo(x, 12);
-      g.lineTo(x, h - 12);
+      g.moveTo(12, y);
+      g.lineTo(w - 12, y);
       g.stroke();
     }
   }, 1, 1);
 }
 
-// ── 2. Procedural 3D Builders ────────────────────────────────────────────────
+// ── 2. Mint-Green Gilded Sugar Jar Builder ───────────────────────────────────
 
 function buildMintSugarJar(parent, { software, shadow }) {
   const sugarJarGroup = new T.Group();
@@ -322,7 +307,6 @@ function buildMintSugarJar(parent, { software, shadow }) {
   const lidTex = makeLidMintGlazeTex();
   const sugarTex = makeSugarCubeTex();
 
-  // Pearlescent shell-glaze porcelain material (MeshPhysicalMaterial)
   const jarBodyMat = new T.MeshPhysicalMaterial({
     color: '#ffffff',
     map: mintTex,
@@ -364,7 +348,6 @@ function buildMintSugarJar(parent, { software, shadow }) {
     side: T.DoubleSide,
   });
 
-  // Rich sculpted vintage 24k gilt gold (handles, rim, lid finial)
   const giltGoldMat = new T.MeshPhysicalMaterial({
     color: '#e5bc5b',
     metalness: software ? 0.65 : 0.90,
@@ -377,20 +360,19 @@ function buildMintSugarJar(parent, { software, shadow }) {
   });
   giltGoldMat.userData.keepMetal = true;
 
-  // A. Sculpted Hollow Jar Body (LatheGeometry + 8-lobe scalloped shell flutes & wavy petal rim/foot)
   const outerProfile = [
     [0.002, 0.000],
     [0.054, 0.000],
-    [0.066, 0.007], // scalloped foot ring
+    [0.066, 0.007],
     [0.064, 0.015],
     [0.078, 0.028],
-    [0.095, 0.054], // plump rounded lower belly
+    [0.095, 0.054],
     [0.092, 0.078],
-    [0.077, 0.104], // pinched rococo waist
+    [0.077, 0.104],
     [0.081, 0.118],
-    [0.091, 0.129], // flared petal-wave rim lip
+    [0.091, 0.129],
     [0.087, 0.133],
-    [0.074, 0.124], // lip roll-in
+    [0.074, 0.124],
   ].map(([r, y]) => new T.Vector2(r, y));
 
   const bodyGeo = new T.LatheGeometry(outerProfile, 64);
@@ -402,15 +384,12 @@ function buildMintSugarJar(parent, { software, shadow }) {
     const z = bPos.getZ(i);
     const r = Math.hypot(x, z);
     const a = Math.atan2(z, x);
-    // 8 soft vertical shell lobes along belly & neck + scalloped petal wave along top rim & foot
     const fluteAmp = (y > 0.012 && y < 0.132) ? 0.036 * sin(min(1, y / 0.133) * PI) : 0.025;
     const lobe = 1 + fluteAmp * cos(a * 8);
     const rimWave = y > 0.114 ? 0.0042 * cos(a * 8) * ((y - 0.114) / 0.019) : 0;
     const footWave = y < 0.018 && r > 0.05 ? 0.0022 * cos(a * 8) : 0;
     bPos.setXYZ(i, x * lobe, y + rimWave + footWave, z * lobe);
-    // Clean cylindrical V coordinate mapped to jar height [0..0.133] so gradient & flowers sit accurately!
-    const v = max(0, min(1, y / 0.134));
-    bUv.setY(i, v);
+    bUv.setY(i, max(0, min(1, y / 0.134)));
   }
   bodyGeo.computeVertexNormals();
   const bodyMesh = new T.Mesh(bodyGeo, jarBodyMat);
@@ -419,7 +398,6 @@ function buildMintSugarJar(parent, { software, shadow }) {
   bodyMesh.userData.action = 'toggleLid';
   sugarJarGroup.add(bodyMesh);
 
-  // Hollow interior cavity (darker pearl-grey depth so open jar clearly reads hollow!)
   const innerProfile = [
     [0.075, 0.125],
     [0.068, 0.102],
@@ -431,7 +409,6 @@ function buildMintSugarJar(parent, { software, shadow }) {
   innerMesh.userData.action = 'toggleLid';
   sugarJarGroup.add(innerMesh);
 
-  // Scalloped gilded rim bead following the 8-lobe wave
   const rimPts = [];
   for (let i = 0; i < 64; i++) {
     const a = (i / 64) * PI * 2;
@@ -446,20 +423,18 @@ function buildMintSugarJar(parent, { software, shadow }) {
   rimTrim.userData.action = 'toggleLid';
   sugarJarGroup.add(rimTrim);
 
-  // Scalloped gilded foot ring
   const footPts = [];
   for (let i = 0; i < 48; i++) {
     const a = (i / 48) * PI * 2;
     const r = 0.065 * (1 + 0.024 * cos(a * 8));
     footPts.push(new T.Vector3(cos(a) * r, 0.006 + 0.0014 * cos(a * 8), sin(a) * r));
   }
-  const footTrim = new T.Mesh(
+  sugarJarGroup.add(new T.Mesh(
     new T.TubeGeometry(new T.CatmullRomCurve3(footPts, true), 48, 0.0024, 6, true),
     giltGoldMat
-  );
-  sugarJarGroup.add(footTrim);
+  ));
 
-  // B. Sculpted Ornate Vintage Gold Double Ear Handles (left & right, scroll volutes & thumb rest!)
+  // Ornate Vintage Gold Double Ear Handles
   for (const sx of [-1, 1]) {
     const earGrp = new T.Group();
     const earCurve = new T.CatmullRomCurve3([
@@ -472,23 +447,19 @@ function buildMintSugarJar(parent, { software, shadow }) {
       new T.Vector3(sx * 0.084, 0.032, 0),
     ]);
     const earGeo = new T.TubeGeometry(earCurve, 28, 0.0078, 10, false);
-    // Subtle organic rib tapering on handle profile
     const ePos = earGeo.attributes.position;
-    for (let i = 0; i < ePos.count; i++) {
-      ePos.setZ(i, ePos.getZ(i) * 1.12);
-    }
+    for (let i = 0; i < ePos.count; i++) ePos.setZ(i, ePos.getZ(i) * 1.12);
     earGeo.computeVertexNormals();
     const earMesh = new T.Mesh(earGeo, giltGoldMat);
     earMesh.castShadow = true;
     earMesh.userData.action = 'toggleLid';
     earGrp.add(earMesh);
 
-    // Ornate rococo scroll volutes & thumb-rest curls matching reference 2 & 3
     for (const [hx, hy, rx, ry, rz] of [
-      [0.095, 0.112, 0.011, 0.014, 0.011], // upper scroll volute
-      [0.125, 0.114, 0.010, 0.009, 0.010], // crest thumb-rest bump
-      [0.133, 0.096, 0.009, 0.012, 0.011], // outer mid acanthus curl
-      [0.092, 0.033, 0.010, 0.012, 0.011], // lower scroll attachment
+      [0.095, 0.112, 0.011, 0.014, 0.011],
+      [0.125, 0.114, 0.010, 0.009, 0.010],
+      [0.133, 0.096, 0.009, 0.012, 0.011],
+      [0.092, 0.033, 0.010, 0.012, 0.011],
     ]) {
       const vol = new T.Mesh(new T.SphereGeometry(1, 10, 10), giltGoldMat);
       vol.position.set(sx * hx, hy, 0);
@@ -499,20 +470,18 @@ function buildMintSugarJar(parent, { software, shadow }) {
     sugarJarGroup.add(earGrp);
   }
 
-  // C. Separate Removable Domed Mint Lid + Sculpted Gilded Open-Arch Finial (`lidGroup`)
+  // Separate Removable Domed Lid (`lidGroup`)
   const lidGroup = new T.Group();
   lidGroup.name = 'lidGroup';
-  lidGroup.position.set(0, 0.125, 0); // closed resting Y on jar mouth
+  lidGroup.position.set(0, 0.125, 0);
   sugarJarGroup.add(lidGroup);
 
-  // Inner white porcelain flange that seats snugly inside the jar opening (visible in Photo 3!)
   const flangeMat = new T.MeshStandardMaterial({ color: '#f3f0e8', roughness: 0.26, metalness: 0.02 });
   const flange = new T.Mesh(new T.CylinderGeometry(0.066, 0.063, 0.016, 36), flangeMat);
   flange.position.y = -0.007;
   flange.userData.action = 'toggleLid';
   lidGroup.add(flange);
 
-  // Rounded 8-lobe fluted mint-green porcelain dome
   const domeProfile = [
     [0.079, 0.000],
     [0.077, 0.012],
@@ -540,14 +509,12 @@ function buildMintSugarJar(parent, { software, shadow }) {
   domeMesh.userData.action = 'toggleLid';
   lidGroup.add(domeMesh);
 
-  // Gold edge trim encircling the lid rim
   const lidRim = new T.Mesh(new T.TorusGeometry(0.0785, 0.0032, 8, 48), giltGoldMat);
   lidRim.rotation.x = PI / 2;
   lidRim.position.y = 0.003;
   lidRim.userData.action = 'toggleLid';
   lidGroup.add(lidRim);
 
-  // Sculpted gilded open teardrop / arch finial handle on top of lid (exact match to Photo 2 & 3!)
   const finialCollar = new T.Mesh(new T.CylinderGeometry(0.016, 0.020, 0.008, 20), giltGoldMat);
   finialCollar.position.y = 0.066;
   finialCollar.userData.action = 'toggleLid';
@@ -571,14 +538,12 @@ function buildMintSugarJar(parent, { software, shadow }) {
   finialArch.userData.action = 'toggleLid';
   lidGroup.add(finialArch);
 
-  // Tiny pointed rococo crest bud atop the finial arch
   const crestTip = new T.Mesh(new T.SphereGeometry(1, 10, 10), giltGoldMat);
   crestTip.position.set(0, 0.125, 0);
   crestTip.scale.set(0.0055, 0.0095, 0.0055);
   crestTip.userData.action = 'toggleLid';
   lidGroup.add(crestTip);
 
-  // Soft gold highlight ring around jar base (used for gentle flash guidance when user clicks tongs before opening lid!)
   const guideHaloMat = new T.MeshBasicMaterial({
     color: '#ffe399',
     transparent: true,
@@ -591,8 +556,9 @@ function buildMintSugarJar(parent, { software, shadow }) {
   guideHalo.position.y = 0.005;
   sugarJarGroup.add(guideHalo);
 
-  // D. 8 Crystalline White Sugar Cubes inside the hollow jar (only revealed once lid opens!)
-  const cubeGeo = new RoundedBoxGeometry(0.025, 0.022, 0.025, 3, 0.0032);
+  // 8 Crystalline White Sugar Cubes (width = 0.025, height = 0.022, depth = 0.025)
+  const CUBE_WIDTH = 0.025;
+  const cubeGeo = new RoundedBoxGeometry(CUBE_WIDTH, 0.022, CUBE_WIDTH, 3, 0.0032);
   const cubeMat = new T.MeshStandardMaterial({
     color: '#fffdf8',
     map: sugarTex,
@@ -604,17 +570,16 @@ function buildMintSugarJar(parent, { software, shadow }) {
     emissiveIntensity: 0.08,
   });
 
-  // 2 neat tucked layers inside jar interior (y = 0.036..0.084, completely below closed lid at y=0.125!)
   const cubeSlots = [
-    // Upper layer (grabbed first — clearly visible right inside the open mouth!)
-    [0.015, 0.082, 0.014, 0.28],
-    [-0.022, 0.080, 0.018, -0.42],
-    [0.004, 0.082, -0.022, 0.55],
-    [-0.024, 0.076, -0.016, 0.15],
-    // Lower layer
+    // Top layer (highest cubes picked first!)
+    [0.015, 0.084, 0.014, 0.28],
+    [-0.022, 0.082, 0.018, -0.42],
+    [0.004, 0.083, -0.022, 0.55],
+    [-0.024, 0.079, -0.016, 0.15],
+    // Bottom layer
     [0.024, 0.056, -0.008, -0.25],
-    [-0.018, 0.054, 0.002, 0.48],
-    [0.006, 0.055, 0.024, -0.62],
+    [-0.018, 0.055, 0.002, 0.48],
+    [0.006, 0.054, 0.024, -0.62],
     [-0.002, 0.052, -0.026, 0.12],
   ];
 
@@ -632,7 +597,6 @@ function buildMintSugarJar(parent, { software, shadow }) {
     return m;
   });
 
-  // Soft tabletop contact shadow under sugar jar
   if (shadow) shadow(sugarJarGroup, 0, 0.002, 0, 0.26, 0.26);
 
   return {
@@ -641,21 +605,21 @@ function buildMintSugarJar(parent, { software, shadow }) {
     jarCubes,
     cubeGeo,
     cubeMat,
+    cubeWidth: CUBE_WIDTH,
     guideHaloMat,
-    jarBodyMat,
   };
 }
+
+// ── 3. Cut-Crystal Glass Dish + Clean Local-Axis Articulated Silver Tongs ────
 
 function buildCrystalDishAndTongs(parent, { software, shadow, cubeGeo, cubeMat }) {
   const glassDishGroup = new T.Group();
   glassDishGroup.name = 'glassDishGroup';
   parent.add(glassDishGroup);
 
-  const starColorTex = makeCrystalStarburstTex(false);
   const starBumpTex = makeCrystalStarburstTex(true);
   const engraveTex = makeSilverEngraveTex();
 
-  // Crystal cut-glass material (full physical refraction on real GPU, crystal-clear glass on software WebGL)
   const crystalMat = software
     ? new T.MeshPhysicalMaterial({
         color: '#f5faff',
@@ -689,7 +653,6 @@ function buildCrystalDishAndTongs(parent, { software, shadow, cubeGeo, cubeMat }
       });
   crystalMat.userData.keepMetal = true;
 
-  // Bright gleaming antique sterling silver (rim, filigree side handle, sugar tongs — NEVER dull matte grey!)
   const sterlingSilverMat = new T.MeshPhysicalMaterial({
     color: '#f2f5fa',
     metalness: software ? 0.62 : 0.94,
@@ -707,15 +670,15 @@ function buildCrystalDishAndTongs(parent, { software, shadow, cubeGeo, cubeMat }
   engravedSilverMat.bumpScale = 0.008;
   engravedSilverMat.userData.keepMetal = true;
 
-  // A. Oval-Round Shallow Cut-Crystal Glass Dish (LatheGeometry with thick rounded rim)
+  // Oval-Round Shallow Cut-Crystal Glass Dish
   const dishProfile = [
     [0.002, 0.003],
-    [0.068, 0.003], // flat cut-star bottom base
+    [0.068, 0.003],
     [0.075, 0.008],
-    [0.092, 0.026], // flaring crystal wall
-    [0.100, 0.039], // thick rounded rim outer
+    [0.092, 0.026],
+    [0.100, 0.039],
     [0.095, 0.043],
-    [0.088, 0.039], // inner wall lip
+    [0.088, 0.039],
     [0.072, 0.016],
     [0.060, 0.010],
     [0.002, 0.009],
@@ -725,18 +688,15 @@ function buildCrystalDishAndTongs(parent, { software, shadow, cubeGeo, cubeMat }
   const dPos = dishGeo.attributes.position;
   const dUv = dishGeo.attributes.uv;
   for (let i = 0; i < dPos.count; i++) {
-    const x = dPos.getX(i);
-    const z = dPos.getZ(i);
-    dUv.setXY(i, 0.5 + x / 0.21, 0.5 + z / 0.21);
+    dUv.setXY(i, 0.5 + dPos.getX(i) / 0.21, 0.5 + dPos.getZ(i) / 0.21);
   }
   dishGeo.computeVertexNormals();
   const dishMesh = new T.Mesh(dishGeo, crystalMat);
   dishMesh.scale.set(1.07, 1.0, 0.95);
-  dishMesh.castShadow = false;
   dishMesh.receiveShadow = true;
   glassDishGroup.add(dishMesh);
 
-  // Crisp etched 12-point cut-crystal starburst medallion floor inside the dish (transparent background + bright cut-crystal facets!)
+  // Etched 12-point starburst medallion floor
   const starAlphaTex = makeTex(512, 512, (g, w, h) => {
     const cx = w / 2, cy = h / 2;
     g.clearRect(0, 0, w, h);
@@ -776,20 +736,22 @@ function buildCrystalDishAndTongs(parent, { software, shadow, cubeGeo, cubeMat }
     g.arc(cx, cy, 22, 0, PI * 2);
     g.fill();
   });
-  const starDiskMat = new T.MeshBasicMaterial({
-    color: '#ffffff',
-    map: starAlphaTex,
-    transparent: true,
-    opacity: software ? 0.82 : 0.65,
-    depthWrite: false,
-  });
-  const starDisk = new T.Mesh(new T.CircleGeometry(0.072, 36), starDiskMat);
+  const starDisk = new T.Mesh(
+    new T.CircleGeometry(0.072, 36),
+    new T.MeshBasicMaterial({
+      color: '#ffffff',
+      map: starAlphaTex,
+      transparent: true,
+      opacity: software ? 0.82 : 0.65,
+      depthWrite: false,
+    })
+  );
   starDisk.rotation.x = -PI / 2;
   starDisk.position.y = 0.0115;
   starDisk.scale.set(1.06, 0.94, 1);
   glassDishGroup.add(starDisk);
 
-  // B. Gleaming Silver Rim Collar Encircling the Dish Lip
+  // Polished Silver Rim Collar + Vintage Silver Filigree Shell Handle on Left (-X)
   const silverRim = new T.Mesh(new T.TorusGeometry(0.0975, 0.0068, 12, 56), sterlingSilverMat);
   silverRim.rotation.x = PI / 2;
   silverRim.scale.set(1.07, 0.95, 1.0);
@@ -797,7 +759,6 @@ function buildCrystalDishAndTongs(parent, { software, shadow, cubeGeo, cubeMat }
   silverRim.castShadow = true;
   glassDishGroup.add(silverRim);
 
-  // C. Vintage Silver Filigree Shell Handle on Left End (-X, exact match to Photo 4 & 5!)
   const handleGrp = new T.Group();
   handleGrp.position.set(-0.104, 0.041, 0);
   glassDishGroup.add(handleGrp);
@@ -815,7 +776,6 @@ function buildCrystalDishAndTongs(parent, { software, shadow, cubeGeo, cubeMat }
   filigreeArch.castShadow = true;
   handleGrp.add(filigreeArch);
 
-  // Central Rococo shell fan & filigree beads on handle crest
   for (let k = -2; k <= 2; k++) {
     const rib = new T.Mesh(new T.SphereGeometry(1, 8, 8), sterlingSilverMat);
     rib.position.set(-0.031 - cos(k * 0.35) * 0.005, 0.011, k * 0.0085);
@@ -829,102 +789,123 @@ function buildCrystalDishAndTongs(parent, { software, shadow, cubeGeo, cubeMat }
     handleGrp.add(curl);
   }
 
-  // D. 3 Decorative Spare White Sugar Cubes tucked inside the left side of the crystal dish
+  // 3 Decorative Spare White Sugar Cubes tucked inside the left side of the dish
   for (const [sx, sy, sz, ry] of [
-    [-0.038, 0.023, -0.016, 0.32],
-    [-0.018, 0.023, -0.036, -0.45],
-    [-0.042, 0.023, 0.016, 0.78],
+    [-0.042, 0.023, -0.016, 0.32],
+    [-0.020, 0.023, -0.038, -0.45],
+    [-0.046, 0.023, 0.018, 0.78],
   ]) {
     const spare = new T.Mesh(cubeGeo, cubeMat);
     spare.position.set(sx, sy, sz);
     spare.rotation.y = ry;
-    spare.scale.setScalar(0.86);
+    spare.scale.setScalar(0.84);
     spare.castShadow = true;
     glassDishGroup.add(spare);
   }
 
-  // E. Interactive Vintage Silver U-Shaped Sugar Tongs (`sugarTongs`, separate articulated group!)
-  const sugarTongs = new T.Group();
-  sugarTongs.name = 'sugarTongs';
-  // Origin of `sugarTongs` is at the center of the gripping tips so positioning over a cube is effortless & exact!
-  // U-bow sits at +X (~0.155m back), gripping tips sit at X = 0 (open width ±0.024m along Z).
-  const tongsLen = 0.155;
+  // ── Articulated Silver Sugar Tongs (`tongsRoot`) ──────────────────────────
+  // UNIFIED LOCAL COORDINATE CONVENTION (NEVER GUESS EULERS!):
+  //   • tongsRoot origin (0, 0, 0) : U-shaped spring handle bow (tail)
+  //   • Local -Y axis (0, -1, 0)   : Tongs tip direction (y = 0 at U-bow → y = -TONGS_LEN at tips)
+  //   • Local ±X axis              : Left (-X) & Right (+X) articulated arms
+  //   • Local Z rotation           : Arm open/close pinch axis (left +Z closes, right -Z closes → pivot.rotation.z = sx * spread)
+  //   • gripPoint (0, -0.153, 0)   : Exact midpoint between the two flared gripping pads (lowest tip edge at y = -0.167)
+  //   • holdPoint (0, -0.058, 0)   : Upper-middle grip section where fingers pinch the tongs
+  const TONGS_LEN = 0.165;
+  const GRIP_Y = -0.153;
+  const HOLD_Y = -0.058;
 
-  // Curved spring U-bow loop at back (+X) connecting the two hinged arms
+  const tongsRoot = new T.Group();
+  tongsRoot.name = 'sugarTongs';
+
+  const tongsMeshHolder = new T.Group();
+  tongsMeshHolder.name = 'tongsMeshHolder';
+  tongsRoot.add(tongsMeshHolder);
+
+  // Invisible reference anchors inside tongsRoot
+  const gripPoint = new T.Object3D();
+  gripPoint.name = 'gripPoint';
+  gripPoint.position.set(0, GRIP_Y, 0);
+  tongsRoot.add(gripPoint);
+
+  const holdPoint = new T.Object3D();
+  holdPoint.name = 'holdPoint';
+  holdPoint.position.set(0, HOLD_Y, 0);
+  tongsRoot.add(holdPoint);
+
+  // Spring U-bow tail centered at y = 0, arching upward slightly to y = +0.012 and connecting ±X arm hinges at y = -0.016
   const uBowCurve = new T.CatmullRomCurve3([
-    new T.Vector3(tongsLen - 0.020, 0, -0.013),
-    new T.Vector3(tongsLen + 0.004, 0, -0.012),
-    new T.Vector3(tongsLen + 0.016, 0, 0.000),
-    new T.Vector3(tongsLen + 0.004, 0, 0.012),
-    new T.Vector3(tongsLen - 0.020, 0, 0.013),
+    new T.Vector3(-0.013, -0.018, 0),
+    new T.Vector3(-0.012, 0.002, 0),
+    new T.Vector3(0.000, 0.012, 0),
+    new T.Vector3(0.012, 0.002, 0),
+    new T.Vector3(0.013, -0.018, 0),
   ]);
-  const uBowGeo = new T.TubeGeometry(uBowCurve, 20, 0.0046, 8, false);
+  const uBowGeo = new T.TubeGeometry(uBowCurve, 22, 0.0044, 8, false);
   const uPos = uBowGeo.attributes.position;
   for (let i = 0; i < uPos.count; i++) {
-    uPos.setY(i, uPos.getY(i) * 1.85); // graceful flat-ribbon spring steel profile
+    uPos.setZ(i, uPos.getZ(i) * 1.85); // flat vintage spring-ribbon profile along Z
   }
   uBowGeo.computeVertexNormals();
   const uBowMesh = new T.Mesh(uBowGeo, engravedSilverMat);
   uBowMesh.castShadow = true;
   uBowMesh.userData.action = 'pickTongs';
-  sugarTongs.add(uBowMesh);
+  tongsMeshHolder.add(uBowMesh);
 
-  // Two articulated arms pivoted at the spring U-bow so they genuinely pinch inward & open wide!
+  // Two articulated arms along -Y, separated along ±X, hinged at y = -0.016 to rotate around local Z!
   const armPivots = [];
-  for (const sz of [-1, 1]) {
+  const armHingeY = -0.016;
+  const shaftLen = TONGS_LEN - 0.036; // 0.129m slender engraved shaft
+  for (const sx of [-1, 1]) {
     const pivot = new T.Group();
-    pivot.position.set(tongsLen - 0.016, 0, sz * 0.0125);
-    sugarTongs.add(pivot);
+    pivot.name = sx < 0 ? 'leftArmPivot' : 'rightArmPivot';
+    pivot.position.set(sx * 0.013, armHingeY, 0);
+    tongsMeshHolder.add(pivot);
 
-    // Slender engraved silver arm shaft running from pivot (x=0) to tip (x=-(tongsLen-0.016))
-    const shaftLen = tongsLen - 0.024;
+    // Slender engraved arm shaft descending along -Y with slight natural outward flare
     const shaft = new T.Mesh(
-      new RoundedBoxGeometry(shaftLen, 0.012, 0.0036, 2, 0.0012),
+      new RoundedBoxGeometry(0.0036, shaftLen, 0.012, 2, 0.0012),
       engravedSilverMat
     );
-    shaft.position.set(-shaftLen * 0.5, 0, sz * 0.0045);
-    shaft.rotation.y = sz * -0.065;
+    shaft.position.set(sx * 0.0045, -shaftLen * 0.5, 0);
+    shaft.rotation.z = sx * 0.048;
     shaft.castShadow = true;
     shaft.userData.action = 'pickTongs';
     pivot.add(shaft);
 
-    // Flared spoon/paddle gripping tip with fine serrated inner ridges (matches Photo 4 & 5!)
+    // Flared spoon/paddle gripping pad centered around local y = -0.137 (tongsRoot y = -0.153 = GRIP_Y)
+    // Inner face at rest sits at x ≈ sx * (0.013 + 0.0072 - 0.0019) = sx * 0.0183 (total rest gap ≈ 0.0366m)
     const paddle = new T.Mesh(
-      new RoundedBoxGeometry(0.028, 0.017, 0.0038, 2, 0.0015),
+      new RoundedBoxGeometry(0.0038, 0.028, 0.017, 2, 0.0014),
       sterlingSilverMat
     );
-    paddle.position.set(-shaftLen - 0.008, 0, sz * 0.0085);
-    paddle.rotation.y = sz * 0.14; // slightly cupped inward to cradle sugar cube cleanly
+    paddle.position.set(sx * 0.0072, -(shaftLen + 0.008), 0);
+    paddle.rotation.z = sx * -0.08; // cupped slightly inward to cradle sugar cube cleanly
     paddle.castShadow = true;
     paddle.userData.action = 'pickTongs';
     pivot.add(paddle);
 
-    // Inner subtle anti-slip ribs on each gripping pad
+    // Subtle inner anti-slip grip ribs facing the sugar cube
     for (let r = -1; r <= 1; r++) {
-      const rib = new T.Mesh(new T.BoxGeometry(0.0022, 0.012, 0.0016), sterlingSilverMat);
-      rib.position.set(-shaftLen - 0.008 + r * 0.006, 0, sz * 0.0062);
+      const rib = new T.Mesh(new T.BoxGeometry(0.0014, 0.0022, 0.012), sterlingSilverMat);
+      rib.position.set(sx * 0.0052, -(shaftLen + 0.008) + r * 0.006, 0);
       rib.userData.action = 'pickTongs';
       pivot.add(rib);
     }
 
-    armPivots.push({ pivot, sign: sz });
+    armPivots.push({ pivot, sign: sx });
   }
 
-  // Anchor point directly between the two gripping tips (held sugar cube attaches here!)
-  const tongsTipAnchor = new T.Group();
-  tongsTipAnchor.position.set(-0.002, 0, 0);
-  sugarTongs.add(tongsTipAnchor);
-
-  // Generous invisible touch/mouse hitbox around the tongs so clicking is always effortless
+  // Generous invisible hitbox covering the full tongs silhouette for easy desktop/touch clicks
   const tongsHit = new T.Mesh(
-    new T.BoxGeometry(0.19, 0.045, 0.075),
+    new T.BoxGeometry(0.072, TONGS_LEN + 0.03, 0.042),
     new T.MeshBasicMaterial({ visible: false })
   );
-  tongsHit.position.set(0.075, 0, 0);
+  tongsHit.position.set(0, -TONGS_LEN * 0.5, 0);
   tongsHit.userData.action = 'pickTongs';
-  sugarTongs.add(tongsHit);
+  tongsMeshHolder.add(tongsHit);
 
-  // Soft hover glow halo on dish when hovering tongs
+  // Soft hover glow halo on dish
   const tongsHoverMat = new T.MeshBasicMaterial({
     color: '#e8f5ff',
     transparent: true,
@@ -937,26 +918,28 @@ function buildCrystalDishAndTongs(parent, { software, shadow, cubeGeo, cubeMat }
   tongsHoverRing.position.y = 0.005;
   glassDishGroup.add(tongsHoverRing);
 
-  // Contact shadow under crystal dish
   if (shadow) shadow(glassDishGroup, 0, 0.002, 0, 0.24, 0.22);
 
   return {
     glassDishGroup,
-    sugarTongs,
+    tongsRoot,
+    gripPoint,
+    holdPoint,
     armPivots,
-    tongsTipAnchor,
     tongsHoverMat,
-    sterlingSilverMat,
+    tongsLen: TONGS_LEN,
   };
 }
 
-// ── 3. Main Export: Complete Models + State Machine + Audio + VFX + UI ───────
+// ── 4. Main Export: Models + Quaternion-Exact 6-Phase Trajectory & State Machine ─
 
 export function buildSugarRitual({
   table,
   camera,
   canvas,
   cocoaMugGroup,
+  cocoaLiquidMesh,
+  cocoaInnerRadius = 0.12,
   getCocoaLiquidY,
   isCocoaHeld,
   travel,
@@ -966,42 +949,156 @@ export function buildSugarRitual({
   software,
   onHint,
 }) {
-  // Subtle warm local specular light over the tea-service triangle (dish + jar + cocoa mug)
+  // Subtle warm local specular glint over dish + jar + cocoa mug
   const teaGlintLight = new T.PointLight('#fff1d6', software ? 0.55 : 0.85, 1.75, 1.6);
   teaGlintLight.position.set(0.22, 1.24, -0.26);
   table.add(teaGlintLight);
 
-  // 1. Place Mint-Green Gilded Sugar Jar (replaces old white jar at table local (0.36, 0.715, -0.45))
+  // 1. Mint-Green Gilded Sugar Jar
   const {
     sugarJarGroup,
     lidGroup,
     jarCubes,
     cubeGeo,
     cubeMat,
+    cubeWidth,
     guideHaloMat,
   } = buildMintSugarJar(table, { software, shadow });
   sugarJarGroup.position.set(0.36, 0.715, -0.45);
   sugarJarGroup.rotation.y = -0.18;
 
-  // 2. Place Crystal Cut-Glass Dish & Silver Sugar Tongs (replaces old mini wicker basket at (-0.34, 0.715, -0.44))
+  // 2. Cut-Crystal Glass Dish & Articulated Silver Tongs (`tongsRoot`)
   const {
     glassDishGroup,
-    sugarTongs,
+    tongsRoot,
+    gripPoint,
+    holdPoint,
     armPivots,
-    tongsTipAnchor,
     tongsHoverMat,
   } = buildCrystalDishAndTongs(table, { software, shadow, cubeGeo, cubeMat });
   glassDishGroup.position.set(-0.34, 0.715, -0.44);
   glassDishGroup.rotation.y = 0.24;
 
-  // Attach `sugarTongs` to `table` so it can glide smoothly across dish, sugar jar & cocoa mug in unified table space!
-  table.add(sugarTongs);
-  const tongsRestPos = new T.Vector3(-0.325, 0.757, -0.435); // tips resting inside crystal dish, bow over right rim
-  const tongsRestQuat = new T.Quaternion().setFromEuler(new T.Euler(0.08, 0.42, 0.14, 'YXZ'));
-  sugarTongs.position.copy(tongsRestPos);
-  sugarTongs.quaternion.copy(tongsRestQuat);
+  // Attach tongsRoot directly to `table` (world-aligned parent with identity rotation!)
+  table.add(tongsRoot);
 
-  // 3. Tag existing Hot Cocoa Mug (`cocoaMugGroup`) with a warm golden hover halo ring!
+  // ── Standard Pose Constants & Exact Quaternion Constructors ───────────────
+  // Local convention: localTipDir = (0, -1, 0), arms along ±X, pinch around local Z.
+  const LOCAL_TIP_DIR = new T.Vector3(0, -1, 0);
+  const WORLD_DOWN = new T.Vector3(0, -1, 0);
+  const WORLD_UP = new T.Vector3(0, 1, 0);
+  const GRIP_LOCAL = gripPoint.position.clone(); // (0, -0.153, 0)
+
+  // Arm spread angles (pivot.rotation.z = sx * spreadAngle):
+  //   • REST_SPREAD     =  0.000 rad → natural ~36.6mm gap resting on dish
+  //   • APPROACH_SPREAD = +0.022 rad → slightly wider (~43mm) while descending over cube
+  //   • CLAMP_SPREAD    = -0.044 rad → inner pad gap ≈ 0.95 × 25mm = 23.75mm (snug kiss on cube sides!)
+  //   • RELEASE_SPREAD  = +0.042 rad → wide open (~49mm, ~1.9× cube width) releasing cube cleanly
+  const REST_SPREAD = 0.0;
+  const APPROACH_SPREAD = 0.022;
+  const CLAMP_SPREAD = -0.044;
+  const RELEASE_SPREAD = 0.042;
+  let currentSpread = REST_SPREAD;
+
+  function setArmSpread(angle) {
+    currentSpread = angle;
+    for (const { pivot, sign } of armPivots) {
+      pivot.rotation.z = sign * angle;
+    }
+  }
+
+  // Pose 1: Dish Resting Pose (`restPos`, `restQuat`)
+  // Tips sit gently inside the crystal dish at (-0.335, 0.735, -0.435);
+  // U-bow tail rests gently over the right silver rim at (-0.194, 0.788, -0.495) → ~19° natural lean!
+  const restTailPos = new T.Vector3(-0.194, 0.788, -0.495);
+  const restTipsPos = new T.Vector3(-0.335, 0.735, -0.435);
+  const restTipDir = restTipsPos.clone().sub(restTailPos).normalize();
+  const restUpAxis = restTipDir.clone().negate(); // local +Y points opposite tip direction
+  const restSideX = new T.Vector3().crossVectors(WORLD_UP, restUpAxis).normalize(); // arms sit side-by-side horizontally!
+  const restFwdZ = new T.Vector3().crossVectors(restSideX, restUpAxis).normalize();
+  const restBasis = new T.Matrix4().makeBasis(restSideX, restUpAxis, restFwdZ);
+  const restQuat = new T.Quaternion().setFromRotationMatrix(restBasis);
+  const restPos = restTailPos.clone();
+
+  tongsRoot.position.copy(restPos);
+  tongsRoot.quaternion.copy(restQuat);
+  setArmSpread(REST_SPREAD);
+
+  // Base vertical tip-down quaternion via setFromUnitVectors (NEVER accumulates Euler angles!)
+  const qDownBase = new T.Quaternion().setFromUnitVectors(LOCAL_TIP_DIR, WORLD_DOWN);
+  const qFaceCamYaw = new T.Quaternion().setFromAxisAngle(WORLD_UP, 0.16);
+  const qVerticalBase = new T.Quaternion().multiplyQuaternions(qFaceCamYaw, qDownBase);
+
+  // Pose 2: Carry / Grab Pose (`carryQuat`) — tips strictly downward with gentle 10°–16° natural tilt (NEVER sideways!)
+  function makeCarryQuat(tiltRad = 0.21, travelDirWorld = null) {
+    const clampedTilt = max(0, min(0.28, tiltRad)); // hard cap ≤ 16° (strictly < 18°)
+    let tiltAxis = new T.Vector3(0.25, 0, 1).normalize(); // gentle natural hand-held lean
+    if (travelDirWorld && travelDirWorld.lengthSq() > 1e-5) {
+      const horiz = new T.Vector3(travelDirWorld.x, 0, travelDirWorld.z);
+      if (horiz.lengthSq() > 1e-5) {
+        horiz.normalize();
+        // Tilt slightly forward toward travel direction (cross(WORLD_UP, horiz) tilts -Y backward or forward gently)
+        tiltAxis = new T.Vector3().crossVectors(horiz, WORLD_UP).normalize();
+      }
+    }
+    const qTilt = new T.Quaternion().setFromAxisAngle(tiltAxis, clampedTilt);
+    return new T.Quaternion().multiplyQuaternions(qTilt, qVerticalBase);
+  }
+
+  // Pose 3: Cocoa Drop Pose (`dropQuat`) — virtually pure vertical tip-down (~5° poise) cleanly suspended above cocoa!
+  function makeDropQuat() {
+    const qTinyTilt = new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 0, 1), 0.085); // ~4.9°
+    return new T.Quaternion().multiplyQuaternions(qTinyTilt, qVerticalBase);
+  }
+
+  const defaultCarryQuat = makeCarryQuat(0.20);
+  const dropPoseQuat = makeDropQuat();
+
+  // Exact world-space root solver: places `gripPoint` at `targetWorld` given `rootWorldQuat`!
+  // tongsRoot.position = targetWorld - (GRIP_LOCAL rotated by rootWorldQuat)
+  const _tmpGripOffset = new T.Vector3();
+  const _tmpRootWorld = new T.Vector3();
+  function computeRootLocalForGripWorld(targetWorld, rootWorldQuat, outLocal = new T.Vector3()) {
+    _tmpGripOffset.copy(GRIP_LOCAL).applyQuaternion(rootWorldQuat);
+    _tmpRootWorld.copy(targetWorld).sub(_tmpGripOffset);
+    outLocal.copy(_tmpRootWorld);
+    table.worldToLocal(outLocal);
+    return outLocal;
+  }
+
+  function getGripWorldPos(out = new T.Vector3()) {
+    tongsRoot.updateMatrixWorld(true);
+    return gripPoint.getWorldPosition(out);
+  }
+
+  // Compute exact world-space cocoa liquid center & surface Y from `cocoaLiquidMesh` / `cocoaMugGroup`!
+  function getCocoaLiquidWorldInfo() {
+    const liquidLocalY = getCocoaLiquidY ? getCocoaLiquidY() : 0.193;
+    const liquidCenterWorld = new T.Vector3(0, liquidLocalY, 0);
+    if (cocoaMugGroup) {
+      cocoaMugGroup.updateMatrixWorld(true);
+      cocoaMugGroup.localToWorld(liquidCenterWorld);
+      if (cocoaLiquidMesh) {
+        cocoaLiquidMesh.updateMatrixWorld(true);
+        const box = new T.Box3().setFromObject(cocoaLiquidMesh);
+        if (Number.isFinite(box.max.y) && box.max.y > 0.2) {
+          liquidCenterWorld.y = box.max.y;
+        }
+      }
+    } else {
+      table.updateMatrixWorld(true);
+      liquidCenterWorld.set(0.63, 0.715 + liquidLocalY, -0.22);
+      table.localToWorld(liquidCenterWorld);
+    }
+    return {
+      liquidCenterWorld,
+      liquidSurfaceY: liquidCenterWorld.y,
+      liquidLocalY,
+      innerRadius: cocoaInnerRadius,
+    };
+  }
+
+  // 3. Tag Hot Cocoa Mug (`cocoaMugGroup`) + Warm Hover Halo + 3-Cube Sweet Steam Reward
   if (cocoaMugGroup) {
     cocoaMugGroup.name = 'cocoaMugGroup';
     cocoaMugGroup.userData.action = 'dropCocoa';
@@ -1018,7 +1115,6 @@ export function buildSugarRitual({
   cocoaHalo.position.y = 0.228;
   if (cocoaMugGroup) cocoaMugGroup.add(cocoaHalo);
 
-  // Extra sweet-cocoa steam particles (unlocked after adding 3 sugar cubes!)
   const sweetSteamTex = makeTex(64, 64, (g, w, h) => {
     const gr = g.createRadialGradient(w / 2, h / 2, 2, w / 2, h / 2, w / 2);
     gr.addColorStop(0, 'rgba(255,248,236,0.72)');
@@ -1045,7 +1141,7 @@ export function buildSugarRitual({
     });
   }
 
-  // ── 4. Web Audio Synthesis (Zero external files!) ──────────────────────────
+  // ── 5. Web Audio Synthesis ────────────────────────────────────────────────
   function playPorcelainClink(opening = true) {
     const pair = audio?.();
     if (!pair) return;
@@ -1089,7 +1185,6 @@ export function buildSugarRitual({
     if (!pair) return;
     const [ac, master] = pair;
     const now = ac.currentTime;
-    // Soft liquid bubble "plop" sweep (low→mid upward resonant pop!)
     const plop = ac.createOscillator();
     const pg = ac.createGain();
     plop.type = 'sine';
@@ -1103,7 +1198,6 @@ export function buildSugarRitual({
     plop.start(now);
     plop.stop(now + 0.2);
 
-    // Subtle porcelain cup harmonic shimmer after splash
     const ring = ac.createOscillator();
     const rg = ac.createGain();
     ring.type = 'sine';
@@ -1116,7 +1210,7 @@ export function buildSugarRitual({
     ring.stop(now + 0.35);
   }
 
-  // ── 5. Splash VFX Pool (Ripples + Cocoa Droplets + Dissolving Cubes) ──────
+  // ── 6. Splash VFX Pool (Ripples + Cocoa Droplets + Dissolving Cubes) ──────
   const activeRipples = [];
   const activeDroplets = [];
   const activeDissolves = [];
@@ -1128,9 +1222,8 @@ export function buildSugarRitual({
     metalness: 0.05,
   });
 
-  function spawnCocoaSplash(liquidLocalY) {
+  function spawnCocoaSplash(liquidLocalY, impactX = 0, impactZ = 0) {
     if (!cocoaMugGroup) return;
-    // 3 expanding translucent cocoa ripples
     for (let i = 0; i < 3; i++) {
       const mat = new T.MeshBasicMaterial({
         color: '#e8c4a0',
@@ -1141,18 +1234,17 @@ export function buildSugarRitual({
       });
       const ring = new T.Mesh(new T.RingGeometry(0.012, 0.020, 32), mat);
       ring.rotation.x = -PI / 2;
-      ring.position.set(0, liquidLocalY + 0.003 + i * 0.0005, 0);
+      ring.position.set(impactX, liquidLocalY + 0.003 + i * 0.0005, impactZ);
       cocoaMugGroup.add(ring);
       activeRipples.push({ mesh: ring, mat, age: -i * 0.14, life: 0.92 });
     }
 
-    // 7 tiny parabolic cocoa droplets splashing upward & falling back in
     const rRand = makeRand((performance.now() | 0) + 19);
     for (let i = 0; i < 7; i++) {
       const a = (i / 7) * PI * 2 + (rRand() - 0.5) * 0.4;
       const spd = 0.12 + rRand() * 0.14;
       const drop = new T.Mesh(dropletGeo, dropletMat);
-      drop.position.set(cos(a) * 0.012, liquidLocalY + 0.005, sin(a) * 0.012);
+      drop.position.set(impactX + cos(a) * 0.012, liquidLocalY + 0.005, impactZ + sin(a) * 0.012);
       cocoaMugGroup.add(drop);
       activeDroplets.push({
         mesh: drop,
@@ -1180,7 +1272,7 @@ export function buildSugarRitual({
     }
   }
 
-  // ── 6. Floating Mini-Controls & Contextual Hint UI ────────────────────────
+  // ── 7. Floating Mini-Controls & Contextual Hint UI ────────────────────────
   const sugarBar = document.createElement('nav');
   sugarBar.id = 'sugarbar';
   sugarBar.setAttribute('aria-label', '茶几方糖互动');
@@ -1212,11 +1304,12 @@ export function buildSugarRitual({
     sugarBar.hidden = !show;
   }
 
-  // ── 7. Explicit DeltaTime State Machine ───────────────────────────────────
+  // ── 8. Token-Guarded 6-Phase State Machine ────────────────────────────────
   // States:
-  // 'idle' | 'lidOpening' | 'lidOpen' | 'lidClosing' |
-  // 'tongsPicking' | 'tongsPicked' | 'grabbingCube' |
-  // 'cubeGrabbed' | 'dropping' | 'tongsReturning'
+  //   'idle' | 'lidOpening' | 'lidOpen' | 'lidClosing' |
+  //   'tongsPicking' | 'tongsPicked' |
+  //   'flying' | 'descending' | 'clamping' | 'lifting' |
+  //   'cubeGrabbed' | 'carrying' | 'dropping' | 'returning'
   let state = 'idle';
   let lidOpen = false;
   let autoMode = false;
@@ -1224,34 +1317,27 @@ export function buildSugarRitual({
   let sweetBonusActive = false;
   let jarFlashTimer = 0;
   let hoveredAction = null;
-  let anim = null; // current deltaTime tween/sequence object
+  let animToken = 0; // incremented on every reset / override so stale callbacks NEVER fire!
+  let activeTween = null;
   let heldCube = null;
-  let tongsArmAngle = 0; // 0 = natural resting open, >0 = squeezed closed, <0 = wide open
+  let fallingCube = null;
 
-  // Lid poses (local to sugarJarGroup)
   const lidClosedPos = new T.Vector3(0, 0.125, 0);
   const lidClosedEuler = new T.Euler(0, 0, 0);
-  // Rests cleanly on the open tabletop behind-right of the jar (table local ~(0.51, 0.727, -0.59))
   const lidOpenPos = new T.Vector3(0.158, 0.015, -0.145);
   const lidOpenEuler = new T.Euler(0, 0.18, 0);
 
-  // Reusable math vectors & drag plane
   const raycaster = new T.Raycaster();
   const pointerNDC = new T.Vector2();
   const dragPlane = new T.Plane(new T.Vector3(0, 1, 0), 0);
   const planeHitWorld = new T.Vector3();
-  const desiredTongsPos = new T.Vector3().copy(tongsRestPos);
-  const carryTongsQuat = new T.Quaternion().setFromEuler(new T.Euler(0.10, 0.35, -0.52, 'YXZ'));
-
-  function setArmPinch(angle) {
-    tongsArmAngle = angle;
-    for (const { pivot, sign } of armPivots) {
-      pivot.rotation.y = sign * angle;
-    }
-  }
+  const desiredGripWorld = new T.Vector3();
 
   function getAvailableCubes() {
-    return jarCubes.filter((c) => c.userData.available && c.visible);
+    // Always prioritize highest remaining cubes inside jar so tongs never clip lower layer first!
+    return jarCubes
+      .filter((c) => c.userData.available && c.visible)
+      .sort((a, b) => b.position.y - a.position.y);
   }
 
   function isBusyAnimating() {
@@ -1259,9 +1345,13 @@ export function buildSugarRitual({
       state === 'lidOpening' ||
       state === 'lidClosing' ||
       state === 'tongsPicking' ||
-      state === 'grabbingCube' ||
+      state === 'flying' ||
+      state === 'descending' ||
+      state === 'clamping' ||
+      state === 'lifting' ||
+      state === 'carrying' ||
       state === 'dropping' ||
-      state === 'tongsReturning'
+      state === 'returning'
     );
   }
 
@@ -1271,42 +1361,46 @@ export function buildSugarRitual({
 
   function getTableTopWorldY() {
     const v = new T.Vector3(0, 0.715, 0);
+    table.updateMatrixWorld(true);
     table.localToWorld(v);
     return v.y;
   }
 
-  function getCocoaTargetTablePos() {
-    if (!cocoaMugGroup) return new T.Vector3(0.63, 0.92, -0.22);
-    return cocoaMugGroup.position.clone();
+  // Clean single-tween runner with token safety!
+  function runTween(token, cfg) {
+    if (token !== animToken) return;
+    activeTween = { token, t: 0, ...cfg };
   }
 
+  // Lid open / close
   function startLidOpen(onComplete) {
     if (isBusyAnimating() || lidOpen) return;
     wakeScene?.();
     setControlsVisible(true);
+    const token = ++animToken;
     state = 'lidOpening';
     playPorcelainClink(true);
-    anim = {
+    runTween(token, {
       type: 'lidOpen',
-      t: 0,
-      dur: 0.78,
+      dur: 0.76,
       onComplete,
-    };
+    });
   }
 
   function startLidClose(onComplete) {
     if (isBusyAnimating() || !lidOpen) return;
     wakeScene?.();
+    const token = ++animToken;
     state = 'lidClosing';
-    anim = {
+    runTween(token, {
       type: 'lidClose',
-      t: 0,
-      dur: 0.72,
+      dur: 0.70,
       clinkPlayed: false,
       onComplete,
-    };
+    });
   }
 
+  // Pick up tongs from crystal dish into vertical tip-down `carryPose`
   function startPickTongs(onComplete) {
     if (isBusyAnimating()) return;
     if (!lidOpen) {
@@ -1322,55 +1416,142 @@ export function buildSugarRitual({
     wakeScene?.();
     setControlsVisible(true);
     playSilverClick();
+    const token = ++animToken;
     state = 'tongsPicking';
-    const targetHover = new T.Vector3(0.02, 0.99, -0.42);
-    desiredTongsPos.copy(targetHover);
-    anim = {
-      type: 'tongsPick',
-      t: 0,
-      dur: 0.45,
-      fromPos: sugarTongs.position.clone(),
-      fromQuat: sugarTongs.quaternion.clone(),
-      toPos: targetHover,
-      toQuat: carryTongsQuat.clone(),
-      onComplete,
-    };
+
+    const startGripWorld = getGripWorldPos();
+    const hoverWorld = new T.Vector3(-0.02, 0.715 + 0.25, -0.42);
+    table.updateMatrixWorld(true);
+    table.localToWorld(hoverWorld);
+    desiredGripWorld.copy(hoverWorld);
+
+    runTween(token, {
+      type: 'tongsGripLerp',
+      dur: 0.48,
+      arcY: 0.11,
+      fromGrip: startGripWorld,
+      toGrip: hoverWorld.clone(),
+      fromQuat: tongsRoot.quaternion.clone(),
+      toQuat: defaultCarryQuat.clone(),
+      fromSpread: currentSpread,
+      toSpread: APPROACH_SPREAD,
+      onComplete: () => {
+        if (token !== animToken) return;
+        state = 'tongsPicked';
+        onComplete?.();
+      },
+    });
   }
 
-  function startGrabCube(cube, onComplete) {
+  // Phases 1 → 2 → 3: FLY_ABOVE_JAR → DESCEND_AND_CLAMP → LIFT_UP
+  function startGrabCubeSequence(cube, onComplete) {
     const targetCube = cube && cube.userData.available ? cube : getAvailableCubes()[0];
     if (!targetCube) {
       showHint('糖罐里的方糖用完啦', 3.2);
       autoMode = false;
-      startReturnTongs();
+      startRetreatAndReturn();
       return;
     }
     wakeScene?.();
-    state = 'grabbingCube';
+    const token = ++animToken;
 
-    // Exact cube position in `table` local space
+    targetCube.updateMatrixWorld(true);
     const cubeWorld = new T.Vector3();
     targetCube.getWorldPosition(cubeWorld);
-    const cubeTable = table.worldToLocal(cubeWorld.clone());
-    const abovePos = new T.Vector3(cubeTable.x, 0.99, cubeTable.z);
-    const downPos = new T.Vector3(cubeTable.x, cubeTable.y + 0.008, cubeTable.z);
-    const grabQuat = new T.Quaternion().setFromEuler(new T.Euler(0.06, 0.25, -0.88, 'YXZ'));
 
-    anim = {
-      type: 'grabCube',
-      phase: 0, // 0: fly above, 1: descend, 2: pinch, 3: lift
-      t: 0,
-      cube: targetCube,
-      fromPos: sugarTongs.position.clone(),
-      fromQuat: sugarTongs.quaternion.clone(),
-      abovePos,
-      downPos,
-      grabQuat,
-      onComplete,
-    };
+    // Phase 1 target: gripPoint vertically 0.18 units directly above targetCube, tip-down!
+    const aboveJarWorld = new T.Vector3(cubeWorld.x, cubeWorld.y + 0.18, cubeWorld.z);
+    // Phase 3 target: vertical lift 0.23 units straight up above cube (clear of jar rim!)
+    const liftedWorld = new T.Vector3(cubeWorld.x, cubeWorld.y + 0.23, cubeWorld.z);
+
+    const startGrip = getGripWorldPos();
+    const travelToJar = aboveJarWorld.clone().sub(startGrip);
+    const flyQuat = makeCarryQuat(0.18, travelToJar);
+    const verticalJarQuat = makeCarryQuat(0.05); // nearly pure vertical when entering jar mouth!
+
+    // Phase 1: FLY_ABOVE_JAR
+    state = 'flying';
+    runTween(token, {
+      type: 'tongsGripLerp',
+      dur: 0.42,
+      arcY: 0.08,
+      fromGrip: startGrip,
+      toGrip: aboveJarWorld,
+      fromQuat: tongsRoot.quaternion.clone(),
+      toQuat: flyQuat,
+      fromSpread: currentSpread,
+      toSpread: APPROACH_SPREAD,
+      onComplete: () => {
+        if (token !== animToken) return;
+        // Phase 2a: DESCEND straight vertically down onto targetCube center
+        state = 'descending';
+        runTween(token, {
+          type: 'tongsGripLerp',
+          dur: 0.30,
+          arcY: 0,
+          fromGrip: aboveJarWorld.clone(),
+          toGrip: cubeWorld.clone(),
+          fromQuat: tongsRoot.quaternion.clone(),
+          toQuat: verticalJarQuat,
+          fromSpread: currentSpread,
+          toSpread: APPROACH_SPREAD,
+          onComplete: () => {
+            if (token !== animToken) return;
+            // Phase 2b: CLAMP arms smoothly inward until inner gap = 0.95 × cubeWidth
+            state = 'clamping';
+            playSilverClick();
+            runTween(token, {
+              type: 'tongsGripLerp',
+              dur: 0.22,
+              arcY: 0,
+              fromGrip: cubeWorld.clone(),
+              toGrip: cubeWorld.clone(),
+              fromQuat: verticalJarQuat.clone(),
+              toQuat: verticalJarQuat.clone(),
+              fromSpread: currentSpread,
+              toSpread: CLAMP_SPREAD,
+              onComplete: () => {
+                if (token !== animToken) return;
+                // Attach cube squarely to `gripPoint` dead-center between the two pads!
+                heldCube = targetCube;
+                heldCube.userData.available = false;
+                gripPoint.attach(heldCube);
+                heldCube.position.set(0, 0, 0);
+                heldCube.rotation.set(0, 0, 0);
+
+                // Phase 3: LIFT_UP straight vertically 0.23 units clear of jar mouth before any horizontal move!
+                state = 'lifting';
+                runTween(token, {
+                  type: 'tongsGripLerp',
+                  dur: 0.34,
+                  arcY: 0,
+                  fromGrip: cubeWorld.clone(),
+                  toGrip: liftedWorld.clone(),
+                  fromQuat: verticalJarQuat.clone(),
+                  toQuat: defaultCarryQuat.clone(),
+                  fromSpread: CLAMP_SPREAD,
+                  toSpread: CLAMP_SPREAD,
+                  onComplete: () => {
+                    if (token !== animToken) return;
+                    desiredGripWorld.copy(liftedWorld);
+                    state = 'cubeGrabbed';
+                    if (onComplete) {
+                      onComplete();
+                    } else {
+                      showHint('点击热可可杯，把方糖放进去', 5.0);
+                    }
+                  },
+                });
+              },
+            });
+          },
+        });
+      },
+    });
   }
 
-  function startDropIntoCocoa() {
+  // Phases 4 → 5 → 6: CARRY_TO_CUP → RELEASE_SUGAR → RETREAT_AND_RETURN
+  function startCarryAndDropSequence(clickedWorldPoint = null) {
     if (!heldCube) return;
     if (isCocoaHeld?.()) {
       showHint('先把热可可杯放回桌面，再放方糖吧', 3.0);
@@ -1378,30 +1559,82 @@ export function buildSugarRitual({
       return;
     }
     wakeScene?.();
-    state = 'dropping';
+    const token = ++animToken;
 
-    const mugPos = getCocoaTargetTablePos();
-    const dropHoverPos = new T.Vector3(mugPos.x, mugPos.y + 0.30, mugPos.z);
-    const dropQuat = new T.Quaternion().setFromEuler(new T.Euler(0.08, 0.32, -0.72, 'YXZ'));
+    const { liquidCenterWorld, liquidSurfaceY, liquidLocalY, innerRadius } = getCocoaLiquidWorldInfo();
 
-    anim = {
-      type: 'dropCocoa',
-      phase: 0, // 0: fly over mug, 1: open arms, 2: freefall into cocoa, 3: return tongs
-      t: 0,
-      fromPos: sugarTongs.position.clone(),
-      fromQuat: sugarTongs.quaternion.clone(),
-      dropHoverPos,
-      dropQuat,
-      fallingCube: null,
-      fallVelY: 0,
-      liquidY: getCocoaLiquidY ? getCocoaLiquidY() : 0.193,
-      splashed: false,
-    };
+    // Clamp horizontal drop target strictly within 40% of cup inner radius around center so cube NEVER hits rim!
+    let dropX = liquidCenterWorld.x;
+    let dropZ = liquidCenterWorld.z;
+    if (clickedWorldPoint) {
+      const dx = clickedWorldPoint.x - liquidCenterWorld.x;
+      const dz = clickedWorldPoint.z - liquidCenterWorld.z;
+      const d = Math.hypot(dx, dz);
+      const maxOffset = innerRadius * 0.40;
+      if (d > 1e-4) {
+        const clamped = min(d, maxOffset);
+        dropX = liquidCenterWorld.x + (dx / d) * clamped;
+        dropZ = liquidCenterWorld.z + (dz / d) * clamped;
+      }
+    }
+
+    // Drop height: gripPoint = liquidSurfaceY + 0.125 → lowest tip edge sits ~0.111 above cocoa & ~0.078 above mug rim!
+    const dropGripWorld = new T.Vector3(dropX, liquidSurfaceY + 0.125, dropZ);
+    const startGrip = getGripWorldPos();
+    const travelDir = dropGripWorld.clone().sub(startGrip);
+    const carryTiltQuat = makeCarryQuat(0.22, travelDir); // ~12.6° gentle forward lean, tips strictly downward!
+
+    // Phase 4: CARRY_TO_CUP along gentle upward arc, blending smoothly into vertical dropPoseQuat
+    state = 'carrying';
+    runTween(token, {
+      type: 'tongsCarryArc',
+      dur: 0.58,
+      arcY: 0.10,
+      fromGrip: startGrip,
+      toGrip: dropGripWorld.clone(),
+      fromQuat: tongsRoot.quaternion.clone(),
+      midQuat: carryTiltQuat,
+      toQuat: dropPoseQuat.clone(),
+      fromSpread: CLAMP_SPREAD,
+      toSpread: CLAMP_SPREAD,
+      onComplete: () => {
+        if (token !== animToken) return;
+        // Phase 5: RELEASE_SUGAR — hold steady at dropPose, open arms wide, vertical freefall into cocoa!
+        state = 'dropping';
+        playSilverClick();
+
+        // Detach cube cleanly from gripPoint into cocoaMugGroup at its exact world position (zero jump!)
+        const cubeToDrop = heldCube;
+        heldCube = null;
+        if (cubeToDrop && cocoaMugGroup) {
+          cocoaMugGroup.attach(cubeToDrop);
+        }
+        fallingCube = cubeToDrop;
+
+        runTween(token, {
+          type: 'releaseAndWatch',
+          holdPos: tongsRoot.position.clone(),
+          holdQuat: dropPoseQuat.clone(),
+          openDur: 0.16,
+          watchAfterImpact: 0.25, // linger calmly at safe height ~0.25s so user sees cube splash clearly!
+          impactTimer: -1,
+          fallVelY: -0.06,
+          liquidLocalY,
+          onComplete: () => {
+            if (token !== animToken) return;
+            // Phase 6: RETREAT_AND_RETURN — lift straight UP +0.28 first, then arc cleanly back to restPos/restQuat!
+            startRetreatAndReturn(token);
+          },
+        });
+      },
+    });
   }
 
-  function startReturnTongs(onComplete) {
+  // Phase 6: RETREAT_AND_RETURN (vertical lift first, then smooth arc back to exact calibrated restPos/restQuat!)
+  function startRetreatAndReturn(existingToken = null, onComplete = null) {
+    const token = existingToken ?? ++animToken;
     if (heldCube) {
-      // Put held cube cleanly back in jar if canceled mid-hold
+      // Return held cube cleanly to jar if user canceled mid-carry
       sugarJarGroup.add(heldCube);
       heldCube.position.copy(heldCube.userData.homePos);
       heldCube.rotation.copy(heldCube.userData.homeRot);
@@ -1409,16 +1642,47 @@ export function buildSugarRitual({
       heldCube.userData.available = true;
       heldCube = null;
     }
-    state = 'tongsReturning';
-    anim = {
-      type: 'returnTongs',
-      t: 0,
-      dur: 0.56,
-      fromPos: sugarTongs.position.clone(),
-      fromQuat: sugarTongs.quaternion.clone(),
-      fromArm: tongsArmAngle,
-      onComplete,
-    };
+
+    state = 'returning';
+    const curGrip = getGripWorldPos();
+    // Sub-phase 6a: Lift empty tongs STRAIGHT UP +0.28 units away from cup / jar!
+    const retreatGripWorld = new T.Vector3(curGrip.x, curGrip.y + 0.28, curGrip.z);
+    const retreatQuat = makeCarryQuat(0.12);
+
+    runTween(token, {
+      type: 'tongsGripLerp',
+      dur: 0.34,
+      arcY: 0,
+      fromGrip: curGrip,
+      toGrip: retreatGripWorld,
+      fromQuat: tongsRoot.quaternion.clone(),
+      toQuat: retreatQuat,
+      fromSpread: currentSpread,
+      toSpread: APPROACH_SPREAD,
+      onComplete: () => {
+        if (token !== animToken) return;
+        // Sub-phase 6b: Smooth arched flight back to exact `restPos` & `restQuat` on the crystal dish!
+        runTween(token, {
+          type: 'tongsReturnToRest',
+          dur: 0.62,
+          arcY: 0.14,
+          fromPos: tongsRoot.position.clone(),
+          fromQuat: tongsRoot.quaternion.clone(),
+          fromSpread: currentSpread,
+          onComplete: () => {
+            if (token !== animToken) return;
+            // Final exact calibration: zero drift even after 100 consecutive drops!
+            tongsRoot.position.copy(restPos);
+            tongsRoot.quaternion.copy(restQuat);
+            setArmSpread(REST_SPREAD);
+            state = lidOpen ? 'lidOpen' : 'idle';
+            autoMode = false;
+            activeTween = null;
+            onComplete?.();
+          },
+        });
+      },
+    });
   }
 
   function triggerAutoDrop() {
@@ -1441,17 +1705,17 @@ export function buildSugarRitual({
       if (!nextCube) {
         autoMode = false;
         showHint('糖罐里的方糖用完啦', 3.2);
-        startReturnTongs();
+        startRetreatAndReturn();
         return;
       }
-      startGrabCube(nextCube, () => {
-        startDropIntoCocoa();
+      startGrabCubeSequence(nextCube, () => {
+        startCarryAndDropSequence();
       });
     };
 
     const runFromOpen = () => {
       if (state === 'cubeGrabbed' && heldCube) {
-        startDropIntoCocoa();
+        startCarryAndDropSequence();
       } else if (state === 'tongsPicked') {
         runFromPicked();
       } else {
@@ -1471,12 +1735,18 @@ export function buildSugarRitual({
   }
 
   function resetSugarJar(silent = false) {
+    animToken++; // Immediately cancel every running tween & stale callback!
     autoMode = false;
-    anim = null;
+    activeTween = null;
     clearVfx();
+
     if (heldCube) {
       sugarJarGroup.add(heldCube);
       heldCube = null;
+    }
+    if (fallingCube) {
+      sugarJarGroup.add(fallingCube);
+      fallingCube = null;
     }
     for (const c of jarCubes) {
       sugarJarGroup.add(c);
@@ -1486,12 +1756,16 @@ export function buildSugarRitual({
       c.visible = true;
       c.userData.available = true;
     }
+
     lidOpen = false;
     lidGroup.position.copy(lidClosedPos);
     lidGroup.rotation.copy(lidClosedEuler);
-    sugarTongs.position.copy(tongsRestPos);
-    sugarTongs.quaternion.copy(tongsRestQuat);
-    setArmPinch(0);
+
+    // Exact resting pose calibration on crystal dish!
+    tongsRoot.position.copy(restPos);
+    tongsRoot.quaternion.copy(restQuat);
+    setArmSpread(REST_SPREAD);
+
     state = 'idle';
     cubesAdded = 0;
     sweetBonusActive = false;
@@ -1499,6 +1773,7 @@ export function buildSugarRitual({
     guideHaloMat.opacity = 0;
     tongsHoverMat.opacity = 0;
     cocoaHaloMat.opacity = 0;
+
     if (!silent) {
       playPorcelainClink(false);
       showHint('糖罐已重新装满 8 颗方糖 ✨', 2.8);
@@ -1508,8 +1783,8 @@ export function buildSugarRitual({
   sugarBar.querySelector('#autoSugarBtn').onclick = triggerAutoDrop;
   sugarBar.querySelector('#resetSugarBtn').onclick = () => resetSugarJar(false);
 
-  // ── 8. Raycasting, Hover Cursor & Pointer/Touch Plane Dragging ────────────
-  const interactiveRoots = [sugarJarGroup, sugarTongs, glassDishGroup];
+  // ── 9. Raycasting, Hover Cursor & Pointer/Touch Plane Dragging ────────────
+  const interactiveRoots = [sugarJarGroup, tongsRoot, glassDishGroup];
   if (cocoaMugGroup) interactiveRoots.push(cocoaMugGroup);
 
   function updatePointerNDC(e) {
@@ -1540,30 +1815,28 @@ export function buildSugarRitual({
     return null;
   }
 
-  function moveTongsToPointer(e) {
+  function moveTongsGripToPointer(e) {
     updatePointerNDC(e);
     raycaster.setFromCamera(pointerNDC, camera);
-    const planeY = getTableTopWorldY() + 0.255;
-    dragPlane.set(new T.Vector3(0, 1, 0), -planeY);
+    // Keep gripPoint cleanly ~0.27m above tabletop (well above jar mouth AND cocoa mug rim!)
+    const planeY = getTableTopWorldY() + 0.27;
+    dragPlane.set(WORLD_UP, -planeY);
     if (raycaster.ray.intersectPlane(dragPlane, planeHitWorld)) {
       const local = table.worldToLocal(planeHitWorld.clone());
-      // Clamp cleanly over the coffee tabletop area so tongs never fly off-screen
-      desiredTongsPos.set(
-        max(-0.62, min(0.84, local.x)),
-        0.97,
-        max(-0.66, min(0.18, local.z))
-      );
+      local.x = max(-0.62, min(0.84, local.x));
+      local.y = 0.715 + 0.27;
+      local.z = max(-0.66, min(0.18, local.z));
+      table.localToWorld(local);
+      desiredGripWorld.copy(local);
     }
   }
 
-  // Hover handler (updates pointer cursor & gentle hover tooltips)
   canvas.addEventListener('pointermove', (e) => {
     if (isHoldingTongs() && !autoMode) {
-      moveTongsToPointer(e);
+      moveTongsGripToPointer(e);
     }
     const hit = findActionHit(e);
     hoveredAction = hit ? hit.action : null;
-
     if (hit) {
       const relevant =
         hit.action === 'toggleLid' ||
@@ -1576,53 +1849,43 @@ export function buildSugarRitual({
     }
   });
 
-  // Intercept pointer interaction for the sugar ritual (returns true if consumed!)
   function handleTap(e) {
-    if (isBusyAnimating()) return true; // lock clicks during active animations
+    if (isBusyAnimating()) return true;
     const hit = findActionHit(e);
 
-    // State: holding tongs with a sugar cube → click cocoa mug to drop!
     if (state === 'cubeGrabbed') {
       if (hit && hit.action === 'dropCocoa') {
-        startDropIntoCocoa();
+        startCarryAndDropSequence(hit.point);
         return true;
       }
-      // Also allow clicking generously close to the cocoa mug center
       updatePointerNDC(e);
       raycaster.setFromCamera(pointerNDC, camera);
-      const mugWorld = new T.Vector3();
-      if (cocoaMugGroup) {
-        cocoaMugGroup.getWorldPosition(mugWorld);
-        mugWorld.y += 0.14;
-        if (raycaster.ray.distanceToPoint(mugWorld) < 0.22) {
-          startDropIntoCocoa();
-          return true;
-        }
+      const { liquidCenterWorld } = getCocoaLiquidWorldInfo();
+      if (raycaster.ray.distanceToPoint(liquidCenterWorld) < 0.24) {
+        startCarryAndDropSequence();
+        return true;
       }
       showHint('点击热可可杯，把方糖放进去', 2.8);
       return true;
     }
 
-    // State: holding empty tongs → click sugar jar or cube inside to clamp!
     if (state === 'tongsPicked') {
       if (hit && (hit.action === 'grabCube' || hit.action === 'toggleLid')) {
         const chosen = hit.action === 'grabCube' ? hit.object : getAvailableCubes()[0];
-        startGrabCube(chosen);
+        startGrabCubeSequence(chosen);
         return true;
       }
-      // Generous proximity check to sugar jar opening for touch users
       const jarWorld = new T.Vector3();
       sugarJarGroup.getWorldPosition(jarWorld);
       jarWorld.y += 0.10;
       updatePointerNDC(e);
       raycaster.setFromCamera(pointerNDC, camera);
       if (raycaster.ray.distanceToPoint(jarWorld) < 0.19) {
-        startGrabCube(getAvailableCubes()[0]);
+        startGrabCubeSequence(getAvailableCubes()[0]);
         return true;
       }
-      // Clicking glass dish or outside returns the tongs gracefully
       if (hit && hit.action === 'pickTongs') {
-        startReturnTongs();
+        startRetreatAndReturn();
         showHint('已将银糖夹放回水晶小碟', 2.2);
         return true;
       }
@@ -1630,7 +1893,6 @@ export function buildSugarRitual({
       return true;
     }
 
-    // Idle or lidOpen states:
     if (!hit) return false;
 
     if (hit.action === 'toggleLid' || (hit.action === 'grabCube' && lidOpen)) {
@@ -1641,7 +1903,6 @@ export function buildSugarRitual({
           showHint('糖罐已打开，点击左侧银糖夹来夹一颗方糖吧 ✨', 4.0);
         });
       } else if (hit.action === 'grabCube') {
-        // Gentle reminder to pick up the silver tongs first
         showHint('先点击左侧水晶碟里的银糖夹，再夹取方糖哦', 3.4);
         playSilverClick();
       } else {
@@ -1661,17 +1922,14 @@ export function buildSugarRitual({
       return true;
     }
 
-    // If not holding a cube, let clicking `cocoaMugGroup` pass through to the original drink-cocoa interaction!
     return false;
   }
 
-  // Handle Escape / 返回全景 gracefully
   function onExitToPanorama() {
     setControlsVisible(false);
     const wasActive = lidOpen || isHoldingTongs() || isBusyAnimating();
     if (wasActive) {
       const msg = lidOpen ? '糖罐还开着，已帮你收好糖夹并盖好盖子 ✨' : '已将银糖夹放回水晶碟';
-      autoMode = false;
       if (isHoldingTongs() || isBusyAnimating()) {
         resetSugarJar(true);
       } else if (lidOpen) {
@@ -1681,11 +1939,14 @@ export function buildSugarRitual({
     }
   }
 
-  // ── 9. Frame Tick (All Animations + VFX + Hover Glows) ───────────────────
+  // ── 10. Frame Tick (Unified Single Animation Loop + VFX) ──────────────────
+  const _interpGrip = new T.Vector3();
+  const _interpQuat = new T.Quaternion();
+  const _targetRootLocal = new T.Vector3();
+
   function tick(dt, t) {
     const stepDt = Math.min(0.06, Math.max(0.001, dt || 0.016));
 
-    // Hint fade-out timer
     if (hintTimer > 0) {
       hintTimer -= stepDt;
       if (hintTimer <= 0 && !isHoldingTongs()) {
@@ -1693,14 +1954,19 @@ export function buildSugarRitual({
       }
     }
 
-    // Smooth tongs pointer follow while held by user
+    // Smooth vertical tip-down pointer follow while user carries tongs (derived from clean defaultCarryQuat!)
     if (isHoldingTongs() && !autoMode) {
       const followK = 1 - Math.exp(-stepDt * 14);
-      sugarTongs.position.lerp(desiredTongsPos, followK);
-      sugarTongs.quaternion.slerp(carryTongsQuat, followK);
+      const curGrip = getGripWorldPos();
+      const moveDelta = desiredGripWorld.clone().sub(curGrip);
+      const tiltRad = min(0.24, 0.14 + moveDelta.length() * 0.45);
+      const targetQuat = makeCarryQuat(tiltRad, moveDelta);
+      tongsRoot.quaternion.slerp(targetQuat, followK);
+      computeRootLocalForGripWorld(desiredGripWorld, tongsRoot.quaternion, _targetRootLocal);
+      tongsRoot.position.lerp(_targetRootLocal, followK);
     }
 
-    // Flash sugar jar guide halo if user clicked tongs before opening lid
+    // Guide / Hover Halos
     if (jarFlashTimer > 0) {
       jarFlashTimer = max(0, jarFlashTimer - stepDt);
       guideHaloMat.opacity = (0.35 + 0.50 * abs(sin(t * 10))) * min(1, jarFlashTimer * 1.4);
@@ -1710,31 +1976,30 @@ export function buildSugarRitual({
       guideHaloMat.opacity += (0 - guideHaloMat.opacity) * min(1, stepDt * 8);
     }
 
-    // Tongs dish hover halo
     const wantTongsHalo =
       (hoveredAction === 'pickTongs' && lidOpen && state === 'lidOpen') ? 0.58 :
       (state === 'lidOpen' && !autoMode) ? (0.14 + 0.12 * sin(t * 4)) : 0;
     tongsHoverMat.opacity += (wantTongsHalo - tongsHoverMat.opacity) * min(1, stepDt * 8);
 
-    // Cocoa mug warm hover halo when carrying a sugar cube
     const wantCocoaHalo =
       state === 'cubeGrabbed'
         ? (hoveredAction === 'dropCocoa' ? 0.85 : 0.36 + 0.22 * sin(t * 5.2))
         : 0;
     cocoaHaloMat.opacity += (wantCocoaHalo - cocoaHaloMat.opacity) * min(1, stepDt * 9);
 
-    // Drive active deltaTime animation sequence
-    if (anim) {
-      if (anim.type === 'lidOpen') {
-        anim.t += stepDt;
-        const u = min(1, anim.t / anim.dur);
+    // Step active token-guarded tween
+    if (activeTween) {
+      const tw = activeTween;
+      if (tw.token !== animToken) {
+        activeTween = null;
+      } else if (tw.type === 'lidOpen') {
+        tw.t += stepDt;
+        const u = min(1, tw.t / tw.dur);
         if (u < 0.42) {
-          // Lift up ~0.17 units with graceful 16° tilt
           const k = easeOutCubic(u / 0.42);
           lidGroup.position.set(0, lidClosedPos.y + 0.168 * k, 0);
           lidGroup.rotation.set(0, 0.08 * k, -0.28 * k);
         } else {
-          // Smooth arc down onto tabletop beside the jar
           const k = easeInOutCubic((u - 0.42) / 0.58);
           const liftPos = new T.Vector3(0, lidClosedPos.y + 0.168, 0);
           lidGroup.position.lerpVectors(liftPos, lidOpenPos, k);
@@ -1746,13 +2011,12 @@ export function buildSugarRitual({
           lidGroup.rotation.copy(lidOpenEuler);
           lidOpen = true;
           state = 'lidOpen';
-          const cb = anim.onComplete;
-          anim = null;
-          cb?.();
+          activeTween = null;
+          tw.onComplete?.();
         }
-      } else if (anim.type === 'lidClose') {
-        anim.t += stepDt;
-        const u = min(1, anim.t / anim.dur);
+      } else if (tw.type === 'lidClose') {
+        tw.t += stepDt;
+        const u = min(1, tw.t / tw.dur);
         if (u < 0.62) {
           const k = easeInOutCubic(u / 0.62);
           const liftPos = new T.Vector3(0, lidClosedPos.y + 0.165, 0);
@@ -1764,8 +2028,8 @@ export function buildSugarRitual({
           lidGroup.position.set(0, lidClosedPos.y + 0.165 * (1 - k), 0);
           lidGroup.rotation.set(0, 0, -0.24 * (1 - k));
         }
-        if (u > 0.88 && !anim.clinkPlayed) {
-          anim.clinkPlayed = true;
+        if (u > 0.88 && !tw.clinkPlayed) {
+          tw.clinkPlayed = true;
           playPorcelainClink(false);
         }
         if (u >= 1) {
@@ -1773,171 +2037,98 @@ export function buildSugarRitual({
           lidGroup.rotation.copy(lidClosedEuler);
           lidOpen = false;
           state = 'idle';
-          const cb = anim.onComplete;
-          anim = null;
-          cb?.();
+          activeTween = null;
+          tw.onComplete?.();
         }
-      } else if (anim.type === 'tongsPick') {
-        anim.t += stepDt;
-        const k = easeInOutCubic(min(1, anim.t / anim.dur));
-        sugarTongs.position.lerpVectors(anim.fromPos, anim.toPos, k);
-        sugarTongs.position.y += sin(k * PI) * 0.08;
-        sugarTongs.quaternion.slerpQuaternions(anim.fromQuat, anim.toQuat, k);
-        setArmPinch(-0.04 * k);
-        if (anim.t >= anim.dur) {
-          state = 'tongsPicked';
-          const cb = anim.onComplete;
-          anim = null;
-          cb?.();
+      } else if (tw.type === 'tongsGripLerp') {
+        tw.t += stepDt;
+        const k = easeInOutCubic(min(1, tw.t / tw.dur));
+        _interpGrip.lerpVectors(tw.fromGrip, tw.toGrip, k);
+        if (tw.arcY) _interpGrip.y += sin(k * PI) * tw.arcY;
+        _interpQuat.slerpQuaternions(tw.fromQuat, tw.toQuat, k);
+        tongsRoot.quaternion.copy(_interpQuat);
+        computeRootLocalForGripWorld(_interpGrip, _interpQuat, _targetRootLocal);
+        tongsRoot.position.copy(_targetRootLocal);
+        setArmSpread(tw.fromSpread + (tw.toSpread - tw.fromSpread) * k);
+        if (tw.t >= tw.dur) {
+          activeTween = null;
+          tw.onComplete?.();
         }
-      } else if (anim.type === 'grabCube') {
-        anim.t += stepDt;
-        if (anim.phase === 0) {
-          const k = easeInOutCubic(min(1, anim.t / 0.34));
-          sugarTongs.position.lerpVectors(anim.fromPos, anim.abovePos, k);
-          sugarTongs.position.y += sin(k * PI) * 0.05;
-          sugarTongs.quaternion.slerpQuaternions(anim.fromQuat, anim.grabQuat, k);
-          setArmPinch(-0.065 * k); // open arms slightly to straddle cube
-          if (anim.t >= 0.34) {
-            anim.phase = 1;
-            anim.t = 0;
-          }
-        } else if (anim.phase === 1) {
-          const k = easeOutCubic(min(1, anim.t / 0.28));
-          sugarTongs.position.lerpVectors(anim.abovePos, anim.downPos, k);
-          if (anim.t >= 0.28) {
-            anim.phase = 2;
-            anim.t = 0;
-            playSilverClick();
-          }
-        } else if (anim.phase === 2) {
-          const k = easeInOutCubic(min(1, anim.t / 0.20));
-          setArmPinch(-0.065 + 0.135 * k); // pinch inward to grip cube!
-          if (anim.t >= 0.20) {
-            // Attach sugar cube as child of tongsTipAnchor so zero slip or clipping!
-            heldCube = anim.cube;
-            heldCube.userData.available = false;
-            tongsTipAnchor.add(heldCube);
-            heldCube.position.set(0, 0, 0);
-            heldCube.rotation.set(0, 0.15, 0);
-            anim.phase = 3;
-            anim.t = 0;
-          }
-        } else if (anim.phase === 3) {
-          const k = easeOutCubic(min(1, anim.t / 0.34));
-          sugarTongs.position.lerpVectors(anim.downPos, anim.abovePos, k);
-          sugarTongs.quaternion.slerpQuaternions(anim.grabQuat, carryTongsQuat, k);
-          if (anim.t >= 0.34) {
-            desiredTongsPos.copy(sugarTongs.position);
-            state = 'cubeGrabbed';
-            const cb = anim.onComplete;
-            anim = null;
-            if (!cb) {
-              showHint('点击热可可杯，把方糖放进去', 5.0);
+      } else if (tw.type === 'tongsCarryArc') {
+        tw.t += stepDt;
+        const k = easeInOutCubic(min(1, tw.t / tw.dur));
+        _interpGrip.lerpVectors(tw.fromGrip, tw.toGrip, k);
+        _interpGrip.y += sin(k * PI) * tw.arcY;
+        // Blend smoothly: start → gentle travel-tilted carryQuat → near-vertical dropPoseQuat!
+        if (k < 0.55) {
+          _interpQuat.slerpQuaternions(tw.fromQuat, tw.midQuat, k / 0.55);
+        } else {
+          _interpQuat.slerpQuaternions(tw.midQuat, tw.toQuat, (k - 0.55) / 0.45);
+        }
+        tongsRoot.quaternion.copy(_interpQuat);
+        computeRootLocalForGripWorld(_interpGrip, _interpQuat, _targetRootLocal);
+        tongsRoot.position.copy(_targetRootLocal);
+        setArmSpread(tw.fromSpread + (tw.toSpread - tw.fromSpread) * k);
+        if (tw.t >= tw.dur) {
+          activeTween = null;
+          tw.onComplete?.();
+        }
+      } else if (tw.type === 'releaseAndWatch') {
+        tw.t += stepDt;
+        // Keep tongsRoot rock-steady at dropPose above the cup mouth!
+        tongsRoot.position.copy(tw.holdPos);
+        tongsRoot.quaternion.copy(tw.holdQuat);
+        const openK = easeOutCubic(min(1, tw.t / tw.openDur));
+        setArmSpread(CLAMP_SPREAD + (RELEASE_SPREAD - CLAMP_SPREAD) * openK);
+
+        // Straight vertical freefall of cube from gripPoint into cocoa center!
+        if (fallingCube) {
+          tw.fallVelY -= 4.2 * stepDt;
+          fallingCube.position.y += tw.fallVelY * stepDt;
+          fallingCube.rotation.x += stepDt * 3.2;
+          fallingCube.rotation.z += stepDt * 2.1;
+          if (fallingCube.position.y <= tw.liquidLocalY + 0.008) {
+            playCocoaPlop();
+            spawnCocoaSplash(tw.liquidLocalY, fallingCube.position.x, fallingCube.position.z);
+            activeDissolves.push({
+              mesh: fallingCube,
+              age: 0,
+              life: 0.72,
+              startY: fallingCube.position.y,
+            });
+            fallingCube = null;
+            tw.impactTimer = 0;
+            cubesAdded += 1;
+            if (cubesAdded >= 3) {
+              sweetBonusActive = true;
+              showHint('热可可变得更甜啦 ☕', 4.5);
             } else {
-              cb();
+              const left = getAvailableCubes().length;
+              showHint(
+                left > 0
+                  ? `方糖融进热可可啦（已放 ${cubesAdded} 颗）✨`
+                  : '最后一颗方糖也放进热可可啦 ☕',
+                3.2
+              );
             }
+          }
+        } else if (tw.impactTimer >= 0) {
+          tw.impactTimer += stepDt;
+          if (tw.impactTimer >= tw.watchAfterImpact) {
+            activeTween = null;
+            tw.onComplete?.();
           }
         }
-      } else if (anim.type === 'dropCocoa') {
-        anim.t += stepDt;
-        if (anim.phase === 0) {
-          const k = easeInOutCubic(min(1, anim.t / 0.44));
-          sugarTongs.position.lerpVectors(anim.fromPos, anim.dropHoverPos, k);
-          sugarTongs.position.y += sin(k * PI) * 0.06;
-          sugarTongs.quaternion.slerpQuaternions(anim.fromQuat, anim.dropQuat, k);
-          if (anim.t >= 0.44) {
-            anim.phase = 1;
-            anim.t = 0;
-            playSilverClick();
-          }
-        } else if (anim.phase === 1) {
-          const k = easeOutCubic(min(1, anim.t / 0.18));
-          setArmPinch(0.07 - 0.15 * k); // open arms to release sugar cube!
-          if (anim.t >= 0.18) {
-            // Detach heldCube into cocoaMugGroup at exact tip world coordinates for physical freefall!
-            const cWorld = new T.Vector3();
-            heldCube.getWorldPosition(cWorld);
-            if (cocoaMugGroup) {
-              cocoaMugGroup.add(heldCube);
-              cocoaMugGroup.worldToLocal(cWorld);
-              heldCube.position.copy(cWorld);
-            }
-            anim.fallingCube = heldCube;
-            anim.fallVelY = -0.12;
-            heldCube = null;
-            anim.phase = 2;
-            anim.t = 0;
-          }
-        } else if (anim.phase === 2) {
-          // Physical freefall into hot cocoa meniscus!
-          anim.fallVelY -= 4.2 * stepDt;
-          if (anim.fallingCube) {
-            anim.fallingCube.position.y += anim.fallVelY * stepDt;
-            anim.fallingCube.rotation.x += stepDt * 3.8;
-            anim.fallingCube.rotation.z += stepDt * 2.4;
-            if (anim.fallingCube.position.y <= anim.liquidY + 0.008) {
-              // Impact with cocoa liquid!
-              playCocoaPlop();
-              spawnCocoaSplash(anim.liquidY);
-              activeDissolves.push({
-                mesh: anim.fallingCube,
-                age: 0,
-                life: 0.72,
-                startY: anim.fallingCube.position.y,
-              });
-              anim.fallingCube = null;
-              cubesAdded += 1;
-              if (cubesAdded >= 3) {
-                sweetBonusActive = true;
-                showHint('热可可变得更甜啦 ☕', 4.5);
-              } else {
-                const left = getAvailableCubes().length;
-                showHint(
-                  left > 0
-                    ? `方糖融进热可可啦（已放 ${cubesAdded} 颗）✨`
-                    : '最后一颗方糖也放进热可可啦 ☕',
-                  3.2
-                );
-              }
-              anim.phase = 3;
-              anim.t = 0;
-              anim.retFromPos = sugarTongs.position.clone();
-              anim.retFromQuat = sugarTongs.quaternion.clone();
-            }
-          }
-        } else if (anim.phase === 3) {
-          // Smooth curved return of silver tongs back to resting pose on crystal dish!
-          const k = easeInOutCubic(min(1, anim.t / 0.58));
-          sugarTongs.position.lerpVectors(anim.retFromPos, tongsRestPos, k);
-          sugarTongs.position.y += sin(k * PI) * 0.14;
-          sugarTongs.quaternion.slerpQuaternions(anim.retFromQuat, tongsRestQuat, k);
-          setArmPinch(-0.08 * (1 - k));
-          if (anim.t >= 0.58) {
-            sugarTongs.position.copy(tongsRestPos);
-            sugarTongs.quaternion.copy(tongsRestQuat);
-            setArmPinch(0);
-            state = lidOpen ? 'lidOpen' : 'idle';
-            autoMode = false;
-            anim = null;
-          }
-        }
-      } else if (anim.type === 'returnTongs') {
-        anim.t += stepDt;
-        const k = easeInOutCubic(min(1, anim.t / anim.dur));
-        sugarTongs.position.lerpVectors(anim.fromPos, tongsRestPos, k);
-        sugarTongs.position.y += sin(k * PI) * 0.10;
-        sugarTongs.quaternion.slerpQuaternions(anim.fromQuat, tongsRestQuat, k);
-        setArmPinch(anim.fromArm * (1 - k));
-        if (anim.t >= anim.dur) {
-          sugarTongs.position.copy(tongsRestPos);
-          sugarTongs.quaternion.copy(tongsRestQuat);
-          setArmPinch(0);
-          state = lidOpen ? 'lidOpen' : 'idle';
-          autoMode = false;
-          const cb = anim.onComplete;
-          anim = null;
-          cb?.();
+      } else if (tw.type === 'tongsReturnToRest') {
+        tw.t += stepDt;
+        const k = easeInOutCubic(min(1, tw.t / tw.dur));
+        tongsRoot.position.lerpVectors(tw.fromPos, restPos, k);
+        tongsRoot.position.y += sin(k * PI) * tw.arcY;
+        tongsRoot.quaternion.slerpQuaternions(tw.fromQuat, restQuat, k);
+        setArmSpread(tw.fromSpread + (REST_SPREAD - tw.fromSpread) * k);
+        if (tw.t >= tw.dur) {
+          activeTween = null;
+          tw.onComplete?.();
         }
       }
     }
@@ -1964,7 +2155,7 @@ export function buildSugarRitual({
       }
     }
 
-    // Update cocoa splash droplets
+    // Update parabolic cocoa splash droplets
     for (let i = activeDroplets.length - 1; i >= 0; i--) {
       const d = activeDroplets[i];
       d.age += stepDt;
@@ -1985,15 +2176,15 @@ export function buildSugarRitual({
       s.mesh.scale.setScalar(max(0.01, 1 - easeInOutCubic(u)));
       if (u >= 1) {
         s.mesh.visible = false;
-        // Keep mesh cleanly parked back in jar pool (invisible & unavailable until reset!)
         sugarJarGroup.add(s.mesh);
         s.mesh.position.copy(s.mesh.userData.homePos);
+        s.mesh.rotation.copy(s.mesh.userData.homeRot);
         s.mesh.scale.setScalar(1);
         activeDissolves.splice(i, 1);
       }
     }
 
-    // Extra warm rising steam reward after 3 sugar cubes!
+    // Extra warm sweet-cocoa steam particles after 3 cubes!
     if (sweetBonusActive && cocoaMugGroup) {
       const liqY = getCocoaLiquidY ? getCocoaLiquidY() : 0.193;
       for (const s of sweetSteam) {
@@ -2015,8 +2206,13 @@ export function buildSugarRitual({
     sugarJarGroup,
     lidGroup,
     glassDishGroup,
-    sugarTongs,
+    sugarTongs: tongsRoot,
+    tongsRoot,
+    gripPoint,
+    holdPoint,
     cocoaMugGroup,
+    restPos,
+    restQuat,
     handleTap,
     tick,
     triggerAutoDrop,
@@ -2032,6 +2228,8 @@ export function buildSugarRitual({
       cubesAdded,
       remainingCubes: getAvailableCubes().length,
       sweetBonusActive,
+      tongsPos: tongsRoot.position.toArray(),
+      gripWorldY: getGripWorldPos().y,
     }),
   };
 }

@@ -421,5 +421,5 @@ function capture(e){
 }
 for(const type of ['pointerdown','pointermove','pointerup','pointercancel'])canvas.addEventListener(type,capture,true)
 window.addEventListener('keydown',e=>{if(e.key==='Escape'&&mode)leave()})
-return {cupLight(v){roomBounce.value=v},cocoaMugGroup:cup,getCocoaLiquidY(){return .033+.16*full},isCocoaHeld(){return held||returning},leave,props:items,project:exterior.project,get busy(){return !!mode},step(dt,t){exterior.step(view,white,t);cupStep(dt,t);aura.material.opacity=.79+.14*sin(t*3);if(view===2&&!white)sky.map.offset.x=.026*sin(t*.18)},meow:voice,stopMeow:calls.stop}
+return {cupLight(v){roomBounce.value=v},cocoaMugGroup:cup,cocoaLiquidMesh:drink,cocoaInnerRadius:.12,getCocoaLiquidY(){return .033+.16*full},isCocoaHeld(){return held||returning},leave,props:items,project:exterior.project,get busy(){return !!mode},step(dt,t){exterior.step(view,white,t);cupStep(dt,t);aura.material.opacity=.79+.14*sin(t*3);if(view===2&&!white)sky.map.offset.x=.026*sin(t*.18)},meow:voice,stopMeow:calls.stop}
 }
