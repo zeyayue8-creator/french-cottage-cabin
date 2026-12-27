@@ -3,7 +3,7 @@ import {getStereo} from './jukebox.js?v=52'
 import {install as installPlayer} from './phonograph.js?v=52'
 import {later,bytes,binary,retry} from './stream.js?v=27'
 import {stockingCandy} from './candy.js?v=39'
-import {chest,digits,LOCK_CODE} from './chest.js?v=45'
+import {chest,digits,LOCK_CODE} from './chest.js?v=47'
 import {rig,roam} from './stroll.js?v=37'
 import {drape} from './drape.js'
 let complete=false
@@ -19,7 +19,7 @@ import {winter} from './winter.js?v=68'
 import {surprises} from './surprises.js?v=9';
 import {dress} from './dress.js?v=46';
 import {treats} from './treats.js?v=43';
-import {stationery} from './craft.js?v=27';
+import {buildClosedEnvelope,buildOpenEnvelope,playEnvelopeSound,FLAP_APEX_Y} from './envelope.js?v=2';
 import {RoundedBoxGeometry} from './vendor/round.js';import {makeOliveTree} from './fir/olive.js?v=2';
 import {makeRosePillowTex,buildFrenchCountryDecor,styleFrenchSofa,styleFrenchBookshelf,styleFrenchCoffeeTable} from './french.js?v=20';
 import {buildSugarRitual} from './sugar.js?v=3';
@@ -412,63 +412,315 @@ const honeyTop=surface('american_walnut_veneer','#cfa070',1.4,1,.48);honeyTop.ro
 const tabletop=round(table,honeyTop,0,.693,0,2.23,.032,1.45,.015);
 pick(tabletop,'俯瞰茶几',()=>travel('table'));
 
-let sourceMail,studio;
-tasks.push(stationery().then(model=>{sourceMail=model}));
-function prepareMail(){
- const r=new T.WebGLRenderer({canvas:$('#mailview'),alpha:true,antialias:true});
- r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;
- const sc=new T.Scene(),eye=new T.PerspectiveCamera(33,1,.1,42);eye.position.z=11;
- const key=new T.DirectionalLight(0xffeed5,2.05);key.position.set(-3.5,4.9,6);key.castShadow=true;
- Object.assign(key.shadow.camera,{left:-4,right:4,bottom:-4,top:4,near:.2,far:18});key.shadow.mapSize.set(1024,1024);key.shadow.bias=-.00025;key.shadow.normalBias=.003;key.shadow.radius=2;
- const fill=new T.DirectionalLight(0xffd7a8,.78);fill.position.set(5,-2,4);
- sc.add(key,fill,new T.HemisphereLight(0xfff7ee,0xe1c5b4,1.09),sourceMail);
- return {r,sc,eye}
+let studio=null;
+let letterState='inBox'; // 'inBox' | 'closeUpClosed' | 'opening' | 'openCard' | 'cardZoom' | 'readingLetter'
+let hasOpenedLetter=false;
+const post=$('#post'),mb=$('#mailbox'),mailCanvas=$('#mailview'),mailTip=$('#mailTip'),mailActions=$('#mailActions'),read=$('#read'),skip=$('#skipmail'),bodytext=$('#bodytext');
+let mailRun=0,mailLastNow=0,mailAnimT=0,mailAnimMode='idle',mailPaperSfxPlayed=false;
+let mailPtrDown=null,mailPtrNdc=new T.Vector2(0,0),mailParallax={x:0,y:0};
+const mailRaycaster=new T.Raycaster();
+const mailEase=x=>{x=Math.max(0,Math.min(x,1));return x*x*(3-2*x)};
+const mailEaseOut=x=>{x=Math.max(0,Math.min(x,1));return 1-(1-x)**3};
+
+function setMailTip(text){
+ if(!text){mailTip.hidden=true;return}
+ mailTip.textContent=text;mailTip.hidden=false;
 }
-function unfold(v,run){
- const {r,sc,eye}=studio??=prepareMail(),m=sourceMail;
- const wax=m.getObjectByName('seal'),lid=m.getObjectByName('lid'),card=m.getObjectByName('card');
- const valid=v.z<1&&Math.abs(v.x)<1&&Math.abs(v.y)<1;
- const w=Math.min(900,Math.round(Math.min(innerWidth,innerHeight*1.25)*devicePixelRatio));r.setSize(w,w,false);
- const ease=x=>{x=Math.max(0,Math.min(x,1));return x*x*(3-2*x)};
- let start;
- function step(now){
- if(mailRun!==run||!post.open)return;
- start??=now;
- const t=(now-start)*.001,a=ease(t/1.22),b=ease((t-1.71)/1.46),c=ease((t-2.96)/1.41),d=ease((t-4.35)/1.67);
- const rise=Math.sin(Math.PI*b);
- mb.style.transform='translate('+(valid?v.x*50:0)*(1-a)+'vw,'+(valid?-v.y*50:25)*(1-a)+'vh)';
- mb.style.opacity=1-ease((t-6.06)/.36);
- m.scale.setScalar(.18+.82*a-.165*c);
- m.position.set(-.24*b*(1-d),-.78*c-1.37*d,0);
- m.rotation.set(-1.02*(1-a)-.088-.14*Math.sin(Math.PI*c),.17*(1-a),-.2*(1-a));
- wax.position.set(3.11*b*b,-.246-.58*b,.168+.92*rise);
- wax.rotation.set(-.63*rise,.24*rise,-.29*b);
- lid.position.z=.161-.126*c;lid.rotation.x=-Math.PI*c;
- card.position.y=2.92*d;card.position.z=.064+.028*d;
- try{r.render(sc,eye)}catch(e){console.error(e);showPage();return}
- if(t<6.39)requestAnimationFrame(step);else showPage()
+function renderMailActions(){
+ if(letterState==='closeUpClosed'){
+  mailActions.innerHTML='<button type="button" class="primary" data-mail-act="open">点击火漆印拆信</button>';
+  mailActions.hidden=false;
+ }else if(letterState==='openCard'){
+  mailActions.innerHTML='<button type="button" class="primary" data-mail-act="zoomCard">取出卡片细看</button><button type="button" data-mail-act="readLetter">打开卡片读祝福</button><button type="button" class="ghost" data-mail-act="reseal">重新拆信</button>';
+  mailActions.hidden=false;
+ }else if(letterState==='cardZoom'){
+  mailActions.innerHTML='<button type="button" class="primary" data-mail-act="readLetter">翻到背面看祝福</button><button type="button" data-mail-act="backToEnvelope">放回粉色信封</button><button type="button" class="ghost" data-mail-act="reseal">重新拆信</button>';
+  mailActions.hidden=false;
+ }else{
+  mailActions.hidden=true;mailActions.innerHTML='';
  }
- requestAnimationFrame(step)
 }
-const post=$('#post'),mb=$('#mailbox'),read=$('#read'),skip=$('#skipmail'),bodytext=$('#bodytext');
-let mailRun=0;
-function resetMail(){mailRun++}
+function prepareMail(){
+ const r=new T.WebGLRenderer({canvas:mailCanvas,alpha:true,antialias:true});
+ r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;
+ r.outputColorSpace=T.SRGBColorSpace;
+ const sc=new T.Scene(),eye=new T.PerspectiveCamera(32,1,.1,42);eye.position.set(0,0,10.6);
+ const key=new T.DirectionalLight(0xfff7ec,1.72);key.position.set(-3.2,4.6,7.5);key.castShadow=true;
+ Object.assign(key.shadow.camera,{left:-4,right:4,bottom:-4,top:4,near:.2,far:18});key.shadow.mapSize.set(1024,1024);key.shadow.bias=-.00025;key.shadow.normalBias=.003;key.shadow.radius=2;
+ const fill=new T.DirectionalLight(0xffe6ee,.86);fill.position.set(4.5,-1.8,5.5);
+ const hemi=new T.HemisphereLight(0xfffbf6,0xead5cc,1.34);
+ const stage=new T.Group();
+ const closedEnv=buildClosedEnvelope({forBox:false});
+ const openEnv=buildOpenEnvelope({forBox:false});
+ openEnv.group.visible=false;
+ stage.add(closedEnv.group,openEnv.group);
+ sc.add(key,fill,hemi,stage);
+ return {r,sc,eye,stage,closedEnv,openEnv}
+}
+function sizeMailRenderer(){
+ if(!studio)return;
+ const rect=mailCanvas.getBoundingClientRect();
+ const px=Math.max(480,Math.min(1150,Math.round((rect.width||Math.min(innerWidth,innerHeight*.9))*Math.min(devicePixelRatio,2))));
+ studio.r.setSize(px,px,false);
+}
+function updateMailPointerNdc(e){
+ const rect=mailCanvas.getBoundingClientRect();
+ if(!rect.width||!rect.height)return false;
+ mailPtrNdc.set(((e.clientX-rect.left)/rect.width)*2-1,-((e.clientY-rect.top)/rect.height)*2+1);
+ mailParallax.x=mailPtrNdc.x;mailParallax.y=mailPtrNdc.y;
+ return true;
+}
+function raycastMail(){
+ if(!studio)return null;
+ mailRaycaster.setFromCamera(mailPtrNdc,studio.eye);
+ if(letterState==='closeUpClosed'){
+  const hits=mailRaycaster.intersectObjects(studio.closedEnv.hitMeshes,true);
+  return hits.length?'openEnvelope':null;
+ }
+ if(letterState==='openCard'||letterState==='cardZoom'){
+  const hits=mailRaycaster.intersectObjects(studio.openEnv.hitCardMeshes,true);
+  return hits.length?'inspectCard':null;
+ }
+ return null;
+}
+function startOpeningEnvelope(){
+ if(letterState!=='closeUpClosed'||!studio)return;
+ letterState='opening';mailAnimMode='opening';mailAnimT=0;mailPaperSfxPlayed=false;
+ mailCanvas.style.cursor='default';setMailTip('');renderMailActions();
+ studio.closedEnv.setWaxHover(false);
+ studio.openEnv.resetPose();
+ studio.openEnv.group.visible=true;
+ studio.openEnv.setEnvelopeOpacity(0);
+ studio.openEnv.setCardOpacity(0);
+ studio.openEnv.cardGroup.position.set(0,-0.08,0);
+ studio.openEnv.cardGroup.rotation.set(0,0,0);
+ for(const s of studio.closedEnv.waxShards){s.visible=true;s.position.set(0,0,0);s.rotation.set(0,0,0);s.material.opacity=1}
+ playEnvelopeSound('wax');
+}
+function startCardZoom(){
+ if(letterState!=='openCard'||!studio)return;
+ letterState='cardZoom';mailAnimMode='toCardZoom';mailAnimT=0;
+ mailCanvas.style.cursor='default';setMailTip('');renderMailActions();
+ studio.openEnv.setCardHover(false);
+ playEnvelopeSound('paper');
+}
+function returnCardToEnvelope(){
+ if(letterState!=='cardZoom'||!studio)return;
+ letterState='openCard';mailAnimMode='toOpenCard';mailAnimT=0;
+ mailCanvas.style.cursor='default';setMailTip('');renderMailActions();
+ playEnvelopeSound('paper');
+}
+function startMailLoop(run){
+ mailLastNow=performance.now();
+ function tick(now){
+  if(mailRun!==run||!post.open||!studio)return;
+  const dt=Math.min(.05,Math.max(0,(now-mailLastNow)*.001));
+  mailLastNow=now;
+  const {r,sc,eye,stage,closedEnv,openEnv}=studio;
+  const breathe=Math.sin(now*.0014);
+
+  if(mailAnimMode==='enterClosed'){
+   mailAnimT+=dt;
+   const u=mailEaseOut(mailAnimT/.58);
+   closedEnv.group.visible=true;openEnv.group.visible=false;
+   closedEnv.setOpacity(u);
+   closedEnv.group.scale.setScalar(.86+.14*u);
+   closedEnv.group.position.set(0,-0.32*(1-u),0);
+   stage.rotation.set(-0.24*(1-u),0.14*(1-u),0);
+   if(mailAnimT>=.58){mailAnimMode='idle';closedEnv.group.position.set(0,0,0);closedEnv.group.scale.setScalar(1);closedEnv.setOpacity(1)}
+  }else if(mailAnimMode==='enterOpenCard'){
+   mailAnimT+=dt;
+   const u=mailEaseOut(mailAnimT/.55);
+   closedEnv.group.visible=false;openEnv.group.visible=true;
+   openEnv.setEnvelopeOpacity(u);openEnv.setCardOpacity(u);
+   openEnv.group.scale.setScalar(.88+.12*u);
+   openEnv.group.position.set(0,-0.22*(1-u)-0.18*u,0);
+   openEnv.cardGroup.position.set(0,.42+.30*u,0);
+   openEnv.cardGroup.rotation.set(0,0,.022*u);
+   stage.rotation.set(-0.18*(1-u),0,0);
+   if(mailAnimT>=.55){mailAnimMode='idle';openEnv.group.scale.setScalar(1);openEnv.group.position.set(0,-0.18,0);openEnv.cardGroup.position.set(0,.72,0);openEnv.cardGroup.rotation.set(0,0,.022)}
+  }else if(mailAnimMode==='opening'){
+   mailAnimT+=dt;
+   const t=mailAnimT;
+   // Phase 1 (0 - 0.58s): Wax breaks into soft fading rose crumbs + V-flap & lace lift open
+   const sealPop=mailEase(t/.24);
+   const shardU=Math.min(1,t/.56);
+   const flapU=mailEase((t-.08)/.54);
+   closedEnv.waxSealGroup.position.set(0,FLAP_APEX_Y+0.08*sealPop,.034+.28*sealPop);
+   closedEnv.waxSealGroup.scale.setScalar(1-.35*sealPop);
+   closedEnv.waxSealGroup.visible=t<.22;
+   for(const s of closedEnv.waxShards){
+    s.position.set(s.userData.vx*shardU,s.userData.vy*shardU-.42*shardU*shardU,s.userData.vz*shardU);
+    s.rotation.set(s.userData.rx*shardU,s.userData.ry*shardU,0);
+    s.material.opacity=Math.max(0,1-shardU*1.15);
+    s.visible=shardU<.92;
+   }
+   closedEnv.flapPivot.rotation.x=-0.88*flapU;
+   // Phase 2 (0.50 - 1.08s): Smooth center-aligned cross-fade from Fig 5 closed -> Fig 4 frosted pink open
+   const fadeU=mailEase((t-.50)/.58);
+   closedEnv.setOpacity(1-fadeU);
+   closedEnv.group.scale.setScalar(1+.025*fadeU);
+   openEnv.group.visible=fadeU>0.005;
+   openEnv.setEnvelopeOpacity(fadeU);
+   openEnv.setCardOpacity(fadeU);
+   openEnv.group.scale.setScalar(.96+.04*fadeU);
+   openEnv.group.position.set(0,-0.18*fadeU,0);
+   // Phase 3 (1.02 - 1.72s): Cream black-lace card glides up to exact Fig 4 half-inserted showcase pose
+   if(t>=1.02&&!mailPaperSfxPlayed){mailPaperSfxPlayed=true;playEnvelopeSound('paper')}
+   const slideU=mailEaseOut((t-1.02)/.70);
+   openEnv.cardGroup.position.set(0,-0.08+.80*slideU,0);
+   openEnv.cardGroup.rotation.set(0,0,.022*slideU);
+   stage.rotation.set(0,0,0);
+   if(t>=1.72){
+    closedEnv.group.visible=false;
+    for(const s of closedEnv.waxShards)s.visible=false;
+    openEnv.group.scale.setScalar(1);openEnv.group.position.set(0,-0.18,0);
+    openEnv.setEnvelopeOpacity(1);openEnv.setCardOpacity(1);
+    openEnv.cardGroup.position.set(0,.72,0);openEnv.cardGroup.rotation.set(0,0,.022);
+    letterState='openCard';mailAnimMode='idle';
+    hasOpenedLetter=true;vaultCtrl?.setLetterOpened?.(true);
+    renderMailActions();
+    setMailTip('点击奶油色卡片可取出细看，或直接读信');
+   }
+  }else if(mailAnimMode==='toCardZoom'){
+   mailAnimT+=dt;
+   const u=mailEaseOut(mailAnimT/.66);
+   openEnv.setEnvelopeOpacity(1-.88*u);
+   openEnv.group.position.set(0,-0.18-0.92*u,0);
+   openEnv.cardGroup.position.set(0,.72+.44*u,1.62*u);
+   openEnv.cardGroup.rotation.set(0,0,.022*(1-u));
+   openEnv.cardGroup.scale.setScalar(1+.12*u);
+   if(mailAnimT>=.66){
+    mailAnimMode='idle';
+    openEnv.setEnvelopeOpacity(0);
+    openEnv.group.position.set(0,-1.10,0);
+    openEnv.cardGroup.position.set(0,1.16,1.62);
+    openEnv.cardGroup.rotation.set(0,0,0);
+    openEnv.cardGroup.scale.setScalar(1.12);
+    setMailTip('点击卡片可翻到背面阅读祝福正文');
+   }
+  }else if(mailAnimMode==='toOpenCard'){
+   mailAnimT+=dt;
+   const u=mailEaseOut(mailAnimT/.58);
+   openEnv.setEnvelopeOpacity(u);
+   openEnv.group.position.set(0,-1.10+.92*u,0);
+   openEnv.cardGroup.position.set(0,1.16-.44*u,1.62*(1-u));
+   openEnv.cardGroup.rotation.set(0,0,.022*u);
+   openEnv.cardGroup.scale.setScalar(1.12-.12*u);
+   if(mailAnimT>=.58){
+    mailAnimMode='idle';
+    openEnv.setEnvelopeOpacity(1);
+    openEnv.group.position.set(0,-0.18,0);
+    openEnv.cardGroup.position.set(0,.72,0);
+    openEnv.cardGroup.rotation.set(0,0,.022);
+    openEnv.cardGroup.scale.setScalar(1);
+   }
+  }else{
+   // Subtle alive breathing & gentle cursor tilt in idle closeup states
+   const tx=-mailParallax.y*.04+breathe*.012;
+   const ty=mailParallax.x*.055;
+   stage.rotation.x+=(tx-stage.rotation.x)*Math.min(1,dt*6);
+   stage.rotation.y+=(ty-stage.rotation.y)*Math.min(1,dt*6);
+  }
+  try{r.render(sc,eye)}catch(e){console.error(e);showPage();return}
+  requestAnimationFrame(tick);
+ }
+ requestAnimationFrame(tick);
+}
+function resetMail(){
+ mailRun++;mailAnimMode='idle';mailPtrDown=null;
+ mailCanvas.style.cursor='default';
+ setMailTip('');mailActions.hidden=true;
+ if(!post.open)letterState='inBox';
+}
 function showPage(){
- resetMail();mb.hidden=skip.hidden=true;read.hidden=false;bodytext.textContent=letters[3];read.scrollTop=0;
+ resetMail();letterState='readingLetter';
+ hasOpenedLetter=true;vaultCtrl?.setLetterOpened?.(true);
+ mb.hidden=skip.hidden=true;read.hidden=false;bodytext.textContent=letters[3];read.scrollTop=0;
  $('#write').textContent='改写文字';$('#temporary').hidden=true;$('#again').disabled=false;
  if(!matchMedia('(prefers-reduced-motion:reduce)').matches)read.animate([{opacity:.6,transform:'translate(-50%,-50%) scale(.88)'},{opacity:1,transform:'translate(-50%,-50%) scale(1)'}],{duration:470,easing:'ease-out'})
 }
-function openMail(){
+function openMail(opts={}){
+ const forceClosed=!!opts.forceClosed;
+ const forceOpenCard=!!opts.forceOpenCard;
+ if(forceClosed){hasOpenedLetter=false;vaultCtrl?.setLetterOpened?.(false)}
  resetMail();const run=mailRun;keys.clear();fingers.clear();
- if(!post.open)post.showModal();mb.style.opacity=0;
- read.hidden=true;mb.hidden=skip.hidden=false;
- if(matchMedia('(prefers-reduced-motion:reduce)').matches)return showPage();
- const v=new T.Vector3(0,0,0);
- if(!sourceMail)return showPage();
- try{unfold(v,run)}catch(e){console.error(e);showPage()}
-
+ if(!post.open)post.showModal();
+ read.hidden=true;mb.hidden=skip.hidden=false;mb.style.opacity=1;mb.style.transform='';
+ if(matchMedia('(prefers-reduced-motion:reduce)').matches&&!forceClosed&&!forceOpenCard)return showPage();
+ studio??=prepareMail();
+ sizeMailRenderer();
+ studio.stage.rotation.set(0,0,0);
+ studio.closedEnv.resetPose();
+ studio.openEnv.resetPose();
+ if(forceOpenCard||(hasOpenedLetter&&!forceClosed)){
+  letterState='openCard';mailAnimMode='enterOpenCard';mailAnimT=0;
+  studio.closedEnv.group.visible=false;studio.openEnv.group.visible=true;
+  renderMailActions();setMailTip('点击奶油色卡片可取出细看');
+ }else{
+  letterState='closeUpClosed';mailAnimMode='enterClosed';mailAnimT=0;
+  studio.closedEnv.group.visible=true;studio.openEnv.group.visible=false;
+  renderMailActions();setMailTip('点击粉色百合火漆印拆开信封');
+ }
+ startMailLoop(run);
 }
-$('#again').onclick=openMail;
+
+mailCanvas.addEventListener('pointermove',e=>{
+ e.stopPropagation();
+ if(!updateMailPointerNdc(e)||!studio)return;
+ const hit=raycastMail();
+ if(letterState==='closeUpClosed'){
+  const h=hit==='openEnvelope';
+  mailCanvas.style.cursor=h?'pointer':'default';
+  studio.closedEnv.setWaxHover(h);
+  setMailTip(h?'点击拆开信封':'点击粉色百合火漆印拆开信封');
+ }else if(letterState==='openCard'){
+  const h=hit==='inspectCard';
+  mailCanvas.style.cursor=h?'pointer':'default';
+  studio.openEnv.setCardHover(h);
+  setMailTip(h?'点击取出卡片细看':'点击奶油色卡片可取出细看');
+ }else if(letterState==='cardZoom'){
+  const h=hit==='inspectCard';
+  mailCanvas.style.cursor=h?'pointer':'default';
+  setMailTip(h?'点击翻到背面看祝福':'点击卡片可翻到背面阅读祝福正文');
+ }else{
+  mailCanvas.style.cursor='default';
+ }
+});
+mailCanvas.addEventListener('pointerdown',e=>{
+ e.stopPropagation();
+ updateMailPointerNdc(e);
+ mailPtrDown={x:e.clientX,y:e.clientY};
+});
+mailCanvas.addEventListener('pointerup',e=>{
+ e.stopPropagation();
+ if(!mailPtrDown)return;
+ const dist=Math.hypot(e.clientX-mailPtrDown.x,e.clientY-mailPtrDown.y);
+ mailPtrDown=null;
+ if(dist>=5)return; // Drag guard: ignore moves >= 5px
+ updateMailPointerNdc(e);
+ const hit=raycastMail();
+ if(letterState==='closeUpClosed'&&hit==='openEnvelope')startOpeningEnvelope();
+ else if(letterState==='openCard'&&hit==='inspectCard')startCardZoom();
+ else if(letterState==='cardZoom'&&hit==='inspectCard')showPage();
+});
+mailCanvas.addEventListener('pointerleave',()=>{
+ mailPtrDown=null;mailCanvas.style.cursor='default';
+ studio?.closedEnv?.setWaxHover(false);
+ studio?.openEnv?.setCardHover(false);
+});
+mailActions.addEventListener('click',e=>{
+ const btn=e.target.closest('button[data-mail-act]');
+ if(!btn)return;
+ const act=btn.dataset.mailAct;
+ if(act==='open')startOpeningEnvelope();
+ else if(act==='zoomCard')startCardZoom();
+ else if(act==='backToEnvelope')returnCardToEnvelope();
+ else if(act==='readLetter')showPage();
+ else if(act==='reseal')openMail({forceClosed:true});
+});
+$('#viewCardBtn').onclick=()=>openMail({forceOpenCard:true});
+$('#again').onclick=()=>openMail({forceClosed:true});
 skip.onclick=showPage;$('#exitmail').onclick=()=>post.close();post.onclose=resetMail;
 $('#write').onclick=()=>{
  const a=bodytext.querySelector('textarea');

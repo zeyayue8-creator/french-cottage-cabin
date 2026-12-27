@@ -73,10 +73,10 @@ body:not(.ready) #musicDock,.threshold #musicDock{visibility:hidden}
 <footer><button id="vaultBtn" disabled>密码箱</button><button id="layout">布置</button><button id="vista">窗景</button><button id="cocoa">热饮</button><button id="projectorBtn">投影仪</button><button id="decorate">装饰橄榄树</button><button data-x="fire">壁炉</button><button data-x="cat">浅色猫</button><button data-x="sofa">金色猫</button><button data-x="phono">留声机</button><button data-x="table">俯瞰茶几</button><button data-x="cookies">点心</button><button data-x="stockings">壁炉台</button><label>炉火<input id="heat" type="range" min="0" max="100" value="42"></label></footer>
 <nav hidden id="garland"><div id="thumbnails"></div><button id="morePhoto">＋ 添加照片</button><button id="putDown">取下挂饰</button><button id="dressDone">返回全景</button><small hidden id="storage">当前浏览器无法保存</small></nav><nav hidden id="winterbar"></nav><div id="msg" hidden role="status"></div>
 <dialog><button id="close" aria-label="关闭">×</button><button class="photoHome" data-panorama>返回全景</button><div id="pic"></div><h2></h2><p id="words"></p><div id="actions"></div></dialog>
-<link rel="stylesheet" href="mail.css?v=fir5">
+<link rel="stylesheet" href="mail.css?v=fir6">
 <dialog id="post" aria-label="手写信笺">
 <button id="exitmail" data-panorama>返回全景</button><button id="skipmail">直接读信</button>
-<div id="mailbox"><canvas id="mailview" aria-label="火漆信封"></canvas></div><section id="read" hidden><em>Un après-midi doux</em><div aria-hidden="true">·　✿　·</div><div id="bodytext"></div><button id="again">重新拆信</button><button id="write">改写文字</button><small hidden id="temporary">本次页面有效，刷新后恢复。</small></section></dialog>
+<div id="mailbox"><canvas id="mailview" aria-label="火漆信封"></canvas></div><div id="mailTip" hidden role="status"></div><div id="mailActions" hidden></div><section id="read" hidden><em>Un après-midi doux</em><div aria-hidden="true">·　✿　·</div><div id="bodytext"></div><button id="viewCardBtn">查看卡片封面</button><button id="again">重新拆信</button><button id="write">改写文字</button><small hidden id="temporary">本次页面有效，刷新后恢复。</small></section></dialog>
 <div id="loading"><div style="text-align:center"><span id="cabinText">正在准备小屋</span><br><progress id="cabinMeter" aria-label="小屋加载进度" value="0" max="100" style="accent-color:#ffce76;width:min(260px,68vw);height:9px;margin-top:15px"></progress><br><button hidden id="retryCabin" onclick="location.reload()">重新加载</button></div></div>
 <script>
 window.cabinFailure=()=>{
@@ -86,7 +86,7 @@ window.cabinFailure=()=>{
  if(parent!==window)parent.postMessage('cabin-error',location.origin)
 }
 </script>
-<script onerror="cabinFailure()" type=module src="inside.js?v=advent90"></script>
+<script onerror="cabinFailure()" type=module src="inside.js?v=advent92"></script>
 <style>
 footer{flex-wrap:wrap;gap:6px;padding:12px 14px}
 footer button,footer label{white-space:nowrap;padding:7px 12px;font-size:13px}
@@ -134,6 +134,7 @@ footer button,footer label{white-space:nowrap;padding:7px 12px;font-size:13px}
 /* Vault 4th-clue basket guidance */
 #vault .lockHintMsg:not([hidden]){margin:8px auto 0;max-width:90%;width:max-content;background:rgba(252,244,230,.94);color:#5c341d;border:1px solid #d5a97c;border-radius:20px;padding:6px 14px;font:13px/1.4 system-ui}
 #vault .lockTools{flex-wrap:wrap;gap:12px}
+#vault [hidden]{display:none!important}
 #vault .lockFindClue{background:rgba(248,236,214,.92);color:#563824;border:1px solid #d2ad82}
 #backToVaultBtn:not([hidden]){position:fixed;bottom:76px;left:50%;transform:translateX(-50%);z-index:18;background:#ffe5ad;color:#53220a;border:1px solid #c89762;padding:9px 18px;font-weight:600;box-shadow:0 8px 24px rgba(54,32,16,.24)}
 /* Full-Screen Reference-Photo-3 Peach Candy Unwrap Overlay */

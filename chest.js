@@ -1,5 +1,6 @@
 import {keyboard} from './panel.js?v=44'
 import {later,binary,retry} from './stream.js?v=27'
+import {buildClosedEnvelope,buildOpenEnvelope} from './envelope.js?v=2'
 import * as T from './vendor/three.module.js'
 // 密码锁统一配置常量（修改这里的 4 位数字，糖纸上的第 4 位线索会自动同步更新）
 const LOCK_CODE='0906'
@@ -16,7 +17,8 @@ export function chest({reader,table,tasks,pick,shadow,chime,openMail,preview,onF
  sc.add(sun,new T.HemisphereLight(0xfff6e3,0xf4cca2,1.75))
  const pivot=new T.Group();table.add(pivot);pivot.scale.setScalar(.161);pivot.position.set(-.06,.709,.18);pivot.rotation.y=.035
  shadow(table,-.06,.711,.18,.94,.67)
- let rt,model,opened=false,animating=false,clueDiscovered=false,hintTimer=0
+ let rt,model,opened=false,animating=false,clueDiscovered=false,letterOpened=false,hintTimer=0
+ let letterWrap=null,closedInBox=null,openedInBox=null
  let keys;const target=[0,0,0,0]
  function showLockHint(text){
   hintMsg.textContent=text;hintMsg.hidden=false
@@ -85,13 +87,28 @@ export function chest({reader,table,tasks,pick,shadow,chime,openMail,preview,onF
    back.textContent='重置';unlock.textContent='开锁';findClueBtn.hidden=true
   }
   keys=keyboard(lid,plate,wood,grain,!!preview)
+  const oldLetter=model.getObjectByName('Letter')
+  if(oldLetter)oldLetter.removeFromParent()
   if(!preview)pivot.add(model.clone())
   sc.add(model);model.add(hinge)
 
   latch=pivotPart(model,'Latch',0,1.45,1.47)
   for(const node of [model.getObjectByName('Lid'),model.getObjectByName('Inner'),latch])hinge.attach(node)
-  const letter=model.getObjectByName('Letter')
-  letter.rotation.y=-.048
+  letterWrap=new T.Group()
+  letterWrap.name='Letter'
+  letterWrap.userData.baseY=1.505
+  letterWrap.position.set(0,1.505,0)
+  letterWrap.rotation.y=-.048
+  closedInBox=buildClosedEnvelope({forBox:true})
+  closedInBox.group.rotation.x=-Math.PI/2
+  closedInBox.group.scale.setScalar(.545)
+  openedInBox=buildOpenEnvelope({forBox:true})
+  openedInBox.group.rotation.x=-Math.PI/2
+  openedInBox.group.scale.setScalar(.495)
+  openedInBox.group.position.set(0,0,.14)
+  openedInBox.group.visible=false
+  letterWrap.add(closedInBox.group,openedInBox.group)
+  model.add(letterWrap)
   canvas.onclick=()=>{if(opened)unlock.click()}
   $('vaultBtn').disabled=false
  }))
@@ -163,12 +180,12 @@ export function chest({reader,table,tasks,pick,shadow,chime,openMail,preview,onF
  unlock.onclick=()=>{
   if(opened){
    if(preview)return back.click()
-   if(animating)return
-   animating=true;const t0=performance.now(),letter=model.getObjectByName('Letter')
+   if(animating||!letterWrap)return
+   animating=true;const t0=performance.now(),baseY=letterWrap.userData.baseY
    function pull(t){
-    const u=Math.min(1,(t-t0)/680);letter.position.y=u*.72;letter.position.z=u*.64;letter.rotation.x=.38*u;draw(1)
+    const u=Math.min(1,(t-t0)/620);letterWrap.position.y=baseY+u*.72;letterWrap.position.z=u*.64;letterWrap.rotation.x=.38*u;draw(1)
     if(u<1)requestAnimationFrame(pull)
-    else{letter.position.set(0,0,0);letter.rotation.x=0;animating=false;if(modal.open){modal.close();openMail()}}
+    else{letterWrap.position.set(0,baseY,0);letterWrap.rotation.x=0;animating=false;if(modal.open){modal.close();openMail()}}
    }
    requestAnimationFrame(pull);return
   }
@@ -195,11 +212,18 @@ export function chest({reader,table,tasks,pick,shadow,chime,openMail,preview,onF
   }
   requestAnimationFrame(lift)
  }
+ function syncBoxLetter(){
+  if(closedInBox)closedInBox.group.visible=!letterOpened
+  if(openedInBox)openedInBox.group.visible=letterOpened
+  if(modal.open)draw(+opened)
+ }
  return {
   openVault:show,
   closeVault(){if(modal.open)modal.close()},
   isVaultOpen(){return modal.open},
   setClueDiscovered(v){clueDiscovered=!!v},
+  setLetterOpened(v){letterOpened=!!v;syncBoxLetter()},
+  isLetterOpened(){return letterOpened},
   getTarget(){return [...target]},
  }
 }
