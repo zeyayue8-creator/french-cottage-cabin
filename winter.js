@@ -320,7 +320,6 @@ const pendant=star(lamp,brass,0,0,0,.178),aura=glow(lamp,0,0,.1,1.2)
 const lampLight=point(room,'#ffb75a',0,2.58,3.44,-4.04,3.7)
 point(room,'#ffae54',2.15,-1.8,.53,-2.5,2.95)
 shadow(room,1.38,.073,.35,3.42,2.44).material.opacity=.56
-shadow(room,-1,.072,-1.34,1.37,1.18).material.opacity=.53
 
 const labels=['星星摇摇马','野餐美食篮','山野百合篮'],items=[],orig=new Map(),caster=new T.Raycaster()
 const slots=[[-2.07,.56],[-1.73,1.24],[-1.68,-.32]]
