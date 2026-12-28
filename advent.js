@@ -1,4 +1,4 @@
-import {getStereo} from './jukebox.js?v=52'
+import {getStereo} from './jukebox.js?v=53'
 // Music box and chimney key hunt; front-door 3D lock/key interaction is handled by doorCraft.js.
 export function advent({canvas,requestFlip,inserted,reduce}){
  const ui=document.createElement('div');
