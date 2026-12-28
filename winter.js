@@ -2,7 +2,8 @@ import {digits} from './chest.js?v=43'
 import {catCalls} from './calls.js?v=26'
 import * as T from './vendor/three.module.js'
 import {alpine} from './alpine.js?v=36'
-import {makeWickerTex,buildStarRockingHorse,buildFrenchPicnicBasket,buildWildLilyBasket} from './french.js?v=20'
+import {makeWickerTex,buildStarRockingHorse} from './french.js?v=23'
+import {createLilyBasket,createPicnicBasket} from './basketsUpgrade.js?v=4'
 const {PI,sin,cos}=Math,clamp=T.MathUtils.clamp
 export function winter({room,camera,table,win,canvas,group,mat,mesh,box,round,ball,oval,cylinder,tube,glow,shadow,point,pick,travel,wakeScene,chime,audio,light,tex,snowfall,tasks,receivers}){
 const $=id=>document.getElementById(id),V=(...a)=>new T.Vector3(...a)
@@ -329,13 +330,14 @@ function build(i){
  if(i===0){
   buildStarRockingHorse(p,{group,mesh,ball,oval,cylinder,tube})
  }else if(i===1){
-  buildFrenchPicnicBasket(p,{group,mesh,ball,oval,cylinder,tube})
+  createPicnicBasket(p) // 精致野餐食物篮（basketsUpgrade.js）
  }else if(i===2){
-  buildWildLilyBasket(p,{group,mesh,ball,oval,tube})
+  createLilyBasket(p) // 精致百合鲜花篮（basketsUpgrade.js）
  }
- p.traverse(o=>{if(o.isMesh)orig.set(o,o.material)})
- shadow(p,0,.008,0,i===1?.96:.82,.68).material.opacity=.55
- p.rotation.y=i===0?-.22:i===1?-.32:.18;items.push(p)
+ // 软接触阴影不参与“素模”材质切换
+ p.traverse(o=>{if(o.isMesh&&!o.userData.isContactShadow)orig.set(o,o.material)})
+ if(i===0)shadow(p,0,.008,0,.82,.68).material.opacity=.55
+ p.rotation.y=i===0?-.22:i===1?.16:.12;items.push(p)
 }
 labels.forEach((_,i)=>build(i))
 function floor(x,z){return x>=-3&&x<=2.4&&z>=-2.8&&z<=1.23?.071:.006}
