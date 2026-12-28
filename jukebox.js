@@ -4,10 +4,9 @@
 // 以后想更换歌曲，把 mp3 文件放进项目 music/ 文件夹，并修改下方 MUSIC_TRACKS 即可。
 // ============================================================================
 export const MUSIC_TRACKS = [
-  { title: 'A Thousand Years', src: './music/a-thousand-years.mp3' },
-  { title: 'Wonderful U', src: './music/wonderful-u.mp3' },
-  { title: "If I Ain't Got You", src: './music/if-i-aint-got-you.mp3' },
-  { title: '陪你去流浪 · 薛之谦', src: './music/pei-ni-qu-liu-lang.mp3' },
+  { title: '法式咖啡馆 · French Cafe', src: './music/french-cafe.mp3' },
+  { title: '暖屋咖啡 · Cozy Coffee', src: './music/cozy-coffee.mp3' },
+  { title: '法式厨房 · French Kitchen', src: './music/french-kitchen.mp3' },
 ];
 
 export const tracks = MUSIC_TRACKS.map((item) => item.title);

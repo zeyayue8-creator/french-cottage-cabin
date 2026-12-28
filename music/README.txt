@@ -1,8 +1,7 @@
-请将你的本地纯音频 MP3 文件放入本文件夹（music/），并按以下文件名命名即可自动播放（纯净本地音频，无视频无广告）：
+本文件夹存放留声机与水晶球背景音乐（纯本地 MP3，无视频无广告）：
 
-1. a-thousand-years.mp3   （A Thousand Years）
-2. wonderful-u.mp3        （Wonderful U）
-3. if-i-aint-got-you.mp3  （If I Ain't Got You）
-4. pei-ni-qu-liu-lang.mp3 （陪你去流浪 · 薛之谦）
+1. french-cafe.mp3    — 法式咖啡馆 · French Cafe
+2. cozy-coffee.mp3    — 暖屋咖啡 · Cozy Coffee
+3. french-kitchen.mp3 — 法式厨房 · French Kitchen
 
-如需新增或修改曲目名称/文件名，可直接编辑项目根目录 jukebox.js 顶部的 MUSIC_TRACKS 常量数组。
+以后想增删或替换曲目，直接把新的 .mp3 放进本文件夹并修改根目录 jukebox.js 顶部的 MUSIC_TRACKS 即可。
