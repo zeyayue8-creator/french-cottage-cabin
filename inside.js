@@ -1,5 +1,5 @@
 import {kindle} from './kindle.js?v=52'
-import {getStereo} from './jukebox.js?v=53'
+import {getStereo} from './jukebox.js?v=54'
 import {install as installPlayer} from './phonograph.js?v=52'
 import {later,bytes,binary,retry} from './stream.js?v=27'
 import {stockingCandy} from './candy.js?v=39'
