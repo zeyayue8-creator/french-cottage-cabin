@@ -264,11 +264,11 @@ function showLoad(value,label){
 }
 route.querySelector('a').onclick=e=>{
  e.preventDefault();route.querySelector('a').hidden=true;showLoad(0,'重新加载')
- room.src='cabin.html?arrival=1&v=advent61&t='+Date.now()
+ room.src='cabin.html?arrival=1&v=advent110&r='+Date.now()
 }
 function prepare(){
  if(room.hasAttribute('src'))return;
- room.hidden=false;room.inert=true;room.src='cabin.html?arrival=1&v=advent61&t='+Date.now()
+ room.hidden=false;room.inert=true;room.src='cabin.html?arrival=1&v=advent110'
 }
 window.addEventListener('message',e=>{
  if(e.source!==room.contentWindow||e.origin!==location.origin)return;
@@ -283,7 +283,6 @@ function clearIce(){
  setTimeout(()=>ice.hidden=true,930);
  $('#hint').hidden=$('#skip').hidden=true;
  for(let id of ['weather','reset','detail','light','shake','help'])$('#'+id).hidden=false;
- if(!location.search.includes('preview=1'))prepare()
 }
 function wipe(e){
  const b=ice.getBoundingClientRect(),x=(e.clientX-b.left)*768/b.width,y=(e.clientY-b.top)*768/b.height;
@@ -303,7 +302,6 @@ $('#skip').onclick=clearIce;
 placeIce();frost();
 window.onresize=()=>{size();placeIce()};
 if(['#clear','#wood','#door'].includes(location.hash))clearIce();
-if(!location.search.includes('preview=1'))requestAnimationFrame(()=>setTimeout(prepare,180))
 
 let quest='idle',since=0,unlocked=false,rolled=false;
 const hunt=advent({canvas:c,reduce,requestFlip(){quest='flip';since=performance.now()},inserted(){quest='return';since=performance.now()}});
