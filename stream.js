@@ -71,11 +71,11 @@ async function unpack(url,attempt){
  return model
 }
 export function bytes(url,pack=true){
- return retry(i=>pack&&i<2&&typeof DecompressionStream==='function'?unpack(url,i):get(url,i))
+ return retry(i=>pack&&typeof DecompressionStream==='function'?unpack(url,i):get(url,i))
 }
 export function binary(loader,url){
  return retry(async i=>{
-  if(i===2||typeof DecompressionStream!=='function')return loader.loadAsync(url)
+  if(typeof DecompressionStream!=='function')return loader.loadAsync(url)
   return loader.parseAsync(await unpack(url,i),'./models/')
  })
 }
